@@ -29,7 +29,7 @@ O dashboard e o agente leem de **três fontes selecionáveis**, com o mesmo cont
 | 0–1 Fundação e contrato | feito (schemas `api`/`mock`/`pec`/`app`, views comuns) |
 | 2 Parâmetros, mock, API do mock | feito |
 | 3 Regras da Etapa 04 no banco | feito (auditoria, trigger de idade, funções, visões, procedimentos) |
-| 4 Extração agendada | a fazer |
+| 4 Extração agendada | **feito**: runner com validação, registro em `app.fonte_atualizacao`, alerta de defasagem e workflows (mensal + semanal) |
 | 5 App Streamlit sobre as views | **feito**: seletor de fonte, selo de sintético, taxas com IC e n mínimo, mapa por distrito, equipes, agente, importação (gerente) |
 | 6 ML | **feito**: classificador de equipes com risco de baixo preenchimento, com baselines, avaliação temporal e controle negativo |
 | 7 Importação e perfis | **backend feito** (receber, validar, publicar com trava, reverter, permissões); falta a tela e o login |
@@ -45,8 +45,8 @@ equidade-saude-recife-v2/
 ├── src/
 │   ├── core/             config.py (fontes), datasource.py (engine por fonte)
 │   ├── db/               migrar.py + migracoes/ (001 fundação, 002 contrato, 003 regras da Etapa 04, 004–006 importação)
-│   ├── extract/          extração das APIs públicas (CNES, IBGE, Dados Recife)
-│   ├── etl/              carregar_api.py (bronze → schema api); demais arquivos são legado da v1
+│   ├── extract/          extratores das APIs públicas (CNES, IBGE, Dados Recife)
+│   ├── etl/              atualizar_api.py (extrai + valida + registra + carrega), catalogo.py, carregar_api.py; demais = legado v1
 │   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP (gerador_legado.py = v1)
 │   ├── importer/         importação do gerente: contrato, validador, serviço (lotes, trava, reversão), amostra sintética
 │   ├── ml/               painel equipe×mês, modelo (logística + baselines), execução e gravação
@@ -74,7 +74,9 @@ venv\Scripts\activate                      # Windows
 pip install -r requirements.txt
 copy .env.example .env                     # preencher NEON_DATABASE_URL da v2
 python -m src.db.migrar                    # cria/atualiza schemas e contrato
-python -m src.etl.carregar_api            # dados públicos -> schema api
+python -m src.etl.carregar_api            # carrega data/bronze -> schemas api e pec
+python -m src.etl.atualizar_api           # extrai de novo (CNES, IBGE, Dados Recife), valida e carrega
+python -m src.core.frescor --verificar    # idade dos dados públicos; sai com código 1 se defasado
 python -m src.mock_service.carregar_mock --cenario base --seed 2026   # mock -> schema mock
 python -m src.ml.executar --fonte mock     # treina o ML e grava o resultado (precisa do mock carregado)
 python -m pytest -q tests                  # params, gerador, API, banco, importador, ML e páginas
@@ -89,6 +91,19 @@ Cadastrar um gerente: `INSERT INTO app.usuario_papel (email, papel) VALUES ('ful
 **Agente.** Precisa do [Ollama](https://ollama.com) rodando e do modelo baixado (`ollama pull llama3.2`). Sem ele, a página mostra uma mensagem clara.
 
 Cenários do mock: `base`, `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `completo`.
+
+## Atualização dos dados públicos
+- **O que roda:** `python -m src.etl.atualizar_api` executa os 7 extratores (CNES, IBGE/SIDRA, Dados Recife), **valida antes de aceitar** e só então carrega no banco.
+  Um arquivo vazio, inválido, com queda de mais de 10% de registros ou, no detalhe do CNES, com menos de 98% do esperado, é **rejeitado**: o arquivo é removido e o anterior continua valendo.
+  Conteúdo idêntico ao anterior vira `sem_mudanca` (conta como verificado, sem acumular arquivo repetido).
+- **Registro:** cada conjunto e cada execução ficam em `app.fonte_atualizacao` (`ok`, `sem_mudanca`, `rejeitado`, `falhou`, `ignorado`).
+- **Defasagem:** a idade é medida desde a última verificação bem-sucedida. Limites: CNES 45 dias; Censo e Dados Recife 365 dias.
+  O app mostra o aviso no topo e a tabela em *Visão geral*. `python -m src.core.frescor --verificar` sai com código 1 se algo passar do limite.
+- **Agendamento (GitHub Actions):** `atualizar-fontes.yml` (dia 5 de cada mês), `frescor-semanal.yml` (segundas, só confere a idade) e `ci.yml` (testes).
+  Segredos do repositório: `NEON_DATABASE_URL_V2` (banco da v2; precisa de escrita nos schemas `api` e `pec`) e, opcionalmente, `NEON_DATABASE_URL_CI`
+  (use uma **branch de teste** do Neon: os testes criam e removem dados de importação).
+- **Depois de atualizar o CNES**, o mock continua ancorado nas equipes antigas até ser regerado: `python -m src.mock_service.carregar_mock --cenario base --seed 2026`.
+- **Limitação conhecida:** na execução agendada, o arquivo de comparação é o que está versionado em `data/bronze`; os arquivos novos ficam só como artefato do job.
 
 ## Segurança
 - Papéis de banco testados: o importador só escreve no `pec`; leitor e importador não leem `log_auditoria`.

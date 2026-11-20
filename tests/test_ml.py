@@ -105,7 +105,8 @@ def test_executar_grava_e_le_resultados():
             assert ex.sintetico is True and ex.m.startswith("Regress")
             n = c.execute(text("SELECT count(*), count(*) FILTER (WHERE risco_alto) FROM app.ml_predicao_equipe WHERE id_execucao = :i"),
                           {"i": s["id_execucao"]}).one()
-            assert n[0] == 414 and n[1] == int(np.ceil(0.2 * 414))
+            equipes = c.execute(text("SELECT count(DISTINCT codigo_equipe) FROM v_atendimentos")).scalar()
+            assert n[0] == equipes and n[1] == int(np.ceil(0.2 * equipes))
     finally:
         with obter_engine("mock").begin() as c:       # nao deixa execucoes de teste no banco
             c.execute(text("DELETE FROM app.ml_execucao WHERE id_execucao = :i"), {"i": s["id_execucao"]})

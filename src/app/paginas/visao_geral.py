@@ -70,3 +70,17 @@ with st.expander(f"Achado de qualidade: {len(sem)} unidades sem Distrito Sanitá
     st.caption("São hospitais, laboratórios e outros estabelecimentos que não pertencem a um distrito. A lacuna foi mantida "
                "como veio da fonte, para a Secretaria ver e resolver na origem.")
     st.dataframe(sem, hide_index=True, alt="Unidades de saúde sem distrito sanitário no CNES")
+
+
+with st.expander("Atualização dos dados públicos"):
+    atual = dados.atualizacoes()
+    rotulos = {"ok": "Em dia", "defasado": "Defasado", "sem_registro": "Sem registro"}
+    st.dataframe(
+        atual.assign(situacao=atual["situacao"].map(rotulos))[["descricao", "atualizado_em", "idade_dias", "limite_dias", "situacao", "ultimo_status"]]
+        .rename(columns={"descricao": "Conjunto", "atualizado_em": "Verificado em", "idade_dias": "Idade (dias)", "limite_dias": "Limite (dias)",
+                         "situacao": "Situação", "ultimo_status": "Última tentativa"}),
+        hide_index=True, alt="Idade de cada conjunto de dados públicos e se está dentro do limite",
+        column_config={"Verificado em": st.column_config.DatetimeColumn(format="DD/MM/YYYY")})
+    st.caption("Idade = dias desde a última verificação bem-sucedida. O CNES é atualizado todo mês; o Censo 2022 e os limites dos distritos "
+               "mudam raramente. A atualização roda de forma agendada (veja `.github/workflows/`) e reprova arquivos vazios ou incompletos "
+               "antes de aceitá-los.")

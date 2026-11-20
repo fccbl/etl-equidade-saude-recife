@@ -1,0 +1,26 @@
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # Sem o segredo, os testes de banco são pulados e rodam os demais (parâmetros, gerador, validador, ML, runner).
+      # Com o segredo, use uma BRANCH de teste do Neon: os testes criam e removem dados de importação.
+      - name: Testes
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_CI }}
+        run: python -m pytest -q -p no:warnings

@@ -3,6 +3,7 @@ import streamlit as st
 
 from src.app import dados
 from src.app.estatistica import formatar_int
+from src.core import frescor
 from src.core.config import FONTES
 
 DEFINICOES = (
@@ -32,6 +33,10 @@ def selo_da_fonte(fonte: str) -> None:
     if meta.get("cenario"):
         partes.append(f"cenário **{meta['cenario']}**, semente {meta['semente']}")
     st.caption(" · ".join(partes))
+    alerta = frescor.resumo_alerta(dados.atualizacoes())
+    if alerta:
+        st.warning(f"{alerta}. O território (unidades e equipes) e a linha de base podem estar desatualizados em relação ao CNES e ao IBGE.",
+                   icon=":material/update:", title="Dados públicos defasados")
 
 
 def exigir_atendimentos(fonte: str) -> int:

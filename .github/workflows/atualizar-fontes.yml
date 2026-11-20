@@ -1,0 +1,49 @@
+name: Atualizar fontes públicas
+
+# O CNES muda todo mês. Roda no dia 5 (06:00 UTC) e pode ser disparado à mão em Actions > Run workflow.
+on:
+  schedule:
+    - cron: "0 6 5 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atualizar-fontes
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # Extrai, valida (vazio, queda brusca, perda de detalhes), registra em app.fonte_atualizacao e carrega nos schemas api e pec.
+      # Sai com código 1 se algum conjunto falhar ou for rejeitado.
+      - name: Atualizar
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_V2 }}
+        run: python -m src.etl.atualizar_api
+
+      - name: Verificar defasagem
+        if: always()
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_V2 }}
+        run: python -m src.core.frescor --verificar
+
+      # Os arquivos novos de data/bronze ficam guardados como artefato (30 dias) para auditoria.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bronze-${{ github.run_id }}
+          path: data/bronze
+          retention-days: 30

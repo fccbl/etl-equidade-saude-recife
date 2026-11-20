@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 from sqlalchemy import text
 
+from src.core import frescor as _frescor
 from src.core.datasource import metadados as _metadados
 from src.core.datasource import obter_engine
 
@@ -191,3 +192,11 @@ def ml_predicoes(fonte: str, id_execucao: int) -> pd.DataFrame:
                p.probabilidade, p.risco_alto, p.comp_ultimo
         FROM app.ml_predicao_equipe p LEFT JOIN v_equipes e ON e.codigo_equipe = p.codigo_equipe
         WHERE p.id_execucao = :i ORDER BY p.posicao""", i=id_execucao)
+
+
+# ---------------------------------------------------------------- atualizacao dos dados publicos
+@st.cache_data(ttl=300, show_spinner=False)
+def atualizacoes() -> pd.DataFrame:
+    """Idade e situacao (ok | defasado | sem_registro) de cada conjunto de dados publicos."""
+    with obter_engine("api", PAPEL_LEITURA).connect() as con:
+        return _frescor.avaliar(_frescor.carregar_ultimas(con))

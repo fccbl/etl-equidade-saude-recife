@@ -1,0 +1,27 @@
+name: Alerta de defasagem
+
+# Barato e independente da extração: toda segunda-feira confere a idade dos dados públicos no banco.
+# O job FALHA se algum conjunto passar do limite, e o GitHub avisa por e-mail quem acompanha o repositório.
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frescor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Verificar defasagem
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_V2 }}
+        run: python -m src.core.frescor --verificar

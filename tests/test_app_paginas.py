@@ -3,7 +3,11 @@ import os
 from pathlib import Path
 
 import pytest
+from sqlalchemy import text
 from streamlit.testing.v1 import AppTest
+
+from src.app.estatistica import formatar_int
+from src.core.datasource import obter_engine
 
 pytestmark = pytest.mark.skipif(not os.getenv("NEON_DATABASE_URL"), reason="sem NEON_DATABASE_URL")
 PAGINAS = Path(__file__).resolve().parents[1] / "src" / "app" / "paginas"
@@ -27,7 +31,10 @@ def test_visao_geral_funciona_em_todas_as_fontes():
     for fonte in ("api", "mock", "pec"):
         at = abrir("visao_geral.py", fonte)
         assert not at.exception
-        assert at.metric[0].value == "521"                  # unidades: territorio e igual nas tres fontes
+        # a pagina mostra as unidades da PROPRIA fonte (o mock so e atualizado quando e regerado, depois do CNES)
+        with obter_engine(fonte, "v2_leitura").connect() as con:
+            esperado = con.execute(text("SELECT count(*) FROM unidade_saude")).scalar()
+        assert at.metric[0].value == formatar_int(esperado)
 
 
 def test_equidade_na_fonte_publica_explica_e_para():
