@@ -84,11 +84,32 @@ def validar(atend: pd.DataFrame, confianca: float = 0.95) -> tuple[pd.DataFrame,
     n_d = len(d)
     linhas.append(_teste("Deficiência", "Alguma deficiência", int(d["tem_deficiencia"].astype(bool).sum()), n_d,
                          P.P_DEFICIENCIA, confianca))
-    ref_d = P.referencias_deficiencia()
+    if "deficiencia_censo" in atend and atend["deficiencia_censo"].notna().any():
+        # nivel do Censo (5 tipos), disponivel quando o dado vem direto do gerador
+        ref_d = P.referencias_deficiencia()
+        obs = {c: int((d["deficiencia_censo"] == c).sum()) for c in ref_d}
+        rotulo_global = "Deficiência (6 categorias)"
+    else:
+        # nivel da ficha do e-SUS (a view agrega os tipos): referencia = soma dos tipos do Censo que cada categoria contem.
+        # TEA e Outra nao tem contrapartida no Censo e ficam de fora.
+        ref_d = {}
+        for tipo, p0 in P.referencias_deficiencia().items():
+            ficha = P.TIPO_CENSO_PARA_FICHA[tipo]
+            ref_d[ficha] = ref_d.get(ficha, 0.0) + p0
+        ficha_col = d["deficiencia_tipo"].fillna("") if "deficiencia_tipo" in d else pd.Series("", index=d.index)
+        obs = {c: int(ficha_col.str.contains(c, regex=False).sum()) for c in ref_d}
+        rotulo_global = "Deficiência (categorias da ficha)"
     for c, p0 in ref_d.items():
-        linhas.append(_teste("Deficiência", c, int((d["deficiencia_censo"] == c).sum()), n_d, p0, confianca))
-    obs_d = [int((d["deficiencia_censo"] == c).sum()) for c in ref_d]
-    globais.append(_qui("Deficiência (6 categorias)", obs_d + [n_d - sum(obs_d)],
-                        list(ref_d.values()) + [1 - P.P_DEFICIENCIA]))
+        linhas.append(_teste("Deficiência", c, obs[c], n_d, p0, confianca))
+    globais.append(_qui(rotulo_global, list(obs.values()) + [n_d - sum(obs.values())],
+                        list(ref_d.values()) + [1 - sum(ref_d.values())]))
 
     return pd.DataFrame(linhas), pd.DataFrame(globais)
+
+
+def preparar_da_view(v: pd.DataFrame) -> pd.DataFrame:
+    """Converte as colunas de v_atendimentos para o formato que `validar` espera."""
+    out = v.copy()
+    out["tem_deficiencia"] = out["deficiencia_tipo"].map(
+        lambda x: pd.NA if x is None or (isinstance(x, float) and pd.isna(x)) else x != "Nenhuma").astype("boolean")
+    return out

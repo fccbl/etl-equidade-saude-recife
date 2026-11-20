@@ -93,3 +93,19 @@ def test_equipe_com_salto(equipes):
     taxa = a.groupby(["codigo_equipe", a["mes"] >= 6])["deseja_informar_orientacao_sexual"].apply(lambda s: s.notna().mean())
     ganho = (taxa.xs(True, level=1) - taxa.xs(False, level=1)).sort_values()
     assert ganho.iloc[-1] > 0.5 and ganho.iloc[-2] < 0.35      # uma equipe destoa
+
+
+def test_validacao_pela_view_equivale_a_validacao_direta(base):
+    """A validacao a partir das colunas da view (categorias da ficha) concorda com a direta nos campos comuns."""
+    from src.mock_service.validacao import preparar_da_view
+    a = base.atendimentos.assign(deficiencia_tipo=lambda d: d["tem_deficiencia"].map(
+        lambda t: None if pd.isna(t) else "Nenhuma" if not t else "x")).copy()
+    a["deficiencia_tipo"] = [f if not pd.isna(t) and t else x for f, t, x in
+                             zip(base.atendimentos["deficiencia_ficha"], base.atendimentos["tem_deficiencia"], a["deficiencia_tipo"])]
+    direto, _ = validar(base.atendimentos)
+    via_view, glob = validar(preparar_da_view(a.drop(columns=["deficiencia_censo"])))
+    comuns = direto[direto["variavel"] != "Deficiência"].reset_index(drop=True)
+    pd.testing.assert_frame_equal(comuns, via_view[via_view["variavel"] != "Deficiência"].reset_index(drop=True))
+    fichas = via_view[via_view["variavel"] == "Deficiência"]
+    assert set(fichas["categoria"]) == {"Alguma deficiência", "Visual", "Auditiva", "Física", "Intelectual/Cognitiva"}
+    assert glob["variavel"].str.contains("categorias da ficha").any()

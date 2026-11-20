@@ -64,3 +64,28 @@ def test_importar_bloqueia_quem_nao_e_gerente():
 def test_agente_na_fonte_publica_para_com_aviso():
     at = abrir("agente.py", "api")
     assert not at.exception and at.info
+
+
+def test_pagina_de_validacao_na_simulacao():
+    at = abrir("validacao.py")
+    assert not at.exception, [e.value for e in at.exception]
+    rotulos = [m.label for m in at.metric]
+    assert {"Testes por categoria", "Fora da tolerância", "Rejeições de H₀"} <= set(rotulos)
+    fora = next(m for m in at.metric if m.label == "Fora da tolerância")
+    total = next(m for m in at.metric if m.label == "Testes por categoria")
+    assert int(fora.value) <= max(3, int(0.15 * int(total.value)))        # poucas "fora", como o acaso permite
+
+
+def test_pagina_de_validacao_avisa_em_dado_nao_simulado_e_para_sem_atendimentos():
+    assert at_info("validacao.py", "api")
+
+
+def test_metodologia_lista_rastreabilidade_e_scripts():
+    at = abrir("metodologia.py")
+    assert not at.exception
+    assert any("Etapa 04" in str(t.value) for t in at.table) or any("Etapa 04" in str(t) for t in at.table)
+
+
+def at_info(pagina, fonte):
+    at = abrir(pagina, fonte)
+    return not at.exception and bool(at.info)

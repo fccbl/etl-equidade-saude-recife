@@ -166,3 +166,12 @@ def equipes_por_profissional(fonte: str) -> pd.DataFrame:
     return _ler(fonte, """
         SELECT codigo_equipe, round(100.0 * count(*) FILTER (WHERE profissional_tipo = 'ACS') / count(*), 1) AS pct_acs
         FROM v_atendimentos GROUP BY 1""")
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def atendimentos_para_validacao(fonte: str) -> pd.DataFrame:
+    """Colunas minimas de v_atendimentos para a validacao estatistica (nivel de pessoa/atendimento)."""
+    return _ler(fonte, """
+        SELECT idade, raca_cor, deficiencia_tipo, deseja_informar_orientacao_sexual, orientacao_sexual,
+               deseja_informar_identidade_genero, identidade_genero
+        FROM v_atendimentos""")
