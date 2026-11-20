@@ -89,7 +89,7 @@ def banco_e_migracoes() -> None:
         from sqlalchemy import text
         from src.core.datasource import obter_engine
         arquivos = sorted(p.name for p in (RAIZ / "src" / "db" / "migracoes").glob("*.sql"))
-        with obter_engine("api", "v2_leitura").connect() as con:
+        with obter_engine("api").connect() as con:          # conta dona: so ela le app.schema_migracoes
             aplicadas = {r[0] for r in con.execute(text("SELECT DISTINCT versao FROM app.schema_migracoes"))}
         pendentes = [a for a in arquivos if a.split(".")[0] not in aplicadas]
         registrar("OK" if not pendentes else "FALHA", "Banco da v2 acessivel e com todas as migracoes aplicadas",
