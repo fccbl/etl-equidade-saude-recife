@@ -92,12 +92,17 @@ Deve mostrar **só a tela "Acesso restrito"** (sem páginas), ou recusar iniciar
    Foi testado numa cópia: depois dele, `python scripts/checar_antes_do_push.py` fica sem falhas. Apague o backup que o script cria
    (ele ainda tem o dado pessoal).
 3. Rode `python scripts/checar_antes_do_push.py --testes` de novo: tudo OK.
-4. No GitHub: crie um repositório **vazio e privado** (sem README). Depois:
+4. No GitHub: crie um repositório **vazio e privado** (sem README). **Confirme que ficou privado ANTES do push**: ao criar, a opção
+   *Private* precisa estar marcada (o padrão pode ser *Public*). Depois:
    ```bash
    git remote add origin https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
    git branch -M main
+   python scripts/checar_antes_do_push.py     # a checagem "Repositorio do GitHub e privado" deve estar OK
    git push -u origin main
    ```
+   A checagem consulta a API do GitHub **sem login**: se o repositório responder, ele é público e a checagem **falha** (o repositório
+   já existe vazio antes do push, então dá para saber antes de enviar qualquer coisa). Se precisar torná-lo privado depois:
+   Settings → Danger Zone → Change repository visibility.
 5. No repositório → *Settings → Secrets and variables → Actions*: `NEON_DATABASE_URL_V2` (conexão do dono do banco da v2) e, se quiser,
    `NEON_DATABASE_URL_CI` (de uma **branch de teste** do Neon, porque os testes criam e removem dados).
 6. *Actions → Atualizar fontes públicas → Run workflow*, para ver o primeiro ciclo funcionando.

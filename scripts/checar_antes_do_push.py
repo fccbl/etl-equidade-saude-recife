@@ -9,6 +9,8 @@ Sai com codigo 1 se houver alguma FALHA. AVISO pede uma decisao sua; OK esta tud
 import re
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -83,6 +85,37 @@ def remote_configurado() -> None:
     registrar("OK", "Remote do GitHub", "ainda sem remote (esperado antes do primeiro push)" if not r else r.replace("\n", " | "))
 
 
+def repositorio_do_github(url: str) -> tuple[str, str] | None:
+    """(dono, repositorio) de uma URL https ou ssh do GitHub; None se nao for do GitHub."""
+    m = re.match(r"^(?:https://github\.com/|git@github\.com:)([^/\s]+)/([^/\s]+?)(?:\.git)?/?$", url.strip())
+    return (m.group(1), m.group(2)) if m else None
+
+
+def repositorio_privado() -> None:
+    """Consulta a API do GitHub SEM login: se responder 200, o repositorio e PUBLICO (qualquer um le o codigo e os commits).
+    Roda antes do push: o repositorio ja existe vazio no GitHub, entao a visibilidade ja pode ser conferida."""
+    alvo = repositorio_do_github(git("remote", "get-url", "origin"))
+    if alvo is None:
+        registrar("OK", "Repositorio do GitHub e privado", "sem remote do GitHub configurado; confira a visibilidade ao criar o repositorio")
+        return
+    dono, repo = alvo
+    try:
+        codigo = urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{dono}/{repo}",
+                                        headers={"User-Agent": "checar-antes-do-push"}), timeout=20).status
+    except urllib.error.HTTPError as ex:
+        codigo = ex.code
+    except Exception as ex:
+        registrar("AVISO", "Repositorio do GitHub e privado", f"nao foi possivel consultar o GitHub ({type(ex).__name__})")
+        return
+    if codigo == 200:
+        registrar("FALHA", "Repositorio do GitHub e privado",
+                  f"{dono}/{repo} e PUBLICO (acessivel sem login). Torne-o privado: Settings > Danger Zone > Change repository visibility.")
+    elif codigo == 404:
+        registrar("OK", "Repositorio do GitHub e privado", f"{dono}/{repo} nao e acessivel sem login")
+    else:
+        registrar("AVISO", "Repositorio do GitHub e privado", f"resposta inesperada do GitHub (HTTP {codigo}); confira a visibilidade a mao")
+
+
 def banco_e_migracoes() -> None:
     try:
         sys.path.insert(0, str(RAIZ))
@@ -107,7 +140,7 @@ def testes() -> None:
 
 if __name__ == "__main__":
     for checagem in (arvore_limpa, segredos_protegidos, segredos_no_historico, dados_pessoais_no_historico, arquivos_grandes,
-                     emails_dos_commits, remote_configurado, banco_e_migracoes):
+                     emails_dos_commits, remote_configurado, repositorio_privado, banco_e_migracoes):
         checagem()
     if "--testes" in sys.argv:
         testes()
