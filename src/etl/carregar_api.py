@@ -7,6 +7,7 @@ Uso (raiz do projeto):  python -m src.etl.carregar_api
 """
 import json
 import re
+import unicodedata
 from datetime import date, datetime
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from src.core.config import database_url
 
 RAIZ = Path(__file__).resolve().parents[2]
 BRONZE = RAIZ / "data" / "bronze"
-TABELAS_EM_ORDEM_DE_APAGAR = ["equipe_saude", "unidade_saude", "distrito_sanitario",
+TABELAS_EM_ORDEM_DE_APAGAR = ["populacao_bairro", "equipe_saude", "unidade_saude", "distrito_sanitario",
                               "censo_raca_cor", "censo_deficiencia"]
 
 
@@ -41,6 +42,34 @@ def _limpa(valor: str | None) -> str | None:
 
 def _data_do_arquivo(caminho: Path) -> date:
     return date.fromisoformat(re.search(r"\d{4}-\d{2}-\d{2}", caminho.name).group())
+
+
+def _sem_acento(t: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", str(t)) if not unicodedata.combining(c)).lower().strip()
+
+
+def mapear_distrito(nome_bairro: str, mapa: dict[str, str]) -> str:
+    """Bairro (nome do IBGE) -> codigo do Distrito Sanitario (mapeamento do Dados Recife). Falha em vez de adivinhar."""
+    n = _sem_acento(nome_bairro)
+    if n in mapa:
+        return mapa[n]
+    parte = _sem_acento(nome_bairro.split(" - ")[0])         # ex.: "Sitio dos Pintos - Sao Bras" no IBGE
+    if parte in mapa:
+        return mapa[parte]
+    raise ValueError(f"Bairro sem Distrito Sanitario no Dados Recife: {nome_bairro!r}")
+
+
+def montar_populacao_bairro() -> list[dict]:
+    bairros = _ler(_mais_recente("ibge", "censo_bairros_recife"))["bairros"]
+    mapa = {_sem_acento(r["bairro"]): f"{int(r['distrito_sanitario']):02d}"
+            for r in _ler(_mais_recente("dados_recife", "distritos_bairros"))}
+    linhas = []
+    for b in bairros:
+        linha = {"cd_bairro": b["cd_bairro"], "nome_bairro": b["nm_bairro"],
+                 "distrito_sanitario_codigo": mapear_distrito(b["nm_bairro"], mapa)}
+        linha.update({k: v for k, v in b.items() if k not in ("cd_bairro", "nm_bairro", "nm_subdist")})
+        linhas.append(linha)
+    return linhas
 
 
 def montar_tabelas() -> tuple[dict[str, list[dict]], dict]:
@@ -84,6 +113,10 @@ def montar_tabelas() -> tuple[dict[str, list[dict]], dict]:
         "unidade_saude": unidades, "equipe_saude": equipes,
         "censo_raca_cor": raca, "censo_deficiencia": deficiencia,
     }
+    try:
+        tabelas["populacao_bairro"] = montar_populacao_bairro()
+    except FileNotFoundError:
+        print("  (sem arquivo do Censo por bairro: rode a atualizacao para obter a populacao por distrito)")
     meta = {"extraido_em": _data_do_arquivo(f_unid),
             "referencia": f"CNES {_data_do_arquivo(f_unid)}; Censo {raca[0]['ano']} (IBGE/SIDRA)"}
     return tabelas, meta
@@ -96,7 +129,9 @@ def carregar() -> None:
         con.exec_driver_sql("SET LOCAL search_path TO api, app")
         for t in TABELAS_EM_ORDEM_DE_APAGAR:
             con.exec_driver_sql(f"DELETE FROM {t}")
-        for t in ("distrito_sanitario", "unidade_saude", "equipe_saude", "censo_raca_cor", "censo_deficiencia"):
+        for t in ("distrito_sanitario", "unidade_saude", "equipe_saude", "censo_raca_cor", "censo_deficiencia", "populacao_bairro"):
+            if t not in tabelas:
+                continue
             linhas = tabelas[t]
             cols = list(linhas[0])
             con.execute(text(f"INSERT INTO {t} ({', '.join(cols)}) VALUES ({', '.join(':' + c for c in cols)})"),
@@ -106,7 +141,7 @@ def carregar() -> None:
             "UPDATE app.fonte_metadados SET extraido_em = :e, referencia = :r, atualizado_em = now() "
             "WHERE fonte = 'api'"), {"e": meta["extraido_em"], "r": meta["referencia"]})
         # o schema pec usa o mesmo territorio e as mesmas referencias do Censo (nunca apaga o que ja existe)
-        for t in ("distrito_sanitario", "unidade_saude", "equipe_saude", "censo_raca_cor", "censo_deficiencia"):
+        for t in ("distrito_sanitario", "unidade_saude", "equipe_saude", "censo_raca_cor", "censo_deficiencia", "populacao_bairro"):
             con.exec_driver_sql(f"INSERT INTO pec.{t} SELECT * FROM api.{t} ON CONFLICT DO NOTHING")
     print("schema api carregado (territorio e Censo sincronizados no pec)")
 

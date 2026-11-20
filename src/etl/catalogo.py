@@ -14,6 +14,10 @@ def _geojson(x: Any) -> int:
     return len(x.get("features", []))
 
 
+def _bairros(x: Any) -> int:
+    return len(x.get("bairros", []))
+
+
 def _sidra(x: Any) -> int:
     return max(0, len(x) - 1)          # o primeiro elemento e o cabecalho
 
@@ -43,6 +47,8 @@ CATALOGO: list[Dataset] = [
             "ibge_censo_raca_cor.py", _sidra, 365),
     Dataset("ibge_censo_deficiencia", "Pessoas com deficiência por tipo (Censo, SIDRA)", "ibge",
             "censo_deficiencia_tipo_recife", "ibge_censo_deficiencia.py", _sidra, 365),
+    Dataset("ibge_censo_bairros", "Censo 2022 por bairro: população por Distrito Sanitário (IBGE)", "ibge", "censo_bairros_recife",
+            "ibge_censo_bairros.py", _bairros, 365),
     Dataset("dados_recife_distritos_geometria", "Limites dos Distritos Sanitários (Dados Recife)", "dados_recife",
             "distritos_sanitarios", "dados_recife_distritos_geometria.py", _geojson, 365),
     Dataset("dados_recife_distritos_bairros", "Bairros por Distrito Sanitário (Dados Recife)", "dados_recife",

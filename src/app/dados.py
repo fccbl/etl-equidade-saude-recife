@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 from sqlalchemy import text
 
+from src.core import conciliacao as _conciliacao
 from src.core import frescor as _frescor
 from src.core.datasource import metadados as _metadados
 from src.core.datasource import obter_engine
@@ -200,3 +201,15 @@ def atualizacoes() -> pd.DataFrame:
     """Idade e situacao (ok | defasado | sem_registro) de cada conjunto de dados publicos."""
     with obter_engine("api", PAPEL_LEITURA).connect() as con:
         return _frescor.avaliar(_frescor.carregar_ultimas(con))
+
+
+# ---------------------------------------------------------------- conciliacao com o relatorio e populacao territorial
+@st.cache_data(ttl=TTL, show_spinner=False)
+def conciliacao() -> pd.DataFrame:
+    with obter_engine("api", PAPEL_LEITURA).connect() as con:
+        return _conciliacao.para_dataframe(_conciliacao.montar(con))
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def populacao_distrito() -> pd.DataFrame:
+    return _ler("api", "SELECT * FROM v_populacao_distrito ORDER BY 1")

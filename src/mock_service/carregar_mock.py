@@ -21,8 +21,8 @@ from src.mock_service.gerador import calcular_nascimento, gerar
 PCT_NEGRA_SIMULADO = {"01": 0.42, "02": 0.55, "03": 0.58, "04": 0.68,
                       "05": 0.71, "06": 0.50, "07": 0.63, "08": 0.74}
 APAGAR_ANTES = ["atendimento", "pessoa_deficiencia", "pessoa", "microarea", "ref_populacao_negra_distrito",
-                "equipe_saude", "unidade_saude", "distrito_sanitario", "censo_raca_cor", "censo_deficiencia"]
-COPIAR_DA_API = ["distrito_sanitario", "unidade_saude", "equipe_saude", "censo_raca_cor", "censo_deficiencia"]
+                "populacao_bairro", "equipe_saude", "unidade_saude", "distrito_sanitario", "censo_raca_cor", "censo_deficiencia"]
+COPIAR_DA_API = ["distrito_sanitario", "unidade_saude", "equipe_saude", "censo_raca_cor", "censo_deficiencia", "populacao_bairro"]
 
 
 def _nulos(df: pd.DataFrame) -> pd.DataFrame:

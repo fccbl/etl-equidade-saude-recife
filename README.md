@@ -106,6 +106,14 @@ Cenários do mock: `base`, `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs
 - **Depois de atualizar o CNES**, o mock continua ancorado nas equipes antigas até ser regerado: `python -m src.mock_service.carregar_mock --cenario base --seed 2026`.
 - **Limitação conhecida:** na execução agendada, o arquivo de comparação é o que está versionado em `data/bronze`; os arquivos novos ficam só como artefato do job.
 
+## Conciliação com o relatório do professor
+A página **Conciliação** compara 40 números do relatório de validação com os obtidos dos órgãos: 24 batem, 2 são diferenças conhecidas,
+8 são de método (referência racial por distrito), 5 são parâmetros de publicações e 2 estão em aberto (o 71.401 de deficiência visual e o 1,8% da PNS).
+- **População por Distrito Sanitário** vem do Censo 2022 agregado por bairro (IBGE, 94 bairros, `src/extract/ibge_censo_bairros.py`) e do mapeamento
+  bairro → distrito do Dados Recife. O SIDRA não tem nível de bairro. Os adultos 18+ por distrito reproduzem o relatório **na unidade**
+  (18+ = 20+ mais 40% da faixa 15–19, pois as faixas são de 5 anos).
+- Tabelas `populacao_bairro` e view `v_populacao_distrito` (migração 009), nas três fontes.
+
 ## Segurança
 - Papéis de banco testados: o importador só escreve no `pec`; leitor e importador não leem `log_auditoria`.
 - `.env` nunca é versionado e **não deve reutilizar a string da v1**.

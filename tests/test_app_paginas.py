@@ -96,3 +96,13 @@ def test_metodologia_lista_rastreabilidade_e_scripts():
 def at_info(pagina, fonte):
     at = abrir(pagina, fonte)
     return not at.exception and bool(at.info)
+
+
+def test_pagina_de_conciliacao_mostra_situacoes_e_perguntas():
+    at = abrir("conciliacao.py")
+    assert not at.exception, [e.value for e in at.exception]
+    valores = {m.label: int(m.value) for m in at.metric}
+    assert valores["Bate"] >= 24 and valores["Em aberto"] == 2 and valores["Método diferente"] == 8
+    texto = " ".join(m.value for m in at.markdown)
+    assert "Perguntas para o professor" in texto and "71.401" in texto
+    assert len(at.dataframe) >= 2                                       # conciliacao e populacao por distrito

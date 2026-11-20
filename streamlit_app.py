@@ -41,6 +41,8 @@ paginas = [
             help="Equipes com maior probabilidade de baixo preenchimento no próximo mês, com as métricas e os limites do modelo."),
     st.Page("src/app/paginas/validacao.py", title="Validação", icon=":material/rule:",
             help="Os dados reproduzem as proporções de referência? Testes por categoria e por variável, com tolerância."),
+    st.Page("src/app/paginas/conciliacao.py", title="Conciliação", icon=":material/compare_arrows:",
+            help="Cada número do relatório de validação ao lado do número obtido dos órgãos, com o que bate, o que difere e o que está em aberto."),
     st.Page("src/app/paginas/metodologia.py", title="Metodologia", icon=":material/menu_book:",
             help="Definições, fontes, regras de qualidade e limites dos dados."),
 ]
