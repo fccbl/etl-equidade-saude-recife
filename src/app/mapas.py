@@ -8,7 +8,7 @@ import pydeck as pdk
 GEOJSON = sorted((Path(__file__).resolve().parents[2] / "data" / "bronze" / "dados_recife").glob("distritos_sanitarios_*.json"))[-1]
 VAZIO = [200, 200, 200, 120]
 # do claro ao escuro (sequencial, um tom so)
-ESCALA = [(224, 242, 241), (128, 203, 196), (38, 166, 154), (0, 121, 107), (0, 77, 64)]
+ESCALA = [(237, 231, 246), (179, 157, 219), (126, 87, 194), (69, 39, 160), (36, 0, 102)]   # do claro ao indigo do tema
 
 
 def _cor(v: float, vmin: float, vmax: float) -> list[int]:

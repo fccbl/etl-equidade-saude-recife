@@ -1,16 +1,17 @@
 """Identidade e papel do usuario (analista ou gerente).
 
-Producao: login OIDC (st.login) configurado em [auth] do secrets.toml; o papel vem de app.usuario_papel.
-Desenvolvimento: com EQUIDADOS_MODO_DEV=1 e SEM login configurado, o desenvolvedor escolhe um e-mail
-cadastrado na barra lateral. Isso NAO e autenticacao: so existe para testar as telas localmente.
-A autorizacao REAL da importacao e refeita no servico (exigir_gerente), nao nesta tela.
+Producao: login OIDC (st.login) configurado em [auth] do secrets.toml; o papel vem de app.usuario_papel e o app
+exige login ANTES de mostrar qualquer pagina (portao em `exigir_login`).
+Desenvolvimento: com EQUIDADOS_MODO_DEV=1 e sem login, o desenvolvedor escolhe um e-mail cadastrado na barra lateral.
+Isso NAO e autenticacao e e recusado em producao. A autorizacao REAL da importacao e refeita no servico
+(exigir_gerente), nao nesta tela.
 """
-import os
 from dataclasses import dataclass
 
 import streamlit as st
 from sqlalchemy import text
 
+from src.core.config import em_producao, modo_dev
 from src.core.datasource import obter_engine
 
 
@@ -25,10 +26,6 @@ class Usuario:
         return self.papel == "gerente"
 
 
-def modo_dev() -> bool:
-    return os.getenv("EQUIDADOS_MODO_DEV") == "1"
-
-
 def _papel_do_email(email: str) -> str | None:
     with obter_engine("mock", "v2_leitura").connect() as con:
         linha = con.execute(text("SELECT papel FROM app.usuario_papel WHERE lower(email) = lower(:e) AND ativo"),
@@ -41,7 +38,8 @@ def _emails_cadastrados() -> list[str]:
         return [r[0] for r in con.execute(text("SELECT email FROM app.usuario_papel WHERE ativo ORDER BY papel, email"))]
 
 
-def _logado_oidc() -> str | None:
+def email_logado() -> str | None:
+    """E-mail verificado pelo provedor OIDC, ou None."""
     try:
         return st.user.email if st.user.is_logged_in else None
     except Exception:           # [auth] nao configurado
@@ -49,8 +47,8 @@ def _logado_oidc() -> str | None:
 
 
 def usuario_atual() -> Usuario | None:
-    """Retorna o usuario ou None (visitante sem papel cadastrado)."""
-    email = _logado_oidc()
+    """Retorna o usuario ou None (visitante, ou e-mail sem papel cadastrado)."""
+    email = email_logado()
     dev = False
     if email is None and modo_dev():
         opcoes = ["(visitante)"] + _emails_cadastrados()
@@ -60,3 +58,23 @@ def usuario_atual() -> Usuario | None:
         return None
     papel = _papel_do_email(email)
     return Usuario(email, papel, dev) if papel else None
+
+
+def exigir_login(usuario: Usuario | None) -> None:
+    """Em producao, interrompe o app para quem nao estiver logado E autorizado. Em desenvolvimento nao bloqueia."""
+    if not em_producao() or usuario is not None:
+        return
+    st.title("EquiDados", icon=":material/health_metrics:")
+    if email_logado() is None:
+        st.info("Entre com a sua conta institucional para acessar o painel de equidade em saúde do Recife.",
+                icon=":material/lock:", title="Acesso restrito")
+        if st.button("Entrar", type="primary", icon=":material/login:"):
+            try:
+                st.login()
+            except Exception:
+                st.error("O login não está configurado neste ambiente. Avise a equipe técnica.", icon=":material/error:")
+    else:
+        st.error(f"A conta {email_logado()} não está autorizada. Peça ao gerente do projeto para cadastrá-la.",
+                 icon=":material/block:", title="Acesso não autorizado")
+        st.button("Sair", on_click=st.logout, icon=":material/logout:")
+    st.stop()

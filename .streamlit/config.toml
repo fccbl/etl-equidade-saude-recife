@@ -1,15 +1,24 @@
-# Tema provisório (neutro, verde-azulado). A identidade visual definitiva vem do Google Site / Figma
-# do projeto (ainda não consultados): trocar apenas as cores abaixo, sem mexer no código.
+# Tema com a identidade do Google Site do projeto (sites.google.com/cesar.school/equidados).
+# Valores INFERIDOS do CSS publicado (frequência de uso), não de um guia de marca oficial:
+#   roxo-índigo #240066 (cor de destaque), texto #212121, bege #857251, creme #FFFAF1,
+#   fontes Viga (títulos) e Open Sans (corpo). Se existir um guia no Figma, trocar só os valores abaixo.
 [theme]
 base = "light"
-primaryColor = "#00796B"
-linkColor = "#00695C"
-chartCategoricalColors = ["#00796B", "#F9A825", "#5C6BC0", "#D81B60", "#6D4C41", "#26A69A", "#8E24AA", "#78909C"]
+primaryColor = "#240066"
+linkColor = "#240066"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#FFFAF1"
+textColor = "#212121"
+borderColor = "#E6DCC8"
+font = "Open Sans:https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap"
+headingFont = "Viga:https://fonts.googleapis.com/css2?family=Viga&display=swap"
+headingFontWeights = 400
+chartCategoricalColors = ["#240066", "#E0A100", "#00897B", "#D81B60", "#857251", "#5C6BC0", "#8E24AA", "#546E7A"]
 showSidebarBorder = true
 
 [theme.sidebar]
-backgroundColor = "#F1F7F6"
-secondaryBackgroundColor = "#E0EFEC"
+backgroundColor = "#FFFAF1"
+secondaryBackgroundColor = "#F3EAD7"
 
 [client]
 toolbarMode = "viewer"

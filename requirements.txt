@@ -1,15 +1,14 @@
-requests
-pymongo
-psycopg2-binary
-sqlalchemy<2.1
-python-dotenv
-pandas
-ollama
-streamlit
-plotly
-folium
-streamlit-folium
-pytest
-fastapi
-uvicorn
-scikit-learn
+# Runtime do app, dos jobs (atualizacao, ML, cargas) e do servico de mock.
+# Versoes compativeis (~=) testadas com Python 3.13. Para reproduzir um ambiente exato, use `pip freeze`.
+streamlit[auth]~=1.67
+pandas~=3.1
+numpy~=2.5
+scipy~=1.18
+scikit-learn~=1.9
+SQLAlchemy>=2.0,<2.1
+psycopg2-binary~=2.9
+python-dotenv~=1.2
+requests~=2.34
+ollama~=0.6
+fastapi~=0.165
+uvicorn~=0.54

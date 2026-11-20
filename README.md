@@ -3,6 +3,7 @@
 Versão 2 do pipeline, **separada da v1**: pasta, repositório git e banco próprios. A v1 (`etl-equidade-saude-recife`) permanece como entrega da disciplina e não é alterada por este projeto.
 
 - Plano completo: [docs/PLANO_V2.md](docs/PLANO_V2.md)
+- **Publicação**: [docs/PUBLICACAO.md](docs/PUBLICACAO.md)
 - README e decisões da v1 (referência): [docs/LEGADO_V1.md](docs/LEGADO_V1.md)
 
 ## Ideia central
@@ -34,7 +35,7 @@ O dashboard e o agente leem de **três fontes selecionáveis**, com o mesmo cont
 | 6 ML | **feito**: classificador de equipes com risco de baixo preenchimento, com baselines, avaliação temporal e controle negativo |
 | 7 Importação e perfis | **backend feito** (receber, validar, publicar com trava, reverter, permissões); falta a tela e o login |
 | 8 Validação/metodologia para o professor | **feito**: página Validação, rastreabilidade, scripts originais em `validacao/` |
-| 9 Publicação | a fazer |
+| 9 Publicação | **pronto para publicar** (login OIDC com portão, logins de banco por papel, tema do site, Dockerfile, guia); o deploy em si depende de contas do grupo |
 
 ## Estrutura
 

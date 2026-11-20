@@ -7,7 +7,16 @@ import streamlit as st
 st.set_page_config(page_title="EquiDados · Equidade em saúde", page_icon=":material/health_metrics:", layout="wide")
 
 from src.app import acesso, ui  # noqa: E402  (depois do set_page_config)
-from src.core.config import FONTE_PADRAO, FONTES  # noqa: E402
+from src.core.config import FONTE_PADRAO, FONTES, em_producao, segredo, validar_ambiente  # noqa: E402
+
+try:
+    validar_ambiente()              # recusa configuracoes inseguras de producao (modo dev, conta dona)
+except RuntimeError as erro:
+    st.error(str(erro), icon=":material/gpp_bad:", title="Configuração insegura")
+    st.stop()
+
+usuario = acesso.usuario_atual()
+acesso.exigir_login(usuario)        # em producao: nada aparece antes do login e da autorizacao
 
 with st.sidebar:
     st.markdown("### EquiDados")
@@ -16,9 +25,10 @@ with st.sidebar:
         bind="query-params", format_func=lambda f: {"api": "Pública", "mock": "Simulação", "pec": "PEC"}[f],
         help="Pública: CNES, IBGE e Dados Recife (sem atendimentos). Simulação: dados sintéticos. "
              "PEC: dado real importado pelo gerente.")
-    usuario = acesso.usuario_atual()
     if usuario:
         st.caption(f":material/person: {usuario.email} · {usuario.papel}")
+        if acesso.email_logado():
+            st.button("Sair", on_click=st.logout, icon=":material/logout:", width="stretch")
 
 paginas = [
     st.Page("src/app/paginas/visao_geral.py", title="Visão geral", icon=":material/dashboard:", default=True,
@@ -31,13 +41,14 @@ paginas = [
             help="Equipes com maior probabilidade de baixo preenchimento no próximo mês, com as métricas e os limites do modelo."),
     st.Page("src/app/paginas/validacao.py", title="Validação", icon=":material/rule:",
             help="Os dados reproduzem as proporções de referência? Testes por categoria e por variável, com tolerância."),
-    st.Page("src/app/paginas/agente.py", title="Perguntar", icon=":material/chat:",
-            help="Perguntas em português sobre os dados da fonte escolhida, respondidas por um modelo local."),
     st.Page("src/app/paginas/metodologia.py", title="Metodologia", icon=":material/menu_book:",
             help="Definições, fontes, regras de qualidade e limites dos dados."),
 ]
+if not em_producao() or segredo("OLLAMA_HOST"):         # o agente precisa de um Ollama acessivel
+    paginas.insert(len(paginas) - 1, st.Page("src/app/paginas/agente.py", title="Perguntar", icon=":material/chat:",
+            help="Perguntas em português sobre os dados da fonte escolhida, respondidas por um modelo local."))
 if usuario and usuario.e_gerente:
-    paginas.insert(6, st.Page("src/app/paginas/importar.py", title="Importar dados", icon=":material/upload_file:",
+    paginas.insert(len(paginas) - 1, st.Page("src/app/paginas/importar.py", title="Importar dados", icon=":material/upload_file:",
                               help="Envio, validação e publicação de arquivos do PEC. Somente gerentes."))
 
 pagina = st.navigation(paginas, position="top")

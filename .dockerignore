@@ -1,0 +1,22 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+venv
+__pycache__
+*.pyc
+.pytest_cache
+tests
+docs
+validacao
+# so a geometria dos distritos e necessaria em tempo de execucao (mapas); o resto do bronze e dos jobs
+data/bronze/cnes
+data/bronze/ibge
+data/bronze/dados_recife/distritos_bairros_*.json
+data/bronze/mock_pec
+src/etl/bronze_*.py
+src/etl/silver_*.py
+src/app/dashboard_legado.py
+src/utils
