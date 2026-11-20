@@ -18,6 +18,7 @@ O dashboard e o agente leem de **três fontes selecionáveis**, com o mesmo cont
 - Database **`equidade_v2`**, papel dono `v2_owner`. Não acessa nenhuma tabela da v1 (`neondb`).
 - Schemas: `api`, `mock`, `pec` (contrato idêntico) e `app` (fontes, usuários, lotes de importação).
 - O app consulta apenas as views `v_atendimentos`, `v_equipes`, `vw_equidade_distrital` e `vw_completude_por_equipe`.
+- Importação: só gerentes (`app.usuario_papel`); o app lê somente **lotes ativos**; formato em [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md).
 - Regras no banco: `trg_limpar_dados_lgbtqiapn_menor_10` (pessoa), auditoria em `log_auditoria` (sem leitura para os papéis do app), `fn_classificar_completude`, `sp_atualizar_atendimento`, `sp_planejar_capacitacao_com_cursor`.
 - "Completude" de orientação/gênero = **taxa de pergunta** (Sim ou Não). "Não" é resposta válida (aula 9).
 - Papéis de grupo: `v2_leitura` (SELECT) e `v2_importador` (escrita em lotes).
@@ -31,7 +32,7 @@ O dashboard e o agente leem de **três fontes selecionáveis**, com o mesmo cont
 | 4 Extração agendada | a fazer |
 | 5 Dashboard e agente sobre as views | a fazer |
 | 6 ML | a fazer |
-| 7 Importação e perfis | a fazer |
+| 7 Importação e perfis | **backend feito** (receber, validar, publicar com trava, reverter, permissões); falta a tela e o login |
 | 8 Validação/metodologia para o professor | a fazer |
 | 9 Publicação | a fazer |
 
@@ -43,11 +44,11 @@ equidade-saude-recife-v2/
 ├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)
 ├── src/
 │   ├── core/             config.py (fontes), datasource.py (engine por fonte)
-│   ├── db/               migrar.py + migracoes/ (001 fundação, 002 contrato, 003 regras da Etapa 04)
+│   ├── db/               migrar.py + migracoes/ (001 fundação, 002 contrato, 003 regras da Etapa 04, 004–006 importação)
 │   ├── extract/          extração das APIs públicas (CNES, IBGE, Dados Recife)
 │   ├── etl/              carregar_api.py (bronze → schema api); demais arquivos são legado da v1
 │   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP (gerador_legado.py = v1)
-│   ├── importer/         importação do gerente: lotes, staging, validação   [a implementar]
+│   ├── importer/         importação do gerente: contrato, validador, serviço (lotes, trava, reversão), amostra sintética
 │   ├── ml/               classificação de equipes de baixa completude       [a implementar]
 │   ├── app/              Streamlit (hoje: dashboard_legado.py)
 │   ├── agent/            agente de perguntas (Ollama)
@@ -82,6 +83,7 @@ uvicorn src.mock_service.api:app --reload  # endpoint do mock em http://127.0.0.
 Cenários do mock: `base`, `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `completo`.
 
 ## Segurança
+- Papéis de banco testados: o importador só escreve no `pec`; leitor e importador não leem `log_auditoria`.
 - `.env` nunca é versionado e **não deve reutilizar a string da v1**.
 - Nenhuma credencial em código ou chat; rotacionar se exposta.
 - Dado de fonte `mock` sempre rotulado como SINTÉTICO.

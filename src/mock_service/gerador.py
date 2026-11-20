@@ -145,3 +145,13 @@ def gerar(equipes: pd.DataFrame, cenario: str = "base", seed: int = 2026,
         "_rnd_nascimento": rng.integers(0, 360, n),   # < 360: a idade em anos exatos nunca muda
     })
     return ResultadoMock(atend, microareas, cfg, seed)
+
+
+def calcular_nascimento(atend: pd.DataFrame) -> pd.Series:
+    """Data de nascimento coerente com a idade em ANOS EXATOS do calendario na data do atendimento."""
+    data = atend["data_hora_atendimento"].dt.normalize()
+    nasc = pd.Series(pd.NaT, index=atend.index, dtype="datetime64[ns]")
+    for k in atend["idade"].unique():
+        m = atend["idade"] == k
+        nasc[m] = data[m] - pd.DateOffset(years=int(k)) - pd.to_timedelta(atend.loc[m, "_rnd_nascimento"], unit="D")
+    return nasc

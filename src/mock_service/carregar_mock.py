@@ -15,7 +15,7 @@ from sqlalchemy import create_engine, text
 from params import modelo_aula09 as P
 from src.core.config import database_url
 from src.mock_service.cenarios import CENARIOS
-from src.mock_service.gerador import gerar
+from src.mock_service.gerador import calcular_nascimento, gerar
 
 # Referencia ILUSTRATIVA por distrito, herdada da v1. Nao e estatistica oficial.
 PCT_NEGRA_SIMULADO = {"01": 0.42, "02": 0.55, "03": 0.58, "04": 0.68,
@@ -76,10 +76,7 @@ def carregar(cenario: str = "base", seed: int = 2026) -> None:
         prof = _mapa(con, "tipo_profissional", "id_tipo_profissional")
 
         data = a["data_hora_atendimento"].dt.normalize()
-        nasc = pd.Series(pd.NaT, index=a.index, dtype="datetime64[ns]")
-        for k in a["idade"].unique():                       # idade em anos exatos no calendario
-            m = a["idade"] == k
-            nasc[m] = data[m] - pd.DateOffset(years=int(k)) - pd.to_timedelta(a.loc[m, "_rnd_nascimento"], unit="D")
+        nasc = calcular_nascimento(a)
         pessoa = pd.DataFrame({
             "id_pessoa": a["id_atendimento"],
             "id_raca_cor": a["raca_cor"].map(raca),

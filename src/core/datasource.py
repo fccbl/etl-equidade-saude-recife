@@ -12,16 +12,25 @@ from sqlalchemy.engine import Engine
 from src.core.config import FONTES, database_url
 
 
+PAPEIS_PERMITIDOS = {"v2_leitura", "v2_importador"}
+
+
 @lru_cache(maxsize=None)
-def obter_engine(fonte: str) -> Engine:
+def obter_engine(fonte: str, papel: str | None = None) -> Engine:
+    """Engine apontado para o schema da fonte. `papel` (opcional) assume um papel de grupo do banco
+    (SET ROLE), usado para exercer so as permissoes do importador ou do leitor."""
     if fonte not in FONTES:  # tambem impede injecao no search_path
         raise ValueError(f"Fonte desconhecida: {fonte!r}. Use uma de {list(FONTES)}")
+    if papel is not None and papel not in PAPEIS_PERMITIDOS:
+        raise ValueError(f"Papel desconhecido: {papel!r}")
     engine = create_engine(database_url(), pool_pre_ping=True)
 
     @event.listens_for(engine, "connect")
     def _definir_search_path(dbapi_conn, _):
         with dbapi_conn.cursor() as cur:
             cur.execute(f"SET search_path TO {fonte}, app")
+            if papel:
+                cur.execute(f"SET ROLE {papel}")
         dbapi_conn.commit()
 
     return engine
