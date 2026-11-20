@@ -52,7 +52,12 @@ def usuario_atual() -> Usuario | None:
     dev = False
     if email is None and modo_dev():
         opcoes = ["(visitante)"] + _emails_cadastrados()
-        escolha = st.sidebar.selectbox("Entrar como (somente desenvolvimento)", opcoes, key="dev_email")
+        # O estado de um widget pode ser descartado ao trocar de pagina; a escolha fica numa chave propria do session_state
+        # e e reaplicada como valor inicial, entao o usuario de teste nao "vira visitante" ao navegar.
+        guardada = st.session_state.get("_dev_email_escolhido", "(visitante)")
+        escolha = st.sidebar.selectbox("Entrar como (somente desenvolvimento)", opcoes, key="dev_email",
+                                       index=opcoes.index(guardada) if guardada in opcoes else 0)
+        st.session_state["_dev_email_escolhido"] = escolha
         email, dev = (None if escolha == "(visitante)" else escolha), True
     if email is None:
         return None
