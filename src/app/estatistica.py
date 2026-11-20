@@ -40,5 +40,19 @@ def formatar_pct(valor: float | None, casas: int = 1) -> str:
     return f"{valor:.{casas}f}".replace(".", ",") + "%"
 
 
+def formatar_dec(valor: float, casas: int = 1) -> str:
+    """Numero com virgula decimal (pt-BR). Use no numero, nunca na frase: trocar ponto por virgula numa frase quebra a pontuacao."""
+    return f"{valor:.{casas}f}".replace(".", ",")
+
+
+def formatar_numero(valor: float | None, casas: int = 2) -> str:
+    """Inteiro com ponto de milhar; fracionario com virgula decimal e milhar com ponto."""
+    if valor is None or (isinstance(valor, float) and math.isnan(valor)):
+        return "—"
+    if float(valor).is_integer():
+        return f"{int(valor):,}".replace(",", ".")
+    return f"{valor:,.{casas}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
 def formatar_int(valor: int | float) -> str:
     return f"{int(valor):,}".replace(",", ".")

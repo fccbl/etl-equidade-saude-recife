@@ -3,7 +3,7 @@ import pandas as pd
 import streamlit as st
 
 from src.app import dados, ui
-from src.app.estatistica import formatar_int
+from src.app.estatistica import formatar_dec, formatar_int
 
 fonte = ui.fonte_atual()
 ui.exigir_atendimentos(fonte)
@@ -45,13 +45,13 @@ with st.container(horizontal=True):
 
 ganho = principal["auc"] - hist["auc"]
 if ganho < 0.02:
-    st.info(f"O modelo ({principal['auc']:.3f}) **praticamente empata** com a média histórica da própria equipe "
-            f"({hist['auc']:.3f}), e supera a persistência do último mês ({persist['auc']:.3f}) por "
-            f"{principal['auc'] - persist['auc']:.3f}. Aqui, olhar o histórico da equipe já resume quase todo o sinal. "
-            "Isso é esperado: no mock a desigualdade entre equipes é persistente por construção.".replace(".", ","),
+    st.info(f"O modelo ({formatar_dec(principal['auc'], 3)}) **praticamente empata** com a média histórica da própria equipe "
+            f"({formatar_dec(hist['auc'], 3)}), e supera a persistência do último mês ({formatar_dec(persist['auc'], 3)}) por "
+            f"{formatar_dec(principal['auc'] - persist['auc'], 3)}. Aqui, olhar o histórico da equipe já resume quase todo o sinal. "
+            "Isso é esperado: no mock a desigualdade entre equipes é persistente por construção.",
             icon=":material/insights:", title="O que o modelo acrescenta")
 else:
-    st.info(f"O modelo supera a melhor referência simples em {ganho:.3f} de AUC.".replace(".", ","),
+    st.info(f"O modelo supera a melhor referência simples em {formatar_dec(ganho, 3)} de AUC.",
             icon=":material/insights:", title="O que o modelo acrescenta")
 
 st.subheader("Quais equipes priorizar")

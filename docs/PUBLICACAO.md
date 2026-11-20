@@ -73,8 +73,14 @@ troque só esses valores: nada no código depende deles.
 tela de entrada sem nenhuma página antes do login; fluxo de importação completo e a corrida entre dois lotes **conectando com o login do
 importador**; leitura pelo login do leitor.
 
-**Não verificado (depende de contas do grupo):**
-- o deploy em si (sem conta na hospedagem) e o `st.login` com um provedor real (sem credenciais OAuth);
-- o `docker build` (o Docker não estava em execução na máquina de desenvolvimento);
-- o app num navegador (visual do tema, fontes carregadas do Google Fonts);
+**Verificado também, rodando de verdade (20/11/2026):**
+- o `docker build` (imagem de ~1,2 GB) e a execução do contêiner em modo produção com só os dois logins limitados: roda como usuário
+  sem privilégios (uid 10001), o `HEALTHCHECK` fica *healthy* e, sem login, só a tela "Acesso restrito" aparece (sem páginas);
+- o app num navegador (Chromium), página por página: tema, fontes, mapa por distrito, tabelas e gráficos. Os 12 erros 404 do console
+  são o comportamento normal do Streamlit ao abrir um endereço de página direto (ele sonda `/<página>/_stcore/health`), não do app.
+
+**Não verificado (depende de contas ou instalações do grupo):**
+- o deploy em si e o `st.login` com um provedor real (sem credenciais OAuth);
+- o agente com o Ollama (não está instalado);
+- os segredos do GitHub Actions e a execução dos workflows no GitHub;
 - desempenho com vários usuários simultâneos.

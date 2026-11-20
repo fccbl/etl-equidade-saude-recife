@@ -109,11 +109,12 @@ Deve mostrar **só a tela "Acesso restrito"** (sem páginas), ou recusar iniciar
 7. Para colocar no ar, siga `docs/PUBLICACAO.md`.
 
 ## 9. O que só você consegue validar
-- A aparência no navegador (cores, fontes do Google Fonts, mapa).
+Já validado por mim em 20/11/2026: o app num navegador (todas as páginas), o `docker build` e a execução do contêiner em produção.
+Ficam com você:
 - O login real com Google (precisa das credenciais OAuth).
-- O agente com o Ollama.
-- O `docker build` (o Docker não estava em execução durante o desenvolvimento).
-- A importação pela tela (item 5).
+- O agente com o Ollama (instale em https://ollama.com e rode `ollama pull llama3.2`).
+- Os segredos do GitHub Actions e o primeiro ciclo dos workflows (veja o item 8).
+- A importação pela tela, com o seu próprio olhar (item 5): o fluxo foi validado pelas mesmas funções que a tela usa.
 
 ## 10. Repositório antigo (v1)
 A v1 (`etl-equidade-saude-recife`) **já tem remote** (`fccbl/etl-equidade-saude-recife`) e, no commit dos dados brutos, os mesmos

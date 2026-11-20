@@ -34,9 +34,12 @@ linhas = []
 for rotulo, k, n in campos:
     t = adicionar_taxa(prof.assign(k=prof[k], n=prof[n]), "k", "n")
     linhas.append(t.assign(campo=rotulo)[["profissional", "campo", "taxa_pct", "taxa_ic_baixo", "taxa_ic_alto", "n", "taxa_ok"]])
+CURTO = {"Orientação sexual (10+)": "Orientação (10+)", "Identidade de gênero (10+)": "Gênero (10+)"}      # rótulos dos gráficos
 prof_long = pd.concat(linhas)
+prof_long["campo"] = prof_long["campo"].replace(CURTO)
 base = alt.Chart(prof_long[prof_long["taxa_ok"]]).encode(
-    x=alt.X("campo:N", title=None, sort=[c[0] for c in campos]), xOffset="profissional:N",
+    x=alt.X("campo:N", title=None, sort=[CURTO.get(c[0], c[0]) for c in campos], axis=alt.Axis(labelAngle=0, labelLimit=170)),
+    xOffset="profissional:N",
     color=alt.Color("profissional:N", title="Profissional"))
 barras = base.mark_bar().encode(y=alt.Y("taxa_pct:Q", title="Taxa de pergunta (%)", scale=alt.Scale(domain=[0, 100])),
                                 tooltip=["profissional", "campo", alt.Tooltip("taxa_pct:Q", format=".1f"), "n"])
@@ -100,6 +103,7 @@ for rotulo, k_, n_ in campos:
     t = adicionar_taxa(ev.assign(k=ev[k_], n=ev[n_]), "k", "n")
     series.append(t.assign(campo=rotulo)[["mes", "campo", "taxa_pct", "n", "taxa_ok"]])
 ev_long = pd.concat(series)
+ev_long["campo"] = ev_long["campo"].replace(CURTO)
 with st.container(border=True):
     st.altair_chart(
         alt.Chart(ev_long[ev_long["taxa_ok"]]).mark_line(point=True).encode(

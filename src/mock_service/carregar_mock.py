@@ -121,7 +121,7 @@ def carregar(cenario: str = "base", seed: int = 2026) -> None:
         con.execute(text(
             "UPDATE app.fonte_metadados SET extraido_em = :t, referencia = :r, versao_parametros = :v, "
             "cenario = :c, semente = :s, atualizado_em = now() WHERE fonte = 'mock'"),
-            {"t": datetime.now(timezone.utc), "r": "SINTETICO sobre equipes CNES; " + (
+            {"t": datetime.now(timezone.utc), "r": "SINTÉTICO sobre equipes do CNES; " + (
                 con.execute(text("SELECT referencia FROM app.fonte_metadados WHERE fonte='api'")).scalar() or ""),
              "v": P.VERSAO_PARAMETROS, "c": cenario, "s": seed})
     print("schema mock carregado")

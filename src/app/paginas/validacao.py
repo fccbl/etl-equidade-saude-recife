@@ -4,7 +4,7 @@ import streamlit as st
 
 from params import modelo_aula09 as P
 from src.app import dados, ui
-from src.app.estatistica import formatar_int
+from src.app.estatistica import formatar_dec, formatar_int
 from src.mock_service.validacao import preparar_da_view, validar, validar_negra_por_distrito
 
 fonte = ui.fonte_atual()
@@ -37,7 +37,7 @@ with st.container(horizontal=True):
     st.metric("Fora da tolerância", len(fora), border=True,
               help="Referência ≥ 5%: diferença de até 1 p.p. Referência < 5%: a referência deve estar dentro do IC.")
     st.metric("Rejeições de H₀", rejeitados, border=True,
-              help=f"Só pelo acaso, esperam-se cerca de {esperado_acaso:.1f} em {len(testes)} testes.".replace(".", ","))
+              help=f"Só pelo acaso, esperam-se cerca de {formatar_dec(esperado_acaso, 1)} em {len(testes)} testes.")
     st.metric("Registros analisados", formatar_int(len(dados.atendimentos_para_validacao(fonte))), border=True)
 
 st.warning("Com n grande, qualquer diferença minúscula vira \"significativa\" (aula 10). Por isso a tabela mostra a diferença em "
