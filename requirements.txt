@@ -1,0 +1,11 @@
+requests
+pymongo
+psycopg2-binary
+sqlalchemy<2.1
+python-dotenv
+pandas
+ollama
+streamlit
+plotly
+folium
+streamlit-folium
