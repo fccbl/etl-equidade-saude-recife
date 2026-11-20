@@ -4,6 +4,7 @@ Serve para testar o importador e para o gerente ver o formato esperado.
 NAO contem pessoas reais: todos os identificadores comecam com SINT-.
 """
 import io
+from pathlib import Path
 
 import pandas as pd
 
@@ -41,3 +42,24 @@ def gerar_csv_sintetico(equipes: pd.DataFrame, n_linhas: int = 300, seed: int = 
     buf = io.StringIO()
     out.to_csv(buf, index=False)
     return buf.getvalue().encode("utf-8")
+
+
+if __name__ == "__main__":
+    # Gera um CSV SINTETICO de exemplo para testar a tela "Importar dados":
+    #   python -m src.importer.amostra --saida amostra_importacao.csv --linhas 200
+    import argparse
+
+    from sqlalchemy import text
+
+    from src.core.datasource import obter_engine
+
+    ap = argparse.ArgumentParser(description="Gera um CSV sintetico no formato de importacao do PEC.")
+    ap.add_argument("--saida", default="amostra_importacao.csv")
+    ap.add_argument("--linhas", type=int, default=200)
+    ap.add_argument("--seed", type=int, default=2026)
+    a = ap.parse_args()
+    with obter_engine("api", "v2_leitura").connect() as con:
+        equipes = pd.read_sql(text("SELECT codigo_equipe, cnes_unidade, distrito_sanitario_codigo FROM v_equipes WHERE tipo_equipe LIKE 'ESF%' "
+                                   "AND data_desativacao IS NULL AND distrito_sanitario_codigo IS NOT NULL"), con)
+    Path(a.saida).write_bytes(gerar_csv_sintetico(equipes, a.linhas, a.seed))
+    print(f"{a.linhas} linhas SINTETICAS (ids SINT-*) gravadas em {a.saida}")
