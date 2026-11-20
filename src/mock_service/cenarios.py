@@ -14,6 +14,7 @@ class Cenario:
     anomalia_raca_distrito: str | None = None   # distrito com registro anomalo de "Amarela"
     pct_amarela_anomalia: float = 0.40
     equipe_com_salto: bool = False    # uma equipe com alta atipica de preenchimento a partir do mes 6
+    raca_territorial: bool = False    # raca/cor sorteada com a proporcao REAL de cada distrito (Censo 2022 por bairro)
 
 
 CENARIOS: dict[str, Cenario] = {
@@ -26,6 +27,8 @@ CENARIOS: dict[str, Cenario] = {
                                 efeito_acs=-1.8),
     "sem_efeito_equipe": Cenario("sem_efeito_equipe", "CONTROLE NEGATIVO: sem desigualdade persistente entre equipes nem distritos. "
                                  "Um classificador nao deveria prever bem aqui.", sigma_equipe=0.0, sigma_distrito=0.0, ruido_campo=0.0),
+    "base_territorial": Cenario("base_territorial", "Base, mas a raca/cor de cada distrito segue o Censo 2022 por bairro (em vez da "
+                                "proporcao do Recife inteiro). So a raca/cor muda em relacao ao base.", raca_territorial=True),
     "completo": Cenario("completo", "Todas as anomalias de demonstracao juntas.",
                         efeito_acs=-1.4, anomalia_raca_distrito="03", equipe_com_salto=True),
 }

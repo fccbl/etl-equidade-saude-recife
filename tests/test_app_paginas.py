@@ -106,3 +106,14 @@ def test_pagina_de_conciliacao_mostra_situacoes_e_perguntas():
     texto = " ".join(m.value for m in at.markdown)
     assert "Perguntas para o professor" in texto and "71.401" in texto
     assert len(at.dataframe) >= 2                                       # conciliacao e populacao por distrito
+
+
+def test_validacao_no_cenario_territorial_troca_o_teste_de_raca_pelo_distrital(monkeypatch):
+    from src.app import dados
+    original = dados.metadados("mock")
+    monkeypatch.setattr(dados, "metadados", lambda fonte: {**original, "cenario": "base_territorial"})
+    at = abrir("validacao.py")
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("Cenário territorial" in (i.proto.title or "") for i in at.info)
+    assert "Distritos compatíveis com o Censo" in {m.label for m in at.metric}
+    assert "Pretos e pardos por distrito" in [h.value for h in at.subheader]

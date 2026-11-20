@@ -3,6 +3,7 @@
 Versão 2 do pipeline, **separada da v1**: pasta, repositório git e banco próprios. A v1 (`etl-equidade-saude-recife`) permanece como entrega da disciplina e não é alterada por este projeto.
 
 - Plano completo: [docs/PLANO_V2.md](docs/PLANO_V2.md)
+- Conferência dos números com o relatório (para o professor): [docs/PARA_O_PROFESSOR.md](docs/PARA_O_PROFESSOR.md)
 - **Publicação**: [docs/PUBLICACAO.md](docs/PUBLICACAO.md)
 - README e decisões da v1 (referência): [docs/LEGADO_V1.md](docs/LEGADO_V1.md)
 
@@ -91,7 +92,7 @@ Cadastrar um gerente: `INSERT INTO app.usuario_papel (email, papel) VALUES ('ful
 
 **Agente.** Precisa do [Ollama](https://ollama.com) rodando e do modelo baixado (`ollama pull llama3.2`). Sem ele, a página mostra uma mensagem clara.
 
-Cenários do mock: `base`, `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `completo`.
+Cenários do mock: `base`, `base_territorial` (raça/cor por distrito, Censo 2022), `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `sem_efeito_equipe` (controle negativo do ML) e `completo`.
 
 ## Atualização dos dados públicos
 - **O que roda:** `python -m src.etl.atualizar_api` executa os 7 extratores (CNES, IBGE/SIDRA, Dados Recife), **valida antes de aceitar** e só então carrega no banco.

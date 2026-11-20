@@ -39,9 +39,12 @@ def _sigmoid(x: np.ndarray) -> np.ndarray:
 
 
 def gerar(equipes: pd.DataFrame, cenario: str = "base", seed: int = 2026,
-          meses: list[str] = MESES) -> ResultadoMock:
-    """equipes: colunas codigo_equipe, cnes_unidade, distrito_sanitario_codigo."""
+          meses: list[str] = MESES, racas_por_distrito: dict[str, dict[str, float]] | None = None) -> ResultadoMock:
+    """equipes: colunas codigo_equipe, cnes_unidade, distrito_sanitario_codigo.
+    racas_por_distrito: {distrito: {raca: proporcao}}, exigido pelos cenarios com raca_territorial."""
     cfg = CENARIOS[cenario]
+    if cfg.raca_territorial and not racas_por_distrito:
+        raise ValueError(f"O cenario {cenario!r} exige racas_por_distrito (ver src/mock_service/territorial.py).")
     eq = equipes.sort_values("codigo_equipe").reset_index(drop=True)   # ordem fixa => reprodutivel
     rng = np.random.default_rng(seed)
     n_eq, n_mes = len(eq), len(meses)
@@ -90,6 +93,13 @@ def gerar(equipes: pd.DataFrame, cenario: str = "base", seed: int = 2026,
 
     # ---- raca/cor --------------------------------------------------------
     raca = rng.choice(list(P.PROBS_RACA), size=n, p=list(P.PROBS_RACA.values())).astype(object)
+    if cfg.raca_territorial:
+        # fluxo aleatorio PROPRIO: o sorteio acima continua consumindo o mesmo fluxo do cenario base, entao todo o resto fica identico
+        rng_raca = np.random.default_rng([seed, 17])
+        for d in np.unique(distrito):
+            m = distrito == d
+            probs = racas_por_distrito[d]
+            raca[m] = rng_raca.choice(list(probs), size=int(m.sum()), p=list(probs.values()))
     if cfg.anomalia_raca_distrito:
         anomalo = (distrito == cfg.anomalia_raca_distrito) & (rng.random(n) < cfg.pct_amarela_anomalia)
         raca[anomalo] = "Amarela"                         # reinjetada APOS o sorteio

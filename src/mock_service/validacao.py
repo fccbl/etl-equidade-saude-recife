@@ -113,3 +113,17 @@ def preparar_da_view(v: pd.DataFrame) -> pd.DataFrame:
     out["tem_deficiencia"] = out["deficiencia_tipo"].map(
         lambda x: pd.NA if x is None or (isinstance(x, float) and pd.isna(x)) else x != "Nenhuma").astype("boolean")
     return out
+
+
+def validar_negra_por_distrito(contagens: pd.DataFrame, referencia: dict[str, float], confianca: float = 0.95) -> pd.DataFrame:
+    """Pretos e pardos por distrito contra a proporcao REAL do distrito (Censo 2022 por bairro).
+
+    contagens: colunas distrito, k (registros pretos ou pardos) e n (registros com raca/cor informada).
+    referencia: {distrito: proporcao entre 0 e 1}, entre quem declarou cor ou raca."""
+    linhas = [_teste("Pretos e pardos por distrito", f"Distrito {r.distrito}", int(r.k), int(r.n), referencia[r.distrito], confianca)
+              for r in contagens.itertuples()]
+    out = pd.DataFrame(linhas)
+    # Tolerancia de SUBGRUPO: a regra de 1 p.p. do relatorio vale para o municipio (n de dezenas de milhares). Por distrito o n e
+    # menor (milhares) e oscilacoes de ~1 p.p. sao compativeis com o acaso; o criterio correto e a referencia estar dentro do IC.
+    out["dentro_tolerancia"] = (out["ic_baixo"] <= out["referencia"]) & (out["referencia"] <= out["ic_alto"])
+    return out

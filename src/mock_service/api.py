@@ -34,7 +34,13 @@ def equipes_esf() -> pd.DataFrame:
 @lru_cache(maxsize=8)
 def _gerar_cache(chave_equipes: tuple, cenario: str, seed: int):
     equipes = pd.DataFrame(list(chave_equipes), columns=["codigo_equipe", "cnes_unidade", "distrito_sanitario_codigo"])
-    return gerar(equipes, cenario, seed)
+    racas = None
+    if CENARIOS[cenario].raca_territorial:
+        from src.core.datasource import obter_engine
+        from src.mock_service.territorial import racas_por_distrito
+        with obter_engine("api", "v2_leitura").connect() as con:
+            racas = racas_por_distrito(con)
+    return gerar(equipes, cenario, seed, racas_por_distrito=racas)
 
 
 @app.get("/mock/v1/cenarios")

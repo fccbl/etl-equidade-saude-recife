@@ -1,10 +1,11 @@
 import altair as alt
+import pandas as pd
 import streamlit as st
 
 from params import modelo_aula09 as P
 from src.app import dados, ui
 from src.app.estatistica import formatar_int
-from src.mock_service.validacao import preparar_da_view, validar
+from src.mock_service.validacao import preparar_da_view, validar, validar_negra_por_distrito
 
 fonte = ui.fonte_atual()
 ui.exigir_atendimentos(fonte)
@@ -19,6 +20,14 @@ if fonte != "mock":
 confianca = st.segmented_control("Nível de confiança", [0.95, 0.99], default=0.95, required=True, key="val_conf",
                                  format_func=lambda c: f"{int(c * 100)}%")
 testes, globais = validar(preparar_da_view(dados.atendimentos_para_validacao(fonte)), confianca=float(confianca))
+
+territorial = dados.metadados(fonte).get("cenario") == "base_territorial"
+if territorial:
+    st.info("Neste cenário a raça/cor de cada distrito segue o Censo 2022 por bairro, e não a proporção do Recife inteiro. "
+            "Por isso o teste municipal de raça/cor não se aplica (a mistura dos distritos depende de onde há equipes) e é trocado pelo "
+            "teste **por distrito**, mais abaixo.", icon=":material/map:", title="Cenário territorial")
+    testes = testes[testes["variavel"] != "Raça/cor"]
+    globais = globais[globais["variavel"] != "Raça/cor"]
 
 fora = testes[~testes["dentro_tolerancia"]]
 rejeitados = int((testes["p_valor"] < 1 - confianca).sum())
@@ -73,3 +82,23 @@ st.caption("A aproximação do qui-quadrado exige esperado ≥ 5 em toda categor
 with st.expander("Referências e hipóteses usadas"):
     st.markdown(f"Parâmetros v{P.VERSAO_PARAMETROS}. Categorias sem contrapartida no Censo (TEA, Outra) ficam fora da validação de deficiência.")
     st.table({"Hipótese": list(P.HIPOTESES), "Descrição": [d for d, _ in P.HIPOTESES.values()]})
+
+
+if territorial:
+    st.subheader("Pretos e pardos por distrito")
+    por_dist, pop = dados.por_distrito(fonte), dados.populacao_distrito()
+    contagens = pd.DataFrame({"distrito": por_dist["distrito"], "k": por_dist["pretos_pardos"], "n": por_dist["perguntou_raca"]})
+    referencia = {r.distrito_sanitario_codigo: r.pretos_pardos / r.com_cor_declarada for r in pop.itertuples()}
+    por_distrito = validar_negra_por_distrito(contagens, referencia, confianca=float(confianca))
+    st.metric("Distritos compatíveis com o Censo", f"{int(por_distrito['dentro_tolerancia'].sum())} de {len(por_distrito)}", border=True,
+              help="A referência do distrito (Censo 2022 por bairro) está dentro do intervalo de confiança da estimativa.")
+    st.dataframe(
+        por_distrito.assign(referencia=100 * por_distrito["referencia"], estimativa=100 * por_distrito["estimativa"])
+        [["categoria", "referencia", "estimativa", "dif_pp", "n", "p_valor", "dentro_tolerancia"]]
+        .rename(columns={"categoria": "Distrito", "referencia": "Censo (%)", "estimativa": "Simulação (%)", "dif_pp": "Diferença (p.p.)",
+                         "p_valor": "p-valor", "dentro_tolerancia": "Dentro do IC"}),
+        hide_index=True, alt="Pretos e pardos por distrito: proporção do Censo 2022 e da simulação, com diferença e p-valor",
+        column_config={"Censo (%)": st.column_config.NumberColumn(format="%.1f"), "Simulação (%)": st.column_config.NumberColumn(format="%.1f"),
+                       "Diferença (p.p.)": st.column_config.NumberColumn(format="%+.2f"), "p-valor": st.column_config.NumberColumn(format="%.3f")})
+    st.caption("Por distrito o n é de alguns milhares: a tolerância de 1 p.p. do relatório vale para o município. Para subgrupos o critério "
+               "é a referência estar dentro do intervalo de confiança.")

@@ -16,6 +16,7 @@ from params import modelo_aula09 as P
 from src.core.config import database_url
 from src.mock_service.cenarios import CENARIOS
 from src.mock_service.gerador import calcular_nascimento, gerar
+from src.mock_service.territorial import racas_por_distrito
 
 # Referencia ILUSTRATIVA por distrito, herdada da v1. Nao e estatistica oficial.
 PCT_NEGRA_SIMULADO = {"01": 0.42, "02": 0.55, "03": 0.58, "04": 0.68,
@@ -49,7 +50,8 @@ def carregar(cenario: str = "base", seed: int = 2026) -> None:
             "SELECT codigo_equipe, cnes_unidade, distrito_sanitario_codigo FROM api.v_equipes "
             "WHERE tipo_equipe = 'ESF - EQUIPE DE SAUDE DA FAMILIA' AND data_desativacao IS NULL "
             "AND distrito_sanitario_codigo IS NOT NULL"), con)
-        res = gerar(equipes, cenario, seed)
+        racas = racas_por_distrito(con) if CENARIOS[cenario].raca_territorial else None
+        res = gerar(equipes, cenario, seed, racas_por_distrito=racas)
         a = res.atendimentos
         print(f"Gerados {len(a)} atendimentos sinteticos ({len(equipes)} equipes, cenario={cenario}, seed={seed})")
 
