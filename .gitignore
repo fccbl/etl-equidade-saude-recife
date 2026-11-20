@@ -2,5 +2,4 @@
 .env
 __pycache__/
 data/bronze/mock_pec/*.json
-docs/
 venv/

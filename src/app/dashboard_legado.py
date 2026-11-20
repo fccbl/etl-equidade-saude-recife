@@ -3,7 +3,7 @@ Dashboard EquiDados — mesmas queries planejadas para o Metabase, renderizadas
 em Streamlit, com gráficos em Plotly e mapas em Folium (GeoJSON real dos
 Distritos Sanitários).
 
-Rodar com: streamlit run src/dashboard/app_dashboard.py
+Rodar com: streamlit run src/app/dashboard_legado.py
 """
 
 import json

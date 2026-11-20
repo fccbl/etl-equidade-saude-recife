@@ -9,3 +9,4 @@ streamlit
 plotly
 folium
 streamlit-folium
+pytest
