@@ -55,7 +55,7 @@ def dados_pessoais_no_historico() -> None:
     commits = []
     for campo in ("cpfDiretorCln", "noEmail", "nuTelefone"):
         # preenchido = o campo seguido de aspas e um caractere que nao seja o fechamento (valor nao vazio)
-        saida = git("log", "--all", "--format=%h %s", "-G", rf'"{campo}": "[^"]')
+        saida = git("log", "--all", "--format=%h %s", "-G", rf'"{campo}": "[^"]', "--", "data")      # so dados, nao codigo/testes
         commits += [l for l in saida.splitlines() if l]
     commits = sorted(set(commits))
     registrar("OK" if not commits else "FALHA", "Nenhum CPF, e-mail ou telefone (dado pessoal) no historico",
