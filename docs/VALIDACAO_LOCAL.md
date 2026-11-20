@@ -1,0 +1,116 @@
+# Validação local, antes de subir para o GitHub
+
+Roteiro para conferir **tudo** na sua máquina. Nada aqui envia nada para a internet além de consultas ao seu banco Neon e,
+no item 6, a leitura de APIs públicas. O repositório ainda **não tem remote**: todos os commits são locais.
+
+Tempo estimado: 40 a 60 minutos (a suíte de testes leva cerca de 4 minutos).
+
+## 1. Ambiente (uma vez)
+```powershell
+cd equidade-saude-recife-v2
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements-dev.txt
+copy .env.example .env        # se ainda não existir; preencha a conexão do banco da v2
+```
+O `.env` precisa de `NEON_DATABASE_URL` (conta dona do banco da v2). As duas variáveis `NEON_DATABASE_URL_LEITURA` e
+`NEON_DATABASE_URL_IMPORTADOR` são os logins limitados do app; em desenvolvimento são opcionais.
+
+## 2. Verificação automática (o que dá para provar com um comando)
+```powershell
+python scripts/checar_antes_do_push.py --testes
+```
+Esperado: **todos OK**, com a suíte de testes passando. As checagens: nada pendente de commit; `.env` e `secrets.toml` fora do git;
+nenhuma senha no histórico inteiro; **nenhum CPF, e-mail ou telefone no histórico**; nenhum arquivo grande; e-mail único dos autores;
+banco acessível com as 9 migrações aplicadas.
+
+> **Hoje esse comando acusa 1 FALHA e 1 AVISO, e é esperado:** o histórico local ainda tem os CPFs de diretores clínicos dos
+> dados brutos do CNES (nos commits antigos), e os commits têm dois e-mails de autor diferentes. Resolva no item 8 **antes do push**.
+
+## 3. Rodar o app
+```powershell
+$env:EQUIDADOS_MODO_DEV = "1"         # só desenvolvimento: permite escolher o usuário na barra lateral (não é login)
+python -m src.db.usuarios adicionar seu.email@exemplo.org gerente
+python -m src.db.usuarios adicionar outro.email@exemplo.org analista
+streamlit run streamlit_app.py        # abre em http://localhost:8501
+```
+Na barra lateral, escolha o usuário em "Entrar como". Como **analista** a página *Importar dados* não aparece; como **gerente** aparece.
+
+## 4. O que você deve ver em cada página (fonte *Simulação*, cenário `base`)
+| Página | Valores de hoje |
+|---|---|
+| **Visão geral** | 525 unidades · 830 equipes · 415 equipes ESF ativas · 8 distritos. Tabela "Atualização dos dados públicos" toda *Em dia*. |
+| **Equidade e qualidade** | Aviso *Dados SINTÉTICOS* no topo. 54.406 atendimentos · raça/cor ~74,5% · deficiência ~76,3% · orientação e gênero (10+) ~47,6% e ~47,8% · recusa ~3,4%. Mapa muda ao trocar o indicador; distritos com n < 30 ficam cinza. |
+| **Equipes** | Faixas de raça/cor (≥ 30 atendimentos): Baixa 32 · Moderada 203 · Alta 180. Clicar numa linha abre a evolução mensal. |
+| **Risco** | Mês previsto 2026-09 · 83 de 415 equipes em risco alto · AUC ~0,96 · **AUC do controle negativo ~0,51** · texto dizendo que o modelo praticamente empata com a média histórica. |
+| **Validação** | 26 testes · 0 fora da tolerância · 0 rejeições (a 95% e a 99%). |
+| **Conciliação** | Bate 24 · Diferença conhecida 2 · Em aberto 2 · Método diferente 8 · Referência externa 4. Caixa "Perguntas para o professor" com o 71.401. |
+| **Metodologia** | Tabela de rastreabilidade (Etapa 04, aulas 9 e 10) e botões para baixar os scripts originais. |
+| **Perguntar** | Só responde com o [Ollama](https://ollama.com) rodando (`ollama pull llama3.2`). Sem ele, aparece uma mensagem clara (não quebra). |
+
+Troque o seletor **Fonte de dados** para *Pública* e *PEC*: as páginas de equidade explicam que não há atendimentos nessas fontes.
+
+## 5. A importação pela tela (a única coisa que os testes automáticos não cobrem)
+```powershell
+python -m src.importer.amostra --saida amostra_importacao.csv --linhas 200     # CSV 100% sintético
+```
+1. Entre como **gerente** → *Importar dados* → envie `amostra_importacao.csv` → **Enviar e validar**: deve aparecer *200 linhas válidas*.
+2. **Publicar lote** → troque a fonte para **PEC**: os dados aparecem em *Equidade e qualidade*.
+3. Envie o **mesmo arquivo de novo**: deve dizer *Arquivo já recebido*.
+4. Em *Lotes*, **Reverter lote**: os dados somem da fonte PEC.
+5. Envie um arquivo com uma coluna `nome` (edite o cabeçalho): deve ser **rejeitado** com a mensagem de LGPD.
+
+Limpeza dos dados de teste (SQL no editor do Neon, banco `equidade_v2`, como dono):
+```sql
+DELETE FROM pec.pessoa_deficiencia WHERE id_pessoa IN (SELECT id_pessoa FROM pec.pessoa WHERE id_externo LIKE 'SINT-%');
+DELETE FROM pec.atendimento WHERE id_externo LIKE 'SINT-%' OR id_externo LIKE '%#rev%';
+DELETE FROM pec.pessoa WHERE id_externo LIKE 'SINT-%' OR id_externo LIKE '%#rev%';
+DELETE FROM app.import_lote WHERE usuario_email = 'seu.email@exemplo.org';
+```
+
+## 6. Atualização dos dados públicos (opcional, ~15 minutos)
+```powershell
+python -m src.etl.atualizar_api --sem-carga      # extrai CNES/IBGE/Dados Recife, valida e registra; não mexe no banco de dados do app
+python -m src.core.frescor --verificar           # idade de cada conjunto; sai com código 1 se algum passou do limite
+```
+Os arquivos novos de `data/bronze` **não trazem dado pessoal** (o extrator remove CPF, e-mail e telefone).
+
+## 7. Simular o ambiente de produção (opcional)
+```powershell
+$env:EQUIDADOS_AMBIENTE = "producao"; Remove-Item Env:\EQUIDADOS_MODO_DEV -ErrorAction SilentlyContinue
+streamlit run streamlit_app.py
+```
+Deve mostrar **só a tela "Acesso restrito"** (sem páginas), ou recusar iniciar se houver a conexão do dono no ambiente. É o comportamento esperado.
+
+## 8. Antes do push (obrigatório)
+1. **Decida o e-mail que ficará público** nos commits. Se for sua conta pessoal, use o endereço `noreply` do GitHub
+   (github.com → Settings → Emails → "Keep my email addresses private").
+2. **Limpe o histórico** (remove os CPFs dos commits antigos e uniformiza o e-mail; guarda um backup antes):
+   ```bash
+   bash scripts/limpar_historico.sh SEU_EMAIL_PUBLICO
+   ```
+   Foi testado numa cópia: depois dele, `python scripts/checar_antes_do_push.py` fica sem falhas. Apague o backup que o script cria
+   (ele ainda tem o dado pessoal).
+3. Rode `python scripts/checar_antes_do_push.py --testes` de novo: tudo OK.
+4. No GitHub: crie um repositório **vazio e privado** (sem README). Depois:
+   ```bash
+   git remote add origin https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
+   git branch -M main
+   git push -u origin main
+   ```
+5. No repositório → *Settings → Secrets and variables → Actions*: `NEON_DATABASE_URL_V2` (conexão do dono do banco da v2) e, se quiser,
+   `NEON_DATABASE_URL_CI` (de uma **branch de teste** do Neon, porque os testes criam e removem dados).
+6. *Actions → Atualizar fontes públicas → Run workflow*, para ver o primeiro ciclo funcionando.
+7. Para colocar no ar, siga `docs/PUBLICACAO.md`.
+
+## 9. O que só você consegue validar
+- A aparência no navegador (cores, fontes do Google Fonts, mapa).
+- O login real com Google (precisa das credenciais OAuth).
+- O agente com o Ollama.
+- O `docker build` (o Docker não estava em execução durante o desenvolvimento).
+- A importação pela tela (item 5).
+
+## 10. Repositório antigo (v1)
+A v1 (`etl-equidade-saude-recife`) **já tem remote** (`fccbl/etl-equidade-saude-recife`) e, no commit dos dados brutos, os mesmos
+arquivos do CNES **com CPF de diretores clínicos, e-mails e telefones**. Se esse repositório for público, avalie remover esses dados
+dele também. A limpeza da v2 não afeta a v1.

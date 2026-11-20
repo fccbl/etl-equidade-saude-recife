@@ -109,7 +109,7 @@ Cenários do mock: `base`, `base_territorial` (raça/cor por distrito, Censo 202
 
 ## Conciliação com o relatório do professor
 A página **Conciliação** compara 40 números do relatório de validação com os obtidos dos órgãos: 24 batem, 2 são diferenças conhecidas,
-8 são de método (referência racial por distrito), 5 são parâmetros de publicações e 2 estão em aberto (o 71.401 de deficiência visual e o 1,8% da PNS).
+8 são de método (referência racial por distrito), 4 são parâmetros de publicações e 2 estão em aberto (o 71.401 de deficiência visual e o 1,8% da PNS).
 - **População por Distrito Sanitário** vem do Censo 2022 agregado por bairro (IBGE, 94 bairros, `src/extract/ibge_censo_bairros.py`) e do mapeamento
   bairro → distrito do Dados Recife. O SIDRA não tem nível de bairro. Os adultos 18+ por distrito reproduzem o relatório **na unidade**
   (18+ = 20+ mais 40% da faixa 15–19, pois as faixas são de 5 anos).

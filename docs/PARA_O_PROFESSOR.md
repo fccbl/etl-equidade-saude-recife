@@ -5,7 +5,7 @@ direto dos órgãos (IBGE, Dados Recife). Tudo é reproduzível pela página **C
 
 ## 1. Resultado em uma linha
 De **40 números** conferidos, **24 batem**, 2 têm diferença conhecida e explicada, 8 são uma diferença de método (item 3),
-5 são parâmetros de publicações (PNS, Spizzirri) que não vêm de API, e **2 estão em aberto** (item 2).
+4 são parâmetros de publicações (PNS, Spizzirri) que não vêm de API, e **2 estão em aberto** (item 2; um deles também é parâmetro de publicação).
 
 Destaques que batem exatamente: população total (1.488.920), as 5 categorias de raça/cor, deficiência (122.531 de 1.460.199),
 razão de sexo (84,9) e **os adultos 18+ dos 8 distritos, na unidade** (total 1.161.697).
