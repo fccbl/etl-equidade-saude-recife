@@ -1,0 +1,95 @@
+"""Testes do gerador de mock. Nao precisam de banco: usam equipes ficticias."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from src.mock_service.gerador import gerar
+from src.mock_service.validacao import validar
+
+
+@pytest.fixture(scope="module")
+def equipes():
+    n = 414
+    return pd.DataFrame({
+        "codigo_equipe": [f"{i:010d}" for i in range(n)],
+        "cnes_unidade": [f"{i // 3:07d}" for i in range(n)],
+        "distrito_sanitario_codigo": [f"{(i % 8) + 1:02d}" for i in range(n)],
+    })
+
+
+@pytest.fixture(scope="module")
+def base(equipes):
+    return gerar(equipes, "base", seed=2026)
+
+
+def test_reprodutivel(equipes, base):
+    outra = gerar(equipes.sample(frac=1, random_state=1), "base", seed=2026)   # ordem de entrada nao importa
+    pd.testing.assert_frame_equal(base.atendimentos, outra.atendimentos)
+    assert not gerar(equipes, "base", seed=7).atendimentos.equals(base.atendimentos)
+
+
+def test_volume_compativel_com_v1(base):
+    assert 50_000 < len(base.atendimentos) < 60_000   # 414 equipes x 8 meses x ~16,5
+
+
+def test_regra_idade_menor_que_10(base):
+    a = base.atendimentos
+    menores = a[a["idade"] < 10]
+    assert len(menores) > 0
+    for c in ("deseja_informar_orientacao_sexual", "orientacao_sexual",
+              "deseja_informar_identidade_genero", "identidade_genero", "nome_social"):
+        assert menores[c].isna().all()
+
+
+def test_regra_sim_implica_preenchido(base):
+    a = base.atendimentos
+    for deseja, cat in (("deseja_informar_orientacao_sexual", "orientacao_sexual"),
+                        ("deseja_informar_identidade_genero", "identidade_genero")):
+        assert (a[cat].notna() == (a[deseja] == True)).all()          # noqa: E712
+    assert not ((a["identidade_genero"] == "Mulher cisgênero") & (a["orientacao_sexual"] == "Gay")).any()
+    assert not ((a["identidade_genero"] == "Homem cisgênero") & (a["orientacao_sexual"] == "Lésbica")).any()
+
+
+def test_deficiencia_so_a_partir_de_2_anos(base):
+    a = base.atendimentos
+    assert not ((a["idade"] < 2) & (a["tem_deficiencia"] == True)).any()   # noqa: E712
+
+
+def test_travesti_aparece(base):
+    assert (base.atendimentos["identidade_genero"] == "Travesti").sum() > 0
+
+
+def test_acs_preenche_menos(base):
+    a = base.atendimentos
+    taxa = a.groupby("profissional_tipo")["raca_cor"].apply(lambda s: s.notna().mean())
+    assert taxa["ACS"] < taxa["Enfermeiro"] < taxa["Médico"] + 0.02
+
+
+def test_preenchimento_desigual_entre_equipes(base):
+    a = base.atendimentos
+    por_eq = a.groupby("codigo_equipe")["deseja_informar_orientacao_sexual"].apply(lambda s: s.notna().mean())
+    assert por_eq.std() > 0.05
+
+
+def test_cenario_base_dentro_da_tolerancia(base):
+    # IC de 99% so para evitar alarme falso: com ~30 testes, cerca de 1,5 cairia fora de um IC de 95% por acaso.
+    testes, globais = validar(base.atendimentos, confianca=0.99)
+    fora = testes[~testes["dentro_tolerancia"]]
+    assert fora.empty, fora[["variavel", "categoria", "referencia", "estimativa", "dif_pp"]].to_string()
+    assert (globais["p_valor"] > 0.001).all(), globais.to_string()
+
+
+def test_anomalia_d03(equipes):
+    a = gerar(equipes, "anomalia_d03", seed=2026).atendimentos
+    amarela = a.groupby("distrito_sanitario_codigo")["raca_cor"].apply(lambda s: (s == "Amarela").sum() / s.notna().sum())
+    assert amarela["03"] > 0.3
+    assert amarela.drop("03").max() < 0.02
+
+
+def test_equipe_com_salto(equipes):
+    a = gerar(equipes, "equipe_com_salto", seed=2026).atendimentos
+    a = a.assign(mes=a["data_hora_atendimento"].dt.month)
+    a = a[a["idade"] >= 10]
+    taxa = a.groupby(["codigo_equipe", a["mes"] >= 6])["deseja_informar_orientacao_sexual"].apply(lambda s: s.notna().mean())
+    ganho = (taxa.xs(True, level=1) - taxa.xs(False, level=1)).sort_values()
+    assert ganho.iloc[-1] > 0.5 and ganho.iloc[-2] < 0.35      # uma equipe destoa

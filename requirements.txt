@@ -10,3 +10,5 @@ plotly
 folium
 streamlit-folium
 pytest
+fastapi
+uvicorn

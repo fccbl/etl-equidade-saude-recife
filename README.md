@@ -25,13 +25,13 @@ O dashboard e o agente leem de **três fontes selecionáveis**, com o mesmo cont
 ```
 equidade-saude-recife-v2/
 ├── docs/                 PLANO_V2.md, LEGADO_V1.md
-├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)   [a implementar]
+├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)
 ├── src/
 │   ├── core/             config.py (fontes), datasource.py (engine por fonte)
 │   ├── db/               migrar.py + migracoes/ (SQL versionado)
 │   ├── extract/          extração das APIs públicas (CNES, IBGE, Dados Recife)
-│   ├── etl/              bronze → silver (legado da v1, a migrar para os schemas)
-│   ├── mock_service/     gerador/serviço de mock (hoje: gerador_legado.py)
+│   ├── etl/              carregar_api.py (bronze → schema api); demais arquivos são legado da v1
+│   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP (gerador_legado.py = v1)
 │   ├── importer/         importação do gerente: lotes, staging, validação   [a implementar]
 │   ├── ml/               classificação de equipes de baixa completude       [a implementar]
 │   ├── app/              Streamlit (hoje: dashboard_legado.py)
@@ -58,8 +58,13 @@ venv\Scripts\activate                      # Windows
 pip install -r requirements.txt
 copy .env.example .env                     # preencher NEON_DATABASE_URL da v2
 python -m src.db.migrar                    # cria/atualiza schemas e contrato
-python -m pytest -q tests                  # confere o banco
+python -m src.etl.carregar_api            # dados públicos -> schema api
+python -m src.mock_service.carregar_mock --cenario base --seed 2026   # mock -> schema mock
+python -m pytest -q tests                  # params, gerador, API do mock e contrato do banco
+uvicorn src.mock_service.api:app --reload  # endpoint do mock em http://127.0.0.1:8000/docs
 ```
+
+Cenários do mock: `base`, `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `completo`.
 
 ## Segurança
 - `.env` nunca é versionado e **não deve reutilizar a string da v1**.
