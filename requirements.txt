@@ -12,3 +12,4 @@ streamlit-folium
 pytest
 fastapi
 uvicorn
+scikit-learn

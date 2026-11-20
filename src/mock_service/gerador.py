@@ -22,7 +22,6 @@ FAIXAS_IDADE = [(0, 9), (10, 17), (18, 59), (60, 95)]
 PESO_IDADE = [0.12, 0.10, 0.55, 0.23]
 # logit da chance base de perguntar cada campo
 BASE_LOGIT = {"raca_cor": 1.4, "deficiencia": 1.5, "orientacao": 0.0, "genero": 0.0}
-RUIDO_CAMPO = 0.4
 TENDENCIA_POR_MES = 0.06
 MES_DO_SALTO = 5
 
@@ -51,7 +50,7 @@ def gerar(equipes: pd.DataFrame, cenario: str = "base", seed: int = 2026,
     z_eq = rng.normal(0, cfg.sigma_equipe, n_eq)
     distritos = sorted(eq["distrito_sanitario_codigo"].unique())
     z_dist = dict(zip(distritos, rng.normal(0, cfg.sigma_distrito, len(distritos))))
-    z_eq_campo = {c: z_eq + rng.normal(0, RUIDO_CAMPO, n_eq) for c in BASE_LOGIT}
+    z_eq_campo = {c: z_eq + rng.normal(0, cfg.ruido_campo, n_eq) for c in BASE_LOGIT}
     equipe_salto = int(rng.integers(n_eq)) if cfg.equipe_com_salto else -1
 
     # ---- esqueleto: equipe x mes x atendimentos --------------------------

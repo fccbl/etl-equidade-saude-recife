@@ -31,9 +31,9 @@ O dashboard e o agente leem de **três fontes selecionáveis**, com o mesmo cont
 | 3 Regras da Etapa 04 no banco | feito (auditoria, trigger de idade, funções, visões, procedimentos) |
 | 4 Extração agendada | a fazer |
 | 5 App Streamlit sobre as views | **feito**: seletor de fonte, selo de sintético, taxas com IC e n mínimo, mapa por distrito, equipes, agente, importação (gerente) |
-| 6 ML | a fazer |
+| 6 ML | **feito**: classificador de equipes com risco de baixo preenchimento, com baselines, avaliação temporal e controle negativo |
 | 7 Importação e perfis | **backend feito** (receber, validar, publicar com trava, reverter, permissões); falta a tela e o login |
-| 8 Validação/metodologia para o professor | a fazer |
+| 8 Validação/metodologia para o professor | **feito**: página Validação, rastreabilidade, scripts originais em `validacao/` |
 | 9 Publicação | a fazer |
 
 ## Estrutura
@@ -49,7 +49,7 @@ equidade-saude-recife-v2/
 │   ├── etl/              carregar_api.py (bronze → schema api); demais arquivos são legado da v1
 │   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP (gerador_legado.py = v1)
 │   ├── importer/         importação do gerente: contrato, validador, serviço (lotes, trava, reversão), amostra sintética
-│   ├── ml/               classificação de equipes de baixa completude       [a implementar]
+│   ├── ml/               painel equipe×mês, modelo (logística + baselines), execução e gravação
 │   ├── app/              app Streamlit: paginas/, dados.py (consultas), estatistica.py, mapas.py, acesso.py (perfis), ui.py (dashboard_legado.py = v1)
 │   ├── agent/            consultor.py: agente de perguntas v2 (Ollama + guarda de SQL); assistente.py = v1
 │   └── utils/            testes de conexão e utilitários
@@ -76,7 +76,8 @@ copy .env.example .env                     # preencher NEON_DATABASE_URL da v2
 python -m src.db.migrar                    # cria/atualiza schemas e contrato
 python -m src.etl.carregar_api            # dados públicos -> schema api
 python -m src.mock_service.carregar_mock --cenario base --seed 2026   # mock -> schema mock
-python -m pytest -q tests                  # params, gerador, API do mock e contrato do banco
+python -m src.ml.executar --fonte mock     # treina o ML e grava o resultado (precisa do mock carregado)
+python -m pytest -q tests                  # params, gerador, API, banco, importador, ML e páginas
 uvicorn src.mock_service.api:app --reload  # endpoint do mock em http://127.0.0.1:8000/docs
 streamlit run streamlit_app.py             # o app (http://localhost:8501)
 ```

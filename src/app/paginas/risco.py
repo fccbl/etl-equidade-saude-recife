@@ -1,0 +1,105 @@
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+from src.app import dados, ui
+from src.app.estatistica import formatar_int
+
+fonte = ui.fonte_atual()
+ui.exigir_atendimentos(fonte)
+
+ex = dados.ml_execucao(fonte)
+if ex is None:
+    st.info(f"Ainda não há modelo treinado para esta fonte. Rode `python -m src.ml.executar --fonte {fonte}`.",
+            icon=":material/model_training:", title="Sem execução de ML")
+    st.stop()
+
+if ex["sintetico"]:
+    st.warning("Este modelo foi treinado em dados **simulados**. Mostra que o pipeline funciona e como seria a priorização; "
+               "**não é um achado sobre o Recife**. O resultado depende de como o mock foi construído (desigualdade persistente "
+               "entre equipes) e deve ser refeito com o PEC real.", icon=":material/science:", title="Demonstração da técnica")
+st.caption("Pergunta: com o que se sabe até o último mês, quais equipes terão **baixo preenchimento** (índice composto < 50%) no mês seguinte? "
+           "Serve para priorizar apoio e capacitação de **equipes**, não para avaliar pessoas.")
+
+met = pd.DataFrame(ex["metricas"]["modelos"])
+ctrl = ex["metricas"].get("controle_negativo")
+pred = dados.ml_predicoes(fonte, int(ex["id_execucao"]))
+principal = met[met["tipo"] == "modelo"].iloc[0]
+hist = met[met["modelo"].str.startswith("Média histórica")].iloc[0]
+persist = met[met["modelo"].str.startswith("Persistência")].iloc[0]
+recall_col = next(c for c in met.columns if c.startswith("recall_top"))
+prec_col = next(c for c in met.columns if c.startswith("precisao_top"))
+cap = int(round(100 * ex["metricas"]["capacidade"]))
+
+with st.container(horizontal=True):
+    st.metric("Mês previsto", ex["mes_previsto"], border=True, help="Mês seguinte ao último observado.")
+    st.metric("Equipes em risco alto", f"{int(pred['risco_alto'].sum())} de {len(pred)}", border=True,
+              help=f"As {cap}% de maior probabilidade: a capacidade de apoio por mês é um parâmetro, não um dado.")
+    st.metric("AUC no teste", f"{principal['auc']:.2f}".replace(".", ","), border=True,
+              help="1,0 = separa perfeitamente; 0,5 = acaso. Teste em meses posteriores aos do treino.")
+    st.metric(f"Equipes baixas captadas no top {cap}%", f"{100 * principal[recall_col]:.0f}%", border=True,
+              help="Dos casos de baixo preenchimento, a parcela que está entre as equipes sinalizadas.")
+    if ctrl:
+        st.metric("AUC no controle negativo", f"{ctrl['auc_media']:.2f}".replace(".", ","), border=True,
+                  help="Mesmo pipeline num cenário sem desigualdade entre equipes. Deve ficar perto de 0,5.")
+
+ganho = principal["auc"] - hist["auc"]
+if ganho < 0.02:
+    st.info(f"O modelo ({principal['auc']:.3f}) **praticamente empata** com a média histórica da própria equipe "
+            f"({hist['auc']:.3f}), e supera a persistência do último mês ({persist['auc']:.3f}) por "
+            f"{principal['auc'] - persist['auc']:.3f}. Aqui, olhar o histórico da equipe já resume quase todo o sinal. "
+            "Isso é esperado: no mock a desigualdade entre equipes é persistente por construção.".replace(".", ","),
+            icon=":material/insights:", title="O que o modelo acrescenta")
+else:
+    st.info(f"O modelo supera a melhor referência simples em {ganho:.3f} de AUC.".replace(".", ","),
+            icon=":material/insights:", title="O que o modelo acrescenta")
+
+st.subheader("Quais equipes priorizar")
+distritos = st.multiselect("Distrito", sorted(pred["distrito"].dropna().unique()), key="risco_distrito", placeholder="Todos")
+vista = pred if not distritos else pred[pred["distrito"].isin(distritos)]
+somente_alto = st.toggle("Somente risco alto", value=True, key="risco_alto")
+if somente_alto:
+    vista = vista[vista["risco_alto"]]
+st.dataframe(
+    vista.assign(probabilidade=100 * vista["probabilidade"], comp_ultimo=100 * vista["comp_ultimo"])
+        [["posicao", "codigo_equipe", "nome_equipe", "unidade", "distrito", "probabilidade", "comp_ultimo", "risco_alto"]]
+        .rename(columns={"posicao": "Posição", "codigo_equipe": "INE", "nome_equipe": "Equipe", "unidade": "Unidade",
+                         "distrito": "Distrito", "probabilidade": "Prob. de baixo preenchimento",
+                         "comp_ultimo": "Índice no último mês", "risco_alto": "Risco alto"}),
+    hide_index=True, alt="Equipes ordenadas pela probabilidade de baixo preenchimento no próximo mês",
+    column_config={"Prob. de baixo preenchimento": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%.0f%%"),
+                   "Índice no último mês": st.column_config.NumberColumn(format="%.0f%%")})
+st.download_button("Baixar lista (CSV)", vista.to_csv(index=False).encode("utf-8"),
+                   f"risco_{fonte}_{ex['mes_previsto']}.csv", "text/csv", icon=":material/download:")
+
+st.subheader("Quão bem o modelo funciona")
+tabela = met.rename(columns={
+    "modelo": "Modelo / referência", "auc": "AUC", "pr_auc": "AUC precisão-revocação", recall_col: f"Revocação (top {cap}%)",
+    prec_col: f"Precisão (top {cap}%)", "brier": "Brier"})[["Modelo / referência", "AUC", "AUC precisão-revocação",
+                                                           f"Revocação (top {cap}%)", f"Precisão (top {cap}%)", "Brier"]]
+st.dataframe(tabela, hide_index=True, alt="Métricas do modelo e das referências simples no conjunto de teste",
+             column_config={c: st.column_config.NumberColumn(format="%.3f") for c in tabela.columns[1:]})
+st.caption(f"Treino: {', '.join(ex['meses_treino'])}. Teste: {', '.join(ex['meses_teste'])} (sempre depois do treino). "
+           f"Prevalência de equipes baixas no teste: {100 * float(ex['prevalencia_teste']):.0f}%. "
+           f"{formatar_int(ex['metricas'].get('n_treino', 0))} linhas de treino e {formatar_int(ex['metricas'].get('n_teste', 0))} de teste.")
+
+imp = pd.DataFrame(ex["importancias"]["permutacao"]).head(8)
+with st.container(border=True):
+    st.markdown("**O que mais pesa na previsão** (queda de AUC ao embaralhar a variável no teste)")
+    st.altair_chart(alt.Chart(imp).mark_bar().encode(
+        y=alt.Y("variavel:N", sort="-x", title=None), x=alt.X("queda_auc:Q", title="Queda de AUC"),
+        tooltip=["variavel", alt.Tooltip("queda_auc:Q", format=".4f")]), alt="Importância das variáveis do modelo por permutação")
+    st.caption("`*_hist` = média da equipe até o mês; `acs_hist` = proporção de atendimentos de ACS. Importância não é causa.")
+
+with st.expander("Como funciona e quais os limites"):
+    st.markdown(
+        "- **Alvo**: índice composto do mês seguinte < 50% (média das taxas de pergunta de raça/cor, deficiência, orientação e gênero; "
+        "os dois últimos só para 10+). É a faixa *Baixa* da função `fn_classificar_completude`.\n"
+        "- **Variáveis**: só informação até o mês atual (índice, histórico, volume, proporção de ACS e de idosos, distrito). "
+        "O mês previsto nunca entra (há teste automático contra vazamento).\n"
+        "- **Avaliação**: temporal (teste em meses depois do treino) e comparada com referências simples. O modelo principal "
+        "(regressão logística) foi escolhido **antes** de olhar o teste.\n"
+        "- **Controle negativo**: o mesmo pipeline num cenário *sem* desigualdade persistente entre equipes deve dar AUC perto de 0,5. "
+        "Se desse alto, o pipeline estaria vazando informação. A prevalência ali é baixa (~2%), então o número oscila.\n"
+        "- **Limites**: por equipe e mês há poucos atendimentos (cerca de 8 a 25); o mock tem desigualdade persistente por construção; "
+        "dado real pode ter menos persistência. Refazer o treino com o PEC real antes de qualquer decisão.")

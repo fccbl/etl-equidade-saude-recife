@@ -10,6 +10,7 @@ class Cenario:
     efeito_acs: float = -0.9          # efeito (em logit) de ser atendimento de ACS sobre a chance de perguntar
     sigma_equipe: float = 0.8         # desigualdade entre equipes (efeito latente)
     sigma_distrito: float = 0.3       # desigualdade entre distritos (efeito latente)
+    ruido_campo: float = 0.4          # variacao persistente da equipe em cada campo (alem do efeito comum)
     anomalia_raca_distrito: str | None = None   # distrito com registro anomalo de "Amarela"
     pct_amarela_anomalia: float = 0.40
     equipe_com_salto: bool = False    # uma equipe com alta atipica de preenchimento a partir do mes 6
@@ -23,6 +24,8 @@ CENARIOS: dict[str, Cenario] = {
                                 equipe_com_salto=True),
     "baixa_adesao_acs": Cenario("baixa_adesao_acs", "Base com preenchimento ainda menor nos atendimentos de ACS.",
                                 efeito_acs=-1.8),
+    "sem_efeito_equipe": Cenario("sem_efeito_equipe", "CONTROLE NEGATIVO: sem desigualdade persistente entre equipes nem distritos. "
+                                 "Um classificador nao deveria prever bem aqui.", sigma_equipe=0.0, sigma_distrito=0.0, ruido_campo=0.0),
     "completo": Cenario("completo", "Todas as anomalias de demonstracao juntas.",
                         efeito_acs=-1.4, anomalia_raca_distrito="03", equipe_com_salto=True),
 }

@@ -175,3 +175,19 @@ def atendimentos_para_validacao(fonte: str) -> pd.DataFrame:
         SELECT idade, raca_cor, deficiencia_tipo, deseja_informar_orientacao_sexual, orientacao_sexual,
                deseja_informar_identidade_genero, identidade_genero
         FROM v_atendimentos""")
+
+
+# ---------------------------------------------------------------- ML
+@st.cache_data(ttl=TTL, show_spinner=False)
+def ml_execucao(fonte: str) -> dict | None:
+    d = _ler(fonte, "SELECT * FROM app.ml_execucao WHERE fonte = :f ORDER BY id_execucao DESC LIMIT 1", f=fonte)
+    return None if d.empty else d.iloc[0].to_dict()
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def ml_predicoes(fonte: str, id_execucao: int) -> pd.DataFrame:
+    return _ler(fonte, """
+        SELECT p.posicao, p.codigo_equipe, e.nome_equipe, e.unidade, e.distrito_sanitario_codigo AS distrito,
+               p.probabilidade, p.risco_alto, p.comp_ultimo
+        FROM app.ml_predicao_equipe p LEFT JOIN v_equipes e ON e.codigo_equipe = p.codigo_equipe
+        WHERE p.id_execucao = :i ORDER BY p.posicao""", i=id_execucao)

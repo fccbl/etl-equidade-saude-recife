@@ -27,6 +27,8 @@ paginas = [
             help="Taxa de pergunta de raça/cor, deficiência, orientação e gênero, por profissional, distrito e mês."),
     st.Page("src/app/paginas/equipes.py", title="Equipes", icon=":material/groups:",
             help="Equipes de Saúde da Família com menor taxa de preenchimento, para priorizar apoio e capacitação."),
+    st.Page("src/app/paginas/risco.py", title="Risco", icon=":material/warning:",
+            help="Equipes com maior probabilidade de baixo preenchimento no próximo mês, com as métricas e os limites do modelo."),
     st.Page("src/app/paginas/validacao.py", title="Validação", icon=":material/rule:",
             help="Os dados reproduzem as proporções de referência? Testes por categoria e por variável, com tolerância."),
     st.Page("src/app/paginas/agente.py", title="Perguntar", icon=":material/chat:",
@@ -35,7 +37,7 @@ paginas = [
             help="Definições, fontes, regras de qualidade e limites dos dados."),
 ]
 if usuario and usuario.e_gerente:
-    paginas.insert(5, st.Page("src/app/paginas/importar.py", title="Importar dados", icon=":material/upload_file:",
+    paginas.insert(6, st.Page("src/app/paginas/importar.py", title="Importar dados", icon=":material/upload_file:",
                               help="Envio, validação e publicação de arquivos do PEC. Somente gerentes."))
 
 pagina = st.navigation(paginas, position="top")
