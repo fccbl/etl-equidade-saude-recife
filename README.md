@@ -30,7 +30,7 @@ O dashboard e o agente leem de **três fontes selecionáveis**, com o mesmo cont
 | 2 Parâmetros, mock, API do mock | feito |
 | 3 Regras da Etapa 04 no banco | feito (auditoria, trigger de idade, funções, visões, procedimentos) |
 | 4 Extração agendada | a fazer |
-| 5 Dashboard e agente sobre as views | a fazer |
+| 5 App Streamlit sobre as views | **feito**: seletor de fonte, selo de sintético, taxas com IC e n mínimo, mapa por distrito, equipes, agente, importação (gerente) |
 | 6 ML | a fazer |
 | 7 Importação e perfis | **backend feito** (receber, validar, publicar com trava, reverter, permissões); falta a tela e o login |
 | 8 Validação/metodologia para o professor | a fazer |
@@ -50,8 +50,8 @@ equidade-saude-recife-v2/
 │   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP (gerador_legado.py = v1)
 │   ├── importer/         importação do gerente: contrato, validador, serviço (lotes, trava, reversão), amostra sintética
 │   ├── ml/               classificação de equipes de baixa completude       [a implementar]
-│   ├── app/              Streamlit (hoje: dashboard_legado.py)
-│   ├── agent/            agente de perguntas (Ollama)
+│   ├── app/              app Streamlit: paginas/, dados.py (consultas), estatistica.py, mapas.py, acesso.py (perfis), ui.py (dashboard_legado.py = v1)
+│   ├── agent/            consultor.py: agente de perguntas v2 (Ollama + guarda de SQL); assistente.py = v1
 │   └── utils/            testes de conexão e utilitários
 ├── validacao/            scripts 01–04 e relatório de validação (professor)  [a incluir]
 ├── tests/                pytest (params, gerador, API do mock, contrato e regras do banco)
@@ -78,7 +78,14 @@ python -m src.etl.carregar_api            # dados públicos -> schema api
 python -m src.mock_service.carregar_mock --cenario base --seed 2026   # mock -> schema mock
 python -m pytest -q tests                  # params, gerador, API do mock e contrato do banco
 uvicorn src.mock_service.api:app --reload  # endpoint do mock em http://127.0.0.1:8000/docs
+streamlit run streamlit_app.py             # o app (http://localhost:8501)
 ```
+
+**Perfis no app.** Em produção o login é OIDC (`st.login`, `[auth]` no `.streamlit/secrets.toml`) e o papel vem de `app.usuario_papel`.
+Para testar localmente, defina `EQUIDADOS_MODO_DEV=1`: a barra lateral deixa escolher um e-mail cadastrado (**não é autenticação**).
+Cadastrar um gerente: `INSERT INTO app.usuario_papel (email, papel) VALUES ('fulano@exemplo.org', 'gerente');`
+
+**Agente.** Precisa do [Ollama](https://ollama.com) rodando e do modelo baixado (`ollama pull llama3.2`). Sem ele, a página mostra uma mensagem clara.
 
 Cenários do mock: `base`, `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `completo`.
 

@@ -1,0 +1,66 @@
+"""Testes de fumaca das paginas do app (AppTest, headless). Leem o banco da v2 (somente SELECT)."""
+import os
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+pytestmark = pytest.mark.skipif(not os.getenv("NEON_DATABASE_URL"), reason="sem NEON_DATABASE_URL")
+PAGINAS = Path(__file__).resolve().parents[1] / "src" / "app" / "paginas"
+
+
+def abrir(pagina: str, fonte: str = "mock", **estado) -> AppTest:
+    at = AppTest.from_file(str(PAGINAS / pagina), default_timeout=120)
+    at.session_state["fonte"] = fonte
+    for k, v in estado.items():
+        at.session_state[k] = v
+    return at.run()
+
+
+@pytest.mark.parametrize("pagina", ["visao_geral.py", "equidade.py", "equipes.py", "metodologia.py"])
+def test_paginas_rodam_sem_excecao_na_fonte_mock(pagina):
+    at = abrir(pagina)
+    assert not at.exception, [e.value for e in at.exception]
+
+
+def test_visao_geral_funciona_em_todas_as_fontes():
+    for fonte in ("api", "mock", "pec"):
+        at = abrir("visao_geral.py", fonte)
+        assert not at.exception
+        assert at.metric[0].value == "521"                  # unidades: territorio e igual nas tres fontes
+
+
+def test_equidade_na_fonte_publica_explica_e_para():
+    at = abrir("equidade.py", "api")
+    assert not at.exception and not at.metric
+    assert "sem atendimentos" in at.info[0].body.lower()
+
+
+def test_equidade_sem_lote_pec_orienta_a_importar():
+    at = abrir("equidade.py", "pec")
+    assert not at.exception and not at.metric
+    assert "importar" in at.info[0].body.lower()
+
+
+def test_kpis_de_equidade_usam_taxa_de_pergunta_e_n():
+    at = abrir("equidade.py")
+    rotulos = [m.label for m in at.metric]
+    assert "Raça/cor" in rotulos and any("Recusaram" in r for r in rotulos)
+    raca = next(m for m in at.metric if m.label == "Raça/cor")
+    assert raca.value.endswith("%") and "atendimentos" in raca.help        # numero + denominador visivel
+
+
+def test_equipes_aplica_filtros_e_nao_quebra_sem_resultado():
+    at = abrir("equipes.py", eqp_min=500)                  # nenhuma equipe tem 500 atendimentos
+    assert not at.exception
+
+
+def test_importar_bloqueia_quem_nao_e_gerente():
+    at = abrir("importar.py", usuario=None)
+    assert at.error and "gerentes" in at.error[0].value.lower()
+    assert not at.get("file_uploader")
+
+
+def test_agente_na_fonte_publica_para_com_aviso():
+    at = abrir("agente.py", "api")
+    assert not at.exception and at.info

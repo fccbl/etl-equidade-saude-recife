@@ -105,7 +105,10 @@ def carregar() -> None:
         con.execute(text(
             "UPDATE app.fonte_metadados SET extraido_em = :e, referencia = :r, atualizado_em = now() "
             "WHERE fonte = 'api'"), {"e": meta["extraido_em"], "r": meta["referencia"]})
-    print("schema api carregado")
+        # o schema pec usa o mesmo territorio e as mesmas referencias do Censo (nunca apaga o que ja existe)
+        for t in ("distrito_sanitario", "unidade_saude", "equipe_saude", "censo_raca_cor", "censo_deficiencia"):
+            con.exec_driver_sql(f"INSERT INTO pec.{t} SELECT * FROM api.{t} ON CONFLICT DO NOTHING")
+    print("schema api carregado (territorio e Censo sincronizados no pec)")
 
 
 if __name__ == "__main__":

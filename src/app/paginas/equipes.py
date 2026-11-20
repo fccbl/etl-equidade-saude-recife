@@ -1,0 +1,70 @@
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+from src.app import dados, ui
+from src.app.estatistica import N_MINIMO, adicionar_taxa, formatar_int
+
+fonte = ui.fonte_atual()
+ui.exigir_atendimentos(fonte)
+
+st.caption("Prioriza **equipes** (não pessoas) para apoio e capacitação, pelo menor preenchimento de raça/cor. "
+           "Faixas: Baixa (< 50%), Moderada (< 80%), Alta. As faixas são critérios ilustrativos, não metas oficiais.")
+
+eq = dados.equipes(fonte).merge(dados.equipes_por_profissional(fonte), on="codigo_equipe", how="left")
+
+with st.container(horizontal=True, vertical_alignment="bottom"):
+    distritos = st.multiselect("Distrito", sorted(eq["distrito"].unique()), key="eqp_distrito", placeholder="Todos")
+    faixas = st.pills("Faixa de raça/cor", ["Baixa", "Moderada", "Alta"], selection_mode="multi", default=["Baixa", "Moderada"], key="eqp_faixas")
+    minimo = st.number_input("Mínimo de atendimentos", min_value=1, max_value=500, value=N_MINIMO, step=5, key="eqp_min",
+                             help="Equipes com menos atendimentos têm taxas instáveis e ficam fora do ranking.")
+
+sel = eq[eq["total_atendimentos"] >= minimo]
+if distritos:
+    sel = sel[sel["distrito"].isin(distritos)]
+if faixas:
+    sel = sel[sel["faixa_raca_cor"].isin(faixas)]
+sel = sel.sort_values(["completude_raca_cor_pct", "codigo_equipe"]).reset_index(drop=True)
+
+contagem = eq[eq["total_atendimentos"] >= minimo]["faixa_raca_cor"].value_counts().reindex(["Baixa", "Moderada", "Alta"], fill_value=0)
+with st.container(horizontal=True):
+    for faixa in contagem.index:
+        st.metric(f"Faixa {faixa.lower()}", formatar_int(contagem[faixa]), border=True, help="Equipes ESF com atendimentos no período.")
+    st.metric("Equipes no filtro", formatar_int(len(sel)), border=True)
+
+st.subheader("Ranking")
+colunas = {"codigo_equipe": "INE", "nome_equipe": "Equipe", "unidade": "Unidade", "distrito": "Distrito",
+           "total_atendimentos": "Atendimentos", "pct_acs": "% atend. de ACS", "completude_raca_cor_pct": "Raça/cor",
+           "completude_deficiencia_pct": "Deficiência", "taxa_pergunta_orientacao_10_mais_pct": "Orientação (10+)",
+           "taxa_pergunta_identidade_genero_10_mais_pct": "Gênero (10+)", "faixa_raca_cor": "Faixa"}
+barra = lambda t: st.column_config.ProgressColumn(t, min_value=0, max_value=100, format="%.0f%%")
+evento = st.dataframe(
+    sel[list(colunas)].rename(columns=colunas), hide_index=True, on_select="rerun", selection_mode="single-row", key="eqp_tabela",
+    column_config={"Raça/cor": barra("Raça/cor"), "Deficiência": barra("Deficiência"), "Orientação (10+)": barra("Orientação (10+)"),
+                   "Gênero (10+)": barra("Gênero (10+)"), "% atend. de ACS": st.column_config.NumberColumn(format="%.0f%%")},
+    alt="Ranking das equipes de saúde da família pela taxa de preenchimento de raça/cor, deficiência, orientação e gênero")
+st.caption("Colunas de taxa de pergunta (Sim ou Não). Clique em uma linha para ver a evolução da equipe.")
+
+linhas = evento.selection.rows if evento and evento.selection else []
+if linhas:
+    e = sel.iloc[linhas[0]]
+    st.subheader(f"Evolução: {e['nome_equipe']} ({e['codigo_equipe']})")
+    mensal = dados.equipe_mensal(fonte, e["codigo_equipe"])
+    campos = [("Raça/cor", "perguntou_raca", "atendimentos"), ("Orientação (10+)", "perguntou_orientacao", "atendimentos_10_mais"),
+              ("Gênero (10+)", "perguntou_genero", "atendimentos_10_mais")]
+    series = [adicionar_taxa(mensal.assign(k=mensal[k], n=mensal[n]), "k", "n").assign(campo=r)[["mes", "campo", "taxa_pct", "n", "taxa_ok"]]
+              for r, k, n in campos]
+    longo = pd.concat(series)
+    with st.container(border=True):
+        st.altair_chart(
+            alt.Chart(longo).mark_line(point=True).encode(
+                x=alt.X("mes:N", title="Mês"), y=alt.Y("taxa_pct:Q", title="Taxa de pergunta (%)", scale=alt.Scale(domain=[0, 100])),
+                color=alt.Color("campo:N", title="Campo"), tooltip=["mes", "campo", alt.Tooltip("taxa_pct:Q", format=".1f"), "n"]),
+            alt=f"Evolução mensal da taxa de pergunta da equipe {e['nome_equipe']}")
+        st.caption("Por equipe e mês o n é pequeno (cerca de 8 a 25 atendimentos): leia a tendência, não cada ponto.")
+    # alerta de salto atipico: alta repentina merece checagem, nao elogio
+    ori = longo[longo["campo"] == "Orientação (10+)"].set_index("mes")["taxa_pct"].dropna()
+    if len(ori) >= 6 and ori.iloc[-3:].mean() - ori.iloc[:-3].mean() > 40:
+        st.warning("A taxa de pergunta de orientação subiu mais de 40 pontos nos últimos 3 meses. Alta repentina merece "
+                   "**checagem** (mudança de rotina? erro de registro?) antes de ser tratada como melhora.",
+                   icon=":material/warning:", title="Salto atípico")

@@ -1,0 +1,18 @@
+# Tema provisório (neutro, verde-azulado). A identidade visual definitiva vem do Google Site / Figma
+# do projeto (ainda não consultados): trocar apenas as cores abaixo, sem mexer no código.
+[theme]
+base = "light"
+primaryColor = "#00796B"
+linkColor = "#00695C"
+chartCategoricalColors = ["#00796B", "#F9A825", "#5C6BC0", "#D81B60", "#6D4C41", "#26A69A", "#8E24AA", "#78909C"]
+showSidebarBorder = true
+
+[theme.sidebar]
+backgroundColor = "#F1F7F6"
+secondaryBackgroundColor = "#E0EFEC"
+
+[client]
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false
