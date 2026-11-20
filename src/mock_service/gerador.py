@@ -142,6 +142,6 @@ def gerar(equipes: pd.DataFrame, cenario: str = "base", seed: int = 2026,
         "identidade_genero": ident,
         "nome_social": nome_social,
         "codigo_microarea": micro_pessoa,
-        "_rnd_nascimento": rng.integers(0, 365, n),
+        "_rnd_nascimento": rng.integers(0, 360, n),   # < 360: a idade em anos exatos nunca muda
     })
     return ResultadoMock(atend, microareas, cfg, seed)

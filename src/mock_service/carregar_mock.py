@@ -53,6 +53,9 @@ def carregar(cenario: str = "base", seed: int = 2026) -> None:
         a = res.atendimentos
         print(f"Gerados {len(a)} atendimentos sinteticos ({len(equipes)} equipes, cenario={cenario}, seed={seed})")
 
+        # carga em massa nao e auditada (a auditoria cobre as alteracoes posteriores)
+        for trg, tab in (("trg_auditar_pessoa", "pessoa"), ("trg_auditar_atendimento", "atendimento")):
+            con.exec_driver_sql(f"ALTER TABLE mock.{tab} DISABLE TRIGGER {trg}")
         for t in APAGAR_ANTES:
             con.exec_driver_sql(f"DELETE FROM mock.{t}")
         for t in COPIAR_DA_API:
@@ -73,7 +76,10 @@ def carregar(cenario: str = "base", seed: int = 2026) -> None:
         prof = _mapa(con, "tipo_profissional", "id_tipo_profissional")
 
         data = a["data_hora_atendimento"].dt.normalize()
-        nasc = data - pd.to_timedelta(a["idade"] * 365.2425 + a["_rnd_nascimento"], unit="D")
+        nasc = pd.Series(pd.NaT, index=a.index, dtype="datetime64[ns]")
+        for k in a["idade"].unique():                       # idade em anos exatos no calendario
+            m = a["idade"] == k
+            nasc[m] = data[m] - pd.DateOffset(years=int(k)) - pd.to_timedelta(a.loc[m, "_rnd_nascimento"], unit="D")
         pessoa = pd.DataFrame({
             "id_pessoa": a["id_atendimento"],
             "id_raca_cor": a["raca_cor"].map(raca),
@@ -100,6 +106,14 @@ def carregar(cenario: str = "base", seed: int = 2026) -> None:
             "turno_atendimento": a["turno_atendimento"], "data_hora_atendimento": a["data_hora_atendimento"],
             "idade_no_atendimento": a["idade"],
         }), "atendimento")
+
+        # o trigger da regra etaria nao pode ter alterado nada: contagens do banco = contagens geradas
+        no_banco = con.execute(text("SELECT count(id_orientacao_sexual), count(id_identidade_genero), count(nome_social) FROM mock.pessoa")).one()
+        esperado = (int(a["orientacao_sexual"].notna().sum()), int(a["identidade_genero"].notna().sum()), int(a["nome_social"].notna().sum()))
+        if tuple(no_banco) != esperado:
+            raise RuntimeError(f"Trigger de idade alterou dados na carga: banco={tuple(no_banco)} gerado={esperado}")
+        for trg, tab in (("trg_auditar_pessoa", "pessoa"), ("trg_auditar_atendimento", "atendimento")):
+            con.exec_driver_sql(f"ALTER TABLE mock.{tab} ENABLE TRIGGER {trg}")
 
         for seq, tab, col in (("pessoa_id_pessoa_seq", "pessoa", "id_pessoa"),
                               ("atendimento_id_atendimento_seq", "atendimento", "id_atendimento")):

@@ -16,7 +16,9 @@ from src.core.config import FONTES, database_url
 PASTA = Path(__file__).parent / "migracoes"
 RODAPE_GRANTS = (
     "GRANT USAGE ON SCHEMA {s} TO v2_leitura, v2_importador; "
-    "GRANT SELECT ON ALL TABLES IN SCHEMA {s} TO v2_leitura, v2_importador;"
+    "GRANT SELECT ON ALL TABLES IN SCHEMA {s} TO v2_leitura, v2_importador; "
+    "DO $$ BEGIN IF to_regclass('{s}.log_auditoria') IS NOT NULL THEN "
+    "REVOKE ALL ON {s}.log_auditoria FROM v2_leitura, v2_importador; END IF; END $$;"
 )
 
 

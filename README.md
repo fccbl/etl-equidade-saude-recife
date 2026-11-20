@@ -17,8 +17,23 @@ O dashboard e o agente leem de **três fontes selecionáveis**, com o mesmo cont
 ## Banco (Neon)
 - Database **`equidade_v2`**, papel dono `v2_owner`. Não acessa nenhuma tabela da v1 (`neondb`).
 - Schemas: `api`, `mock`, `pec` (contrato idêntico) e `app` (fontes, usuários, lotes de importação).
-- O app consulta apenas as views `v_atendimentos` e `v_equipes`.
+- O app consulta apenas as views `v_atendimentos`, `v_equipes`, `vw_equidade_distrital` e `vw_completude_por_equipe`.
+- Regras no banco: `trg_limpar_dados_lgbtqiapn_menor_10` (pessoa), auditoria em `log_auditoria` (sem leitura para os papéis do app), `fn_classificar_completude`, `sp_atualizar_atendimento`, `sp_planejar_capacitacao_com_cursor`.
+- "Completude" de orientação/gênero = **taxa de pergunta** (Sim ou Não). "Não" é resposta válida (aula 9).
 - Papéis de grupo: `v2_leitura` (SELECT) e `v2_importador` (escrita em lotes).
+
+## Status das fases do plano
+| Fase | Situação |
+|---|---|
+| 0–1 Fundação e contrato | feito (schemas `api`/`mock`/`pec`/`app`, views comuns) |
+| 2 Parâmetros, mock, API do mock | feito |
+| 3 Regras da Etapa 04 no banco | feito (auditoria, trigger de idade, funções, visões, procedimentos) |
+| 4 Extração agendada | a fazer |
+| 5 Dashboard e agente sobre as views | a fazer |
+| 6 ML | a fazer |
+| 7 Importação e perfis | a fazer |
+| 8 Validação/metodologia para o professor | a fazer |
+| 9 Publicação | a fazer |
 
 ## Estrutura
 
@@ -28,7 +43,7 @@ equidade-saude-recife-v2/
 ├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)
 ├── src/
 │   ├── core/             config.py (fontes), datasource.py (engine por fonte)
-│   ├── db/               migrar.py + migracoes/ (SQL versionado)
+│   ├── db/               migrar.py + migracoes/ (001 fundação, 002 contrato, 003 regras da Etapa 04)
 │   ├── extract/          extração das APIs públicas (CNES, IBGE, Dados Recife)
 │   ├── etl/              carregar_api.py (bronze → schema api); demais arquivos são legado da v1
 │   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP (gerador_legado.py = v1)
@@ -38,7 +53,7 @@ equidade-saude-recife-v2/
 │   ├── agent/            agente de perguntas (Ollama)
 │   └── utils/            testes de conexão e utilitários
 ├── validacao/            scripts 01–04 e relatório de validação (professor)  [a incluir]
-├── tests/                pytest (contrato do banco etc.)
+├── tests/                pytest (params, gerador, API do mock, contrato e regras do banco)
 ├── data/bronze/          dados brutos extraídos
 └── .github/workflows/    CI e extração agendada                              [a implementar]
 ```
