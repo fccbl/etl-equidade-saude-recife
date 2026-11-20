@@ -30,6 +30,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
 from src.etl.catalogo import CATALOGO, POR_NOME, Dataset
+from src.extract.lgpd import tem_dado_pessoal
 
 RAIZ = Path(__file__).resolve().parents[2]
 BRONZE = RAIZ / "data" / "bronze"
@@ -105,10 +106,14 @@ def processar(d: Dataset, executor: Executor, bronze: Path, hoje: date) -> Resul
         return fim("falhou", "o extrator terminou sem gerar o arquivo esperado")
     conteudo = alvo.read_bytes()
     try:
-        n = d.contar(json.loads(conteudo.decode("utf-8")))
+        dados = json.loads(conteudo.decode("utf-8"))
+        n = d.contar(dados)
     except Exception as ex:                                                    # JSON invalido, formato inesperado
         desfazer()
         return fim("rejeitado", f"conteudo invalido: {type(ex).__name__}")
+    if isinstance(dados, list) and (pessoais := tem_dado_pessoal(dados)):      # LGPD: nada de CPF, e-mail ou telefone no bronze
+        desfazer()
+        return fim("rejeitado", f"o arquivo traz dados pessoais ({', '.join(sorted(pessoais))}); o extrator deve removê-los (src/extract/lgpd.py)")
     if n == 0:
         desfazer()
         return fim("rejeitado", "o arquivo veio vazio")

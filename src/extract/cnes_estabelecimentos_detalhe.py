@@ -5,6 +5,11 @@ from datetime import datetime, timezone
 
 import requests
 
+try:                                   # rodando como modulo (python -m) ou como script (o runner chama por caminho)
+    from src.extract.lgpd import minimizar_lista
+except ModuleNotFoundError:
+    from lgpd import minimizar_lista
+
 PASTA_BRONZE_CNES = os.path.join(
     os.path.dirname(__file__), "..", "..", "data", "bronze", "cnes"
 )
@@ -69,7 +74,8 @@ if __name__ == "__main__":
 
     data_hoje = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     nome_arquivo = f"estabelecimentos_detalhe_recife_{data_hoje}.json"
-    salvar_json(detalhes, nome_arquivo)
+    # LGPD: CPF do diretor, e-mail e telefone nao sao usados pelo projeto e nao sao guardados
+    salvar_json(minimizar_lista(detalhes), nome_arquivo)
 
     print("Concluído!")
     
