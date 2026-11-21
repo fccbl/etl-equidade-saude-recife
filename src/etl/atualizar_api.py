@@ -70,7 +70,14 @@ def arquivos(bronze: Path, d: Dataset) -> list[Path]:
 
 
 def _sha(b: bytes) -> str:
-    return hashlib.sha256(b).hexdigest()
+    """Hash do conteudo (JSON canonico), nao dos bytes: quebra de linha, espacos e ordem das chaves nao mudam o resultado.
+
+    Assim o mesmo dado gera o mesmo hash no Windows e no runner Linux do GitHub."""
+    try:
+        canonico = json.dumps(json.loads(b.decode("utf-8")), sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    except (ValueError, UnicodeDecodeError):
+        canonico = b
+    return hashlib.sha256(canonico).hexdigest()
 
 
 def _esperado_detalhe(bronze: Path) -> int | None:

@@ -57,6 +57,18 @@ def test_conteudo_identico_e_sem_mudanca_e_nao_acumula_arquivo(tmp_path):
     assert lista_de(tmp_path, "cnes_estabelecimentos") == ["estabelecimentos_recife_2026-11-19.json"]     # duplicata removida
 
 
+def test_hash_independe_de_quebra_de_linha_e_formatacao(tmp_path):
+    dados = estab(100)
+    assert A._sha(json.dumps(dados).encode()) == A._sha(json.dumps(dados, indent=2).replace("\n", "\r\n").encode())
+    assert A._sha(json.dumps(dados).encode()) != A._sha(json.dumps(estab(101)).encode())
+    # arquivo anterior salvo com CRLF (Windows) e a fonte devolve o mesmo dado: continua "sem mudanca"
+    pasta = tmp_path / POR_NOME["cnes_estabelecimentos"].pasta
+    pasta.mkdir(parents=True)
+    (pasta / "estabelecimentos_recife_2026-11-19.json").write_bytes(json.dumps(dados, indent=2).replace("\n", "\r\n").encode())
+    r = A.processar(POR_NOME["cnes_estabelecimentos"], extrator(tmp_path, {"cnes_estabelecimentos": dados}), tmp_path, HOJE)
+    assert r.status == "sem_mudanca"
+
+
 @pytest.mark.parametrize("conteudo,trecho", [([], "vazio"), (estab(80), "queda de registros")])
 def test_rejeita_vazio_e_queda_brusca_e_preserva_o_anterior(tmp_path, conteudo, trecho):
     gravar(tmp_path, "cnes_estabelecimentos", ONTEM, estab(100))
