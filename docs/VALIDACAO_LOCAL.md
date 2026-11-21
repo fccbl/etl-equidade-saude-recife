@@ -112,7 +112,6 @@ Já validado por mim em 20/11/2026: o app num navegador (todas as páginas), o `
 Em 21/11/2026: o segredo `NEON_DATABASE_URL_V2` e o workflow "Atualizar fontes públicas" rodando de ponta a ponta no GitHub.
 Ficam com você:
 - O login real com Google (precisa das credenciais OAuth).
-- O `NEON_DATABASE_URL_CI` (opcional, de uma branch de teste do Neon).
 - A importação pela tela, com o seu próprio olhar (item 5): o fluxo foi validado pelas mesmas funções que a tela usa.
 
 ## 10. Repositório antigo (v1)

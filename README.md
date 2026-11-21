@@ -42,7 +42,7 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 
 **Verificado em 21/11/2026:** 175 testes passando; as 8 páginas do app conferidas contra os números esperados (525 unidades, 830 equipes,
 415 ESF, 8 distritos; faixas 32/203/180; ML 83 de 415 equipes em risco; validação 26 testes sem rejeição; conciliação 24/2/2/8/4);
-workflow de atualização rodando de ponta a ponta no GitHub. **Ainda não verificado:** login real com Google e deploy
+workflow de atualização e CI com testes de banco (branch `ci-testes` do Neon) rodando de ponta a ponta no GitHub. **Ainda não verificado:** login real com Google e deploy
 (dependem de contas e instalações do grupo; ver [docs/PUBLICACAO.md](docs/PUBLICACAO.md) §8).
 
 ## Estrutura

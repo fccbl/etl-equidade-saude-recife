@@ -73,7 +73,8 @@ tela de entrada sem nenhuma página antes do login; fluxo de importação comple
 importador**; leitura pelo login do leitor.
 
 **Verificado também, rodando de verdade (21/11/2026):** o segredo `NEON_DATABASE_URL_V2` no GitHub e o workflow "Atualizar fontes públicas"
-completo (extração, validação, carga no banco, commit automático de `data/bronze`, verificação de defasagem).
+completo (extração, validação, carga no banco, commit automático de `data/bronze`, verificação de defasagem) e o CI com os testes de banco
+rodando numa **branch de teste** do Neon (`ci-testes`, sem expiração): 174 testes passaram, 1 foi pulado.
 
 **Verificado também, rodando de verdade (20/11/2026):**
 - o `docker build` (imagem de ~1,2 GB) e a execução do contêiner em modo produção com só os dois logins limitados: roda como usuário
@@ -83,5 +84,4 @@ completo (extração, validação, carga no banco, commit automático de `data/b
 
 **Não verificado (depende de contas ou instalações do grupo):**
 - o deploy em si e o `st.login` com um provedor real (sem credenciais OAuth);
-- o `NEON_DATABASE_URL_CI` (opcional; sem ele os testes de banco são pulados no GitHub);
 - desempenho com vários usuários simultâneos.
