@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write      # só para guardar os arquivos novos de data/bronze (passo "Guardar os arquivos novos")
 
 concurrency:
   group: atualizar-fontes
@@ -33,6 +33,22 @@ jobs:
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_V2 }}
         run: python -m src.etl.atualizar_api
+
+      # Se algum arquivo de data/bronze mudou, guarda no repositório. Assim a próxima execução compara com o dado mais recente
+      # (e não com o último que alguém commitou à mão). Só roda se a atualização passou inteira; o verificador de dados pessoais
+      # do atualizador já barrou CPF, e-mail e telefone antes de chegar aqui.
+      - name: Guardar os arquivos novos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bronze
+          if git diff --cached --quiet; then
+            echo "Nada novo em data/bronze."
+          else
+            git commit -m "Atualiza fontes públicas (data/bronze) em $(date -u +%Y-%m-%d)"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
 
       - name: Verificar defasagem
         if: always()

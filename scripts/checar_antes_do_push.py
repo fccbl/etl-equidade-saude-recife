@@ -75,7 +75,7 @@ def arquivos_grandes() -> None:
 
 
 def emails_dos_commits() -> None:
-    emails = sorted(set(git("log", "--format=%ae").split()))
+    emails = sorted(e for e in set(git("log", "--format=%ae").split()) if not e.endswith("[bot]@users.noreply.github.com"))   # commits automaticos do workflow
     registrar("OK" if len(emails) <= 1 else "AVISO", "Um unico e-mail de autor nos commits",
               f"E-mails que ficarao PUBLICOS no GitHub: {', '.join(emails)}" if emails else "")
 
