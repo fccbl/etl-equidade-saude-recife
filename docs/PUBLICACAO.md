@@ -40,7 +40,7 @@ O app usa `st.login` (OpenID Connect). Com o Google:
 Quem entra com um e-mail que **não** está em `app.usuario_papel` vê "Acesso não autorizado".
 
 ## 4. Opção A: Streamlit Community Cloud
-1. Repositório no GitHub (a v2 ainda não tem remote: crie um repositório novo e faça o push).
+1. Repositório no GitHub (já existe: `Rodrigo300511/Equidados-v2`, **privado**; o Streamlit Cloud precisa de acesso a ele).
 2. share.streamlit.io → *New app* → repositório, branch `main`, arquivo `streamlit_app.py`, Python 3.13.
 3. *Settings → Secrets*: cole o conteúdo de `.streamlit/secrets.toml.example` já preenchido.
 4. *Sharing*: deixe o app **privado** e liste os e-mails permitidos (camada extra além do `app.usuario_papel`).
@@ -65,6 +65,9 @@ troque só esses valores: nada no código depende deles.
 
 ## 8. Rotinas depois de publicar
 - Atualização do CNES e alerta de defasagem: `.github/workflows/` (secret `NEON_DATABASE_URL_V2` = conta dona, usada só pelos jobs).
+  A atualização roda todo dia 5 e, quando algum arquivo de `data/bronze` muda, **o próprio workflow faz o commit** (autor
+  `github-actions[bot]`). O hash que decide "mudou ou não" é do conteúdo (JSON canônico, sem ordem de registros), então é igual
+  no Windows e no GitHub. Ao colar o segredo na interface do GitHub não deixe espaço ou quebra de linha no fim do valor.
 - Depois de uma atualização do CNES, regerar o mock e retreinar o ML (ver README).
 - Rotação de senhas de banco a cada troca de pessoas com acesso.
 
@@ -72,6 +75,9 @@ troque só esses valores: nada no código depende deles.
 **Verificado (testes automatizados e execução):** separação dos três logins e seus limites; recusa de produção com conta dona ou modo dev;
 tela de entrada sem nenhuma página antes do login; fluxo de importação completo e a corrida entre dois lotes **conectando com o login do
 importador**; leitura pelo login do leitor.
+
+**Verificado também, rodando de verdade (21/11/2026):** o segredo `NEON_DATABASE_URL_V2` no GitHub e o workflow "Atualizar fontes públicas"
+completo (extração, validação, carga no banco, commit automático de `data/bronze`, verificação de defasagem).
 
 **Verificado também, rodando de verdade (20/11/2026):**
 - o `docker build` (imagem de ~1,2 GB) e a execução do contêiner em modo produção com só os dois logins limitados: roda como usuário
@@ -82,5 +88,5 @@ importador**; leitura pelo login do leitor.
 **Não verificado (depende de contas ou instalações do grupo):**
 - o deploy em si e o `st.login` com um provedor real (sem credenciais OAuth);
 - o agente com o Ollama (não está instalado);
-- os segredos do GitHub Actions e a execução dos workflows no GitHub;
+- o `NEON_DATABASE_URL_CI` (opcional; sem ele os testes de banco são pulados no GitHub);
 - desempenho com vários usuários simultâneos.

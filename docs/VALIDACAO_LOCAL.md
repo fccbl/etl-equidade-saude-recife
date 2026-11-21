@@ -110,10 +110,11 @@ Deve mostrar **só a tela "Acesso restrito"** (sem páginas), ou recusar iniciar
 
 ## 9. O que só você consegue validar
 Já validado por mim em 20/11/2026: o app num navegador (todas as páginas), o `docker build` e a execução do contêiner em produção.
+Em 21/11/2026: o segredo `NEON_DATABASE_URL_V2` e o workflow "Atualizar fontes públicas" rodando de ponta a ponta no GitHub.
 Ficam com você:
 - O login real com Google (precisa das credenciais OAuth).
 - O agente com o Ollama (instale em https://ollama.com e rode `ollama pull llama3.2`).
-- Os segredos do GitHub Actions e o primeiro ciclo dos workflows (veja o item 8).
+- O `NEON_DATABASE_URL_CI` (opcional, de uma branch de teste do Neon).
 - A importação pela tela, com o seu próprio olhar (item 5): o fluxo foi validado pelas mesmas funções que a tela usa.
 
 ## 10. Repositório antigo (v1)
