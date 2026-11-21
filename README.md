@@ -5,6 +5,8 @@ Versão 2 do pipeline, **separada da v1**: pasta, repositório git e banco próp
 - Plano completo: [docs/PLANO_V2.md](docs/PLANO_V2.md)
 - Conferência dos números com o relatório (para o professor): [docs/PARA_O_PROFESSOR.md](docs/PARA_O_PROFESSOR.md)
 - **Publicação**: [docs/PUBLICACAO.md](docs/PUBLICACAO.md)
+- **Como validar localmente**: [docs/VALIDACAO_LOCAL.md](docs/VALIDACAO_LOCAL.md)
+- Formato do arquivo de importação do PEC: [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md)
 - README e decisões da v1 (referência): [docs/LEGADO_V1.md](docs/LEGADO_V1.md)
 
 ## Ideia central
@@ -34,19 +36,24 @@ O dashboard e o agente leem de **três fontes selecionáveis**, com o mesmo cont
 | 4 Extração agendada | **feito**: runner com validação, registro em `app.fonte_atualizacao`, alerta de defasagem e workflows (mensal + semanal) |
 | 5 App Streamlit sobre as views | **feito**: seletor de fonte, selo de sintético, taxas com IC e n mínimo, mapa por distrito, equipes, agente, importação (gerente) |
 | 6 ML | **feito**: classificador de equipes com risco de baixo preenchimento, com baselines, avaliação temporal e controle negativo |
-| 7 Importação e perfis | **backend feito** (receber, validar, publicar com trava, reverter, permissões); falta a tela e o login |
+| 7 Importação e perfis | **feito**: tela de importação (só gerente), validação, publicação com trava, reversão, permissões e login OIDC com portão |
 | 8 Validação/metodologia para o professor | **feito**: página Validação, rastreabilidade, scripts originais em `validacao/` |
 | 9 Publicação | **pronto para publicar** (login OIDC com portão, logins de banco por papel, tema do site, Dockerfile, guia); o deploy em si depende de contas do grupo |
+
+**Verificado em 21/11/2026:** 213 testes passando; as 9 páginas do app conferidas contra os números esperados (525 unidades, 830 equipes,
+415 ESF, 8 distritos; faixas 32/203/180; ML 83 de 415 equipes em risco; validação 26 testes sem rejeição; conciliação 24/2/2/8/4);
+workflow de atualização rodando de ponta a ponta no GitHub. **Ainda não verificado:** login real com Google, agente com Ollama e deploy
+(dependem de contas e instalações do grupo; ver [docs/PUBLICACAO.md](docs/PUBLICACAO.md) §9).
 
 ## Estrutura
 
 ```
 equidade-saude-recife-v2/
-├── docs/                 PLANO_V2.md, LEGADO_V1.md
+├── docs/                 plano, publicação, validação local, formato de importação, conciliação para o professor, legado da v1
 ├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)
 ├── src/
 │   ├── core/             config.py (fontes), datasource.py (engine por fonte)
-│   ├── db/               migrar.py + migracoes/ (001 fundação, 002 contrato, 003 regras da Etapa 04, 004–006 importação)
+│   ├── db/               migrar.py + migracoes/ (001 fundação, 002 contrato, 003 regras da Etapa 04, 004–006 importação, 007 ML, 008 atualização das fontes, 009 população territorial), usuarios.py
 │   ├── extract/          extratores das APIs públicas (CNES, IBGE, Dados Recife)
 │   ├── etl/              atualizar_api.py (extrai + valida + registra + carrega), catalogo.py, carregar_api.py; demais = legado v1
 │   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP (gerador_legado.py = v1)
@@ -55,13 +62,15 @@ equidade-saude-recife-v2/
 │   ├── app/              app Streamlit: paginas/, dados.py (consultas), estatistica.py, mapas.py, acesso.py (perfis), ui.py (dashboard_legado.py = v1)
 │   ├── agent/            consultor.py: agente de perguntas v2 (Ollama + guarda de SQL); assistente.py = v1
 │   └── utils/            testes de conexão e utilitários
-├── validacao/            scripts 01–04 e relatório de validação (professor)  [a incluir]
-├── tests/                pytest (params, gerador, API do mock, contrato e regras do banco)
-├── data/bronze/          dados brutos extraídos
-└── .github/workflows/    CI e extração agendada                              [a implementar]
+├── validacao/            scripts 01–04 do professor (cópia fiel) e LEIA-ME_original.md
+├── scripts/              checar_antes_do_push.py (verificador de pré-push), limpar_historico.sh
+├── tests/                pytest: parâmetros, gerador, API do mock, banco, importador, ML, páginas, atualização, LGPD, conciliação, acesso
+├── data/bronze/          dados brutos extraídos (sem dado pessoal; o workflow mensal guarda os arquivos novos aqui)
+├── Dockerfile            imagem de produção (usuário sem privilégios, HEALTHCHECK)
+└── .github/workflows/    testes (CI), atualização mensal das fontes e alerta semanal de defasagem
 ```
 
-Itens `*_legado` e `src/etl` vêm da v1 e serão reescritos nas fases do plano.
+Os arquivos `*_legado` (`gerador_legado.py`, `dashboard_legado.py`, `assistente.py`) e os demais de `src/etl` vêm da v1.
 
 ## Nomenclatura
 - Código, pastas e tabelas em `snake_case`, em português, sem acento.
@@ -81,7 +90,8 @@ python -m src.etl.atualizar_api           # extrai de novo (CNES, IBGE, Dados Re
 python -m src.core.frescor --verificar    # idade dos dados públicos; sai com código 1 se defasado
 python -m src.mock_service.carregar_mock --cenario base --seed 2026   # mock -> schema mock
 python -m src.ml.executar --fonte mock     # treina o ML e grava o resultado (precisa do mock carregado)
-python -m pytest -q tests                  # params, gerador, API, banco, importador, ML e páginas
+python -m pytest -q tests                  # 213 testes (os de banco exigem o .env; sem ele são pulados)
+python scripts/checar_antes_do_push.py     # verificador antes de cada push (PII, segredos, repositório privado, migrações)
 uvicorn src.mock_service.api:app --reload  # endpoint do mock em http://127.0.0.1:8000/docs
 streamlit run streamlit_app.py             # o app (http://localhost:8501)
 ```
@@ -95,9 +105,10 @@ Cadastrar um gerente: `INSERT INTO app.usuario_papel (email, papel) VALUES ('ful
 Cenários do mock: `base`, `base_territorial` (raça/cor por distrito, Censo 2022), `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `sem_efeito_equipe` (controle negativo do ML) e `completo`.
 
 ## Atualização dos dados públicos
-- **O que roda:** `python -m src.etl.atualizar_api` executa os 7 extratores (CNES, IBGE/SIDRA, Dados Recife), **valida antes de aceitar** e só então carrega no banco.
+- **O que roda:** `python -m src.etl.atualizar_api` executa os extratores dos 8 conjuntos (CNES, IBGE e Censo por bairro, Dados Recife), **valida antes de aceitar** e só então carrega no banco.
   Um arquivo vazio, inválido, com queda de mais de 10% de registros ou, no detalhe do CNES, com menos de 98% do esperado, é **rejeitado**: o arquivo é removido e o anterior continua valendo.
   Conteúdo idêntico ao anterior vira `sem_mudanca` (conta como verificado, sem acumular arquivo repetido).
+  A comparação usa o hash do **conteúdo** (JSON canônico, sem ordem de registros), igual no Windows e no GitHub.
 - **Registro:** cada conjunto e cada execução ficam em `app.fonte_atualizacao` (`ok`, `sem_mudanca`, `rejeitado`, `falhou`, `ignorado`).
 - **Defasagem:** a idade é medida desde a última verificação bem-sucedida. Limites: CNES 45 dias; Censo e Dados Recife 365 dias.
   O app mostra o aviso no topo e a tabela em *Visão geral*. `python -m src.core.frescor --verificar` sai com código 1 se algo passar do limite.
@@ -105,7 +116,8 @@ Cenários do mock: `base`, `base_territorial` (raça/cor por distrito, Censo 202
   Segredos do repositório: `NEON_DATABASE_URL_V2` (banco da v2; precisa de escrita nos schemas `api` e `pec`) e, opcionalmente, `NEON_DATABASE_URL_CI`
   (use uma **branch de teste** do Neon: os testes criam e removem dados de importação).
 - **Depois de atualizar o CNES**, o mock continua ancorado nas equipes antigas até ser regerado: `python -m src.mock_service.carregar_mock --cenario base --seed 2026`.
-- **Limitação conhecida:** na execução agendada, o arquivo de comparação é o que está versionado em `data/bronze`; os arquivos novos ficam só como artefato do job.
+- **Arquivos novos:** quando algum arquivo de `data/bronze` muda, o próprio workflow faz o commit (autor `github-actions[bot]`), então a próxima
+  comparação é sempre com o dado mais recente. Também ficam como artefato do job por 30 dias.
 
 ## Conciliação com o relatório do professor
 A página **Conciliação** compara 40 números do relatório de validação com os obtidos dos órgãos: 24 batem, 2 são diferenças conhecidas,
