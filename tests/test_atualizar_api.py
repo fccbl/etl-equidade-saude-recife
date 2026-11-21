@@ -61,6 +61,10 @@ def test_hash_independe_de_quebra_de_linha_e_formatacao(tmp_path):
     dados = estab(100)
     assert A._sha(json.dumps(dados).encode()) == A._sha(json.dumps(dados, indent=2).replace("\n", "\r\n").encode())
     assert A._sha(json.dumps(dados).encode()) != A._sha(json.dumps(estab(101)).encode())
+    assert A._sha(json.dumps(dados).encode()) == A._sha(json.dumps(dados[::-1]).encode())          # ordem dos registros nao conta
+    alterado = [dict(d) for d in dados]
+    alterado[7]["noFantasia"] = "OUTRO NOME"
+    assert A._sha(json.dumps(dados).encode()) != A._sha(json.dumps(alterado).encode())            # mudanca de conteudo conta
     # arquivo anterior salvo com CRLF (Windows) e a fonte devolve o mesmo dado: continua "sem mudanca"
     pasta = tmp_path / POR_NOME["cnes_estabelecimentos"].pasta
     pasta.mkdir(parents=True)

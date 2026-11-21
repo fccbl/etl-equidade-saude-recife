@@ -72,9 +72,13 @@ def arquivos(bronze: Path, d: Dataset) -> list[Path]:
 def _sha(b: bytes) -> str:
     """Hash do conteudo (JSON canonico), nao dos bytes: quebra de linha, espacos e ordem das chaves nao mudam o resultado.
 
-    Assim o mesmo dado gera o mesmo hash no Windows e no runner Linux do GitHub."""
+    Assim o mesmo dado gera o mesmo hash no Windows e no runner Linux do GitHub. A ordem dos registros da lista tambem
+    nao conta: o CNES devolve as equipes em ordem diferente a cada consulta (verificado em duas execucoes seguidas)."""
+    def canon(x):
+        return json.dumps(x, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     try:
-        canonico = json.dumps(json.loads(b.decode("utf-8")), sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        dados = json.loads(b.decode("utf-8"))
+        canonico = (("[" + ",".join(sorted(canon(i) for i in dados)) + "]") if isinstance(dados, list) else canon(dados)).encode("utf-8")
     except (ValueError, UnicodeDecodeError):
         canonico = b
     return hashlib.sha256(canonico).hexdigest()
