@@ -68,11 +68,6 @@ def test_importar_bloqueia_quem_nao_e_gerente():
     assert not at.get("file_uploader")
 
 
-def test_agente_na_fonte_publica_para_com_aviso():
-    at = abrir("agente.py", "api")
-    assert not at.exception and at.info
-
-
 def test_pagina_de_validacao_na_simulacao():
     at = abrir("validacao.py")
     assert not at.exception, [e.value for e in at.exception]

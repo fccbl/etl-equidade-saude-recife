@@ -54,16 +54,12 @@ docker run --rm -p 8501:8501 --env-file producao.env equidados
 equivalentes em `STREAMLIT_AUTH_*` ou um `secrets.toml` montado em `/app/.streamlit/`. A imagem roda como usuário sem privilégios,
 tem `HEALTHCHECK` e respeita a variável `PORT`.
 
-## 6. Agente (Ollama)
-O agente roda num modelo local (Ollama) e **não funciona numa hospedagem comum**. Em produção a página *Perguntar* fica **oculta**,
-a não ser que `OLLAMA_HOST` aponte para um servidor Ollama acessível. Em desenvolvimento ela aparece sempre.
-
-## 7. Identidade visual
+## 6. Identidade visual
 `.streamlit/config.toml` usa os valores lidos do CSS publicado do Google Site: roxo-índigo `#240066`, texto `#212121`, bege `#857251`,
 creme `#FFFAF1`, fontes Viga (títulos) e Open Sans (corpo). **São valores inferidos, não um guia de marca.** Se houver um guia no Figma,
 troque só esses valores: nada no código depende deles.
 
-## 8. Rotinas depois de publicar
+## 7. Rotinas depois de publicar
 - Atualização do CNES e alerta de defasagem: `.github/workflows/` (secret `NEON_DATABASE_URL_V2` = conta dona, usada só pelos jobs).
   A atualização roda todo dia 5 e, quando algum arquivo de `data/bronze` muda, **o próprio workflow faz o commit** (autor
   `github-actions[bot]`). O hash que decide "mudou ou não" é do conteúdo (JSON canônico, sem ordem de registros), então é igual
@@ -71,7 +67,7 @@ troque só esses valores: nada no código depende deles.
 - Depois de uma atualização do CNES, regerar o mock e retreinar o ML (ver README).
 - Rotação de senhas de banco a cada troca de pessoas com acesso.
 
-## 9. O que foi e o que não foi verificado
+## 8. O que foi e o que não foi verificado
 **Verificado (testes automatizados e execução):** separação dos três logins e seus limites; recusa de produção com conta dona ou modo dev;
 tela de entrada sem nenhuma página antes do login; fluxo de importação completo e a corrida entre dois lotes **conectando com o login do
 importador**; leitura pelo login do leitor.
@@ -87,6 +83,5 @@ completo (extração, validação, carga no banco, commit automático de `data/b
 
 **Não verificado (depende de contas ou instalações do grupo):**
 - o deploy em si e o `st.login` com um provedor real (sem credenciais OAuth);
-- o agente com o Ollama (não está instalado);
 - o `NEON_DATABASE_URL_CI` (opcional; sem ele os testes de banco são pulados no GitHub);
 - desempenho com vários usuários simultâneos.

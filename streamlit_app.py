@@ -7,7 +7,7 @@ import streamlit as st
 st.set_page_config(page_title="EquiDados · Equidade em saúde", page_icon=":material/health_metrics:", layout="wide")
 
 from src.app import acesso, ui  # noqa: E402  (depois do set_page_config)
-from src.core.config import FONTE_PADRAO, FONTES, em_producao, segredo, validar_ambiente  # noqa: E402
+from src.core.config import FONTE_PADRAO, FONTES, validar_ambiente  # noqa: E402
 
 try:
     validar_ambiente()              # recusa configuracoes inseguras de producao (modo dev, conta dona)
@@ -46,9 +46,6 @@ paginas = [
     st.Page("src/app/paginas/metodologia.py", title="Metodologia", icon=":material/menu_book:",
             help="Definições, fontes, regras de qualidade e limites dos dados."),
 ]
-if not em_producao() or segredo("OLLAMA_HOST"):         # o agente precisa de um Ollama acessivel
-    paginas.insert(len(paginas) - 1, st.Page("src/app/paginas/agente.py", title="Perguntar", icon=":material/chat:",
-            help="Perguntas em português sobre os dados da fonte escolhida, respondidas por um modelo local."))
 if usuario and usuario.e_gerente:
     paginas.insert(len(paginas) - 1, st.Page("src/app/paginas/importar.py", title="Importar dados", icon=":material/upload_file:",
                               help="Envio, validação e publicação de arquivos do PEC. Somente gerentes."))

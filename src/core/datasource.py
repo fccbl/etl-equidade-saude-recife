@@ -1,6 +1,6 @@
 """Camada de acesso: devolve um engine ja apontado para o schema da fonte escolhida.
 
-O dashboard e o agente consultam apenas views (v_atendimentos, v_equipes, ...),
+O dashboard consulta apenas views (v_atendimentos, v_equipes, ...),
 que existem com o mesmo nome em cada schema (api, mock, pec). Assim nao
 precisam saber de qual fonte vem o dado.
 

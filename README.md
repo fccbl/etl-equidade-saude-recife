@@ -10,7 +10,7 @@ Versão 2 do pipeline, **separada da v1**: pasta, repositório git e banco próp
 - README e decisões da v1 (referência): [docs/LEGADO_V1.md](docs/LEGADO_V1.md)
 
 ## Ideia central
-O dashboard e o agente leem de **três fontes selecionáveis**, com o mesmo contrato de dados:
+O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dados:
 
 | Fonte | Schema | O que é |
 |---|---|---|
@@ -34,16 +34,16 @@ O dashboard e o agente leem de **três fontes selecionáveis**, com o mesmo cont
 | 2 Parâmetros, mock, API do mock | feito |
 | 3 Regras da Etapa 04 no banco | feito (auditoria, trigger de idade, funções, visões, procedimentos) |
 | 4 Extração agendada | **feito**: runner com validação, registro em `app.fonte_atualizacao`, alerta de defasagem e workflows (mensal + semanal) |
-| 5 App Streamlit sobre as views | **feito**: seletor de fonte, selo de sintético, taxas com IC e n mínimo, mapa por distrito, equipes, agente, importação (gerente) |
+| 5 App Streamlit sobre as views | **feito**: seletor de fonte, selo de sintético, taxas com IC e n mínimo, mapa por distrito, equipes, importação (gerente) |
 | 6 ML | **feito**: classificador de equipes com risco de baixo preenchimento, com baselines, avaliação temporal e controle negativo |
 | 7 Importação e perfis | **feito**: tela de importação (só gerente), validação, publicação com trava, reversão, permissões e login OIDC com portão |
 | 8 Validação/metodologia para o professor | **feito**: página Validação, rastreabilidade, scripts originais em `validacao/` |
 | 9 Publicação | **pronto para publicar** (login OIDC com portão, logins de banco por papel, tema do site, Dockerfile, guia); o deploy em si depende de contas do grupo |
 
-**Verificado em 21/11/2026:** 213 testes passando; as 9 páginas do app conferidas contra os números esperados (525 unidades, 830 equipes,
+**Verificado em 21/11/2026:** 175 testes passando; as 8 páginas do app conferidas contra os números esperados (525 unidades, 830 equipes,
 415 ESF, 8 distritos; faixas 32/203/180; ML 83 de 415 equipes em risco; validação 26 testes sem rejeição; conciliação 24/2/2/8/4);
-workflow de atualização rodando de ponta a ponta no GitHub. **Ainda não verificado:** login real com Google, agente com Ollama e deploy
-(dependem de contas e instalações do grupo; ver [docs/PUBLICACAO.md](docs/PUBLICACAO.md) §9).
+workflow de atualização rodando de ponta a ponta no GitHub. **Ainda não verificado:** login real com Google e deploy
+(dependem de contas e instalações do grupo; ver [docs/PUBLICACAO.md](docs/PUBLICACAO.md) §8).
 
 ## Estrutura
 
@@ -60,7 +60,6 @@ equidade-saude-recife-v2/
 │   ├── importer/         importação do gerente: contrato, validador, serviço (lotes, trava, reversão), amostra sintética
 │   ├── ml/               painel equipe×mês, modelo (logística + baselines), execução e gravação
 │   ├── app/              app Streamlit: paginas/, dados.py (consultas), estatistica.py, mapas.py, acesso.py (perfis), ui.py (dashboard_legado.py = v1)
-│   ├── agent/            consultor.py: agente de perguntas v2 (Ollama + guarda de SQL); assistente.py = v1
 │   └── utils/            testes de conexão e utilitários
 ├── validacao/            scripts 01–04 do professor (cópia fiel) e LEIA-ME_original.md
 ├── scripts/              checar_antes_do_push.py (verificador de pré-push), limpar_historico.sh
@@ -70,7 +69,7 @@ equidade-saude-recife-v2/
 └── .github/workflows/    testes (CI), atualização mensal das fontes e alerta semanal de defasagem
 ```
 
-Os arquivos `*_legado` (`gerador_legado.py`, `dashboard_legado.py`, `assistente.py`) e os demais de `src/etl` vêm da v1.
+Os arquivos `*_legado` (`gerador_legado.py`, `dashboard_legado.py`) e os demais de `src/etl` vêm da v1.
 
 ## Nomenclatura
 - Código, pastas e tabelas em `snake_case`, em português, sem acento.
@@ -90,7 +89,7 @@ python -m src.etl.atualizar_api           # extrai de novo (CNES, IBGE, Dados Re
 python -m src.core.frescor --verificar    # idade dos dados públicos; sai com código 1 se defasado
 python -m src.mock_service.carregar_mock --cenario base --seed 2026   # mock -> schema mock
 python -m src.ml.executar --fonte mock     # treina o ML e grava o resultado (precisa do mock carregado)
-python -m pytest -q tests                  # 213 testes (os de banco exigem o .env; sem ele são pulados)
+python -m pytest -q tests                  # 175 testes (os de banco exigem o .env; sem ele são pulados)
 python scripts/checar_antes_do_push.py     # verificador antes de cada push (PII, segredos, repositório privado, migrações)
 uvicorn src.mock_service.api:app --reload  # endpoint do mock em http://127.0.0.1:8000/docs
 streamlit run streamlit_app.py             # o app (http://localhost:8501)
@@ -99,8 +98,6 @@ streamlit run streamlit_app.py             # o app (http://localhost:8501)
 **Perfis no app.** Em produção o login é OIDC (`st.login`, `[auth]` no `.streamlit/secrets.toml`) e o papel vem de `app.usuario_papel`.
 Para testar localmente, defina `EQUIDADOS_MODO_DEV=1`: a barra lateral deixa escolher um e-mail cadastrado (**não é autenticação**).
 Cadastrar um gerente: `INSERT INTO app.usuario_papel (email, papel) VALUES ('fulano@exemplo.org', 'gerente');`
-
-**Agente.** Precisa do [Ollama](https://ollama.com) rodando e do modelo baixado (`ollama pull llama3.2`). Sem ele, a página mostra uma mensagem clara.
 
 Cenários do mock: `base`, `base_territorial` (raça/cor por distrito, Censo 2022), `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `sem_efeito_equipe` (controle negativo do ML) e `completo`.
 

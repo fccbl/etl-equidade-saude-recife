@@ -46,7 +46,6 @@ Na barra lateral, escolha o usuário em "Entrar como". Como **analista** a pági
 | **Validação** | 26 testes · 0 fora da tolerância · 0 rejeições (a 95% e a 99%). |
 | **Conciliação** | Bate 24 · Diferença conhecida 2 · Em aberto 2 · Método diferente 8 · Referência externa 4. Caixa "Perguntas para o professor" com o 71.401. |
 | **Metodologia** | Tabela de rastreabilidade (Etapa 04, aulas 9 e 10) e botões para baixar os scripts originais. |
-| **Perguntar** | Só responde com o [Ollama](https://ollama.com) rodando (`ollama pull llama3.2`). Sem ele, aparece uma mensagem clara (não quebra). |
 
 Troque o seletor **Fonte de dados** para *Pública* e *PEC*: as páginas de equidade explicam que não há atendimentos nessas fontes.
 
@@ -113,7 +112,6 @@ Já validado por mim em 20/11/2026: o app num navegador (todas as páginas), o `
 Em 21/11/2026: o segredo `NEON_DATABASE_URL_V2` e o workflow "Atualizar fontes públicas" rodando de ponta a ponta no GitHub.
 Ficam com você:
 - O login real com Google (precisa das credenciais OAuth).
-- O agente com o Ollama (instale em https://ollama.com e rode `ollama pull llama3.2`).
 - O `NEON_DATABASE_URL_CI` (opcional, de uma branch de teste do Neon).
 - A importação pela tela, com o seu próprio olhar (item 5): o fluxo foi validado pelas mesmas funções que a tela usa.
 

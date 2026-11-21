@@ -1,3 +1,5 @@
+> **Atualização (21/11/2026):** o agente de perguntas (Ollama) foi **removido da v2**: dependia de um modelo local que não roda em hospedagem comum e nenhuma outra parte do sistema precisa dele. As menções a "agente" neste plano são do desenho original. O código está no histórico do git (commit anterior a esta remoção).
+
 # Plano do projeto v2 — EquiDados (Equidade em Saúde, Recife)
 
 Documento de planejamento. Base: análise da v1 (código + Neon `production`, somente leitura), diretório `codigo_equidade_saude_recife` (scripts 01–04), PDFs da Etapa 04 (modelo, esquema, índices, visões, funções, procedimentos, triggers, consultas), aulas 9 e 10 de Inferência Estatística e as orientações do grupo.
