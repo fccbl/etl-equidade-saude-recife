@@ -97,7 +97,7 @@ def test_executar_grava_e_le_resultados():
     from sqlalchemy import text
     from src.core.datasource import obter_engine
     from src.ml.executar import executar
-    s = executar("mock", persistir=True, com_controle=False)
+    s = executar("mock", persistir=True, com_controle=False, com_mlflow=False)
     try:
         with obter_engine("mock", "v2_leitura").connect() as c:
             ex = c.execute(text("SELECT sintetico, mes_previsto, prevalencia_teste, metricas -> 'modelos' -> 3 ->> 'modelo' AS m "

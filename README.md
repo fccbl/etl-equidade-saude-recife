@@ -58,7 +58,7 @@ equidade-saude-recife-v2/
 │   ├── etl/              atualizar_api.py (extrai + valida + registra + carrega), catalogo.py, carregar_api.py; demais = legado v1
 │   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP (gerador_legado.py = v1)
 │   ├── importer/         importação do gerente: contrato, validador, serviço (lotes, trava, reversão), amostra sintética
-│   ├── ml/               painel equipe×mês, modelo (logística + baselines), execução e gravação
+│   ├── ml/               painel equipe×mês, modelo (logística + baselines), execução e gravação, rastreio no MLflow (rastreio.py)
 │   ├── app/              app Streamlit: paginas/, dados.py (consultas), estatistica.py, mapas.py, acesso.py (perfis), ui.py (dashboard_legado.py = v1)
 │   └── utils/            testes de conexão e utilitários
 ├── validacao/            scripts 01–04 do professor (cópia fiel) e LEIA-ME_original.md
@@ -88,7 +88,8 @@ python -m src.etl.carregar_api            # carrega data/bronze -> schemas api e
 python -m src.etl.atualizar_api           # extrai de novo (CNES, IBGE, Dados Recife), valida e carrega
 python -m src.core.frescor --verificar    # idade dos dados públicos; sai com código 1 se defasado
 python -m src.mock_service.carregar_mock --cenario base --seed 2026   # mock -> schema mock
-python -m src.ml.executar --fonte mock     # treina o ML e grava o resultado (precisa do mock carregado)
+python -m src.ml.executar --fonte mock     # treina o ML, grava no banco e registra no MLflow (precisa do mock carregado)
+mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db   # ver experimentos, métricas e o Model Registry (pip install -r requirements-ml.txt)
 python -m pytest -q tests                  # 175 testes (os de banco exigem o .env; sem ele são pulados)
 python scripts/checar_antes_do_push.py     # verificador antes de cada push (PII, segredos, repositório privado, migrações)
 uvicorn src.mock_service.api:app --reload  # endpoint do mock em http://127.0.0.1:8000/docs

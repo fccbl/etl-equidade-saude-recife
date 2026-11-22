@@ -6,3 +6,7 @@ venv/
 .streamlit/secrets.toml
 .env.*
 !.env.example
+
+# MLflow local (rastreio dos experimentos de ML)
+mlflow/
+mlruns/

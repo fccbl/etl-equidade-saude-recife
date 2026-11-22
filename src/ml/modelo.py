@@ -38,6 +38,8 @@ class Resultado:
     colunas: list[str]
     n_treino: int = 0
     n_teste: int = 0
+    modelos: dict | None = None      # modelos ajustados SO no treino, por nome ("logit", "hgb"), para o rastreio (MLflow)
+    exemplo: pd.DataFrame | None = None   # algumas linhas de X, como exemplo de entrada do modelo registrado
 
 
 def _modelo_logit():
@@ -95,7 +97,8 @@ def avaliar(p: Painel, meses_teste: int = MESES_TESTE) -> Resultado:
 
     final = _modelo_logit().fit(X, y)
     return Resultado(pd.DataFrame(linhas), importancias, coef.reset_index(drop=True), treino_meses, teste_meses,
-                     float(yte.mean()), final, list(X.columns), n_treino=int(len(ytr)), n_teste=int(len(yte)))
+                     float(yte.mean()), final, list(X.columns), n_treino=int(len(ytr)), n_teste=int(len(yte)),
+                     modelos={"logit": logit, "hgb": hgb}, exemplo=X.head(5).copy())
 
 
 def prever_proximo_mes(p: Painel, modelo, colunas: list[str]) -> pd.DataFrame:

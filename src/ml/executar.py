@@ -64,7 +64,7 @@ def controle_negativo() -> dict:
             "auc_media": float(np.mean(aucs)), "prevalencia_media": float(np.mean(prevs))}
 
 
-def executar(fonte: str, persistir: bool = True, com_controle: bool = True) -> dict:
+def executar(fonte: str, persistir: bool = True, com_controle: bool = True, com_mlflow: bool = True) -> dict:
     if fonte not in FONTES:
         raise ValueError(fonte)
     painel = construir_painel(carregar_atendimentos(fonte))
@@ -78,6 +78,13 @@ def executar(fonte: str, persistir: bool = True, com_controle: bool = True) -> d
     if not persistir:
         return saida
 
+    parametros = {"capacidade": CAPACIDADE, "semente": SEMENTE, "versao_parametros": P.VERSAO_PARAMETROS,
+                  "alvo": "indice composto do mes seguinte < 0,50"}
+    run_mlflow = None
+    if com_mlflow:                                   # rastreio dos experimentos e dos modelos (Model Registry)
+        from src.ml import rastreio
+        run_mlflow = rastreio.registrar_execucao(saida, VERSAO_MODELO, parametros,
+                                                 {"sintetico": bool(meta["sintetico"]), "referencia": meta.get("referencia") or ""})
     metricas = {"modelos": _registros(res.metricas), "controle_negativo": controle,
                 "n_treino": res.n_treino, "n_teste": res.n_teste, "capacidade": CAPACIDADE}
     ref = f"cenario {meta['cenario']}, semente {meta['semente']}" if meta.get("cenario") else (meta.get("referencia") or "")
@@ -89,13 +96,12 @@ def executar(fonte: str, persistir: bool = True, com_controle: bool = True) -> d
             {"f": fonte, "v": VERSAO_MODELO, "s": bool(meta["sintetico"]), "r": ref, "mt": res.meses_treino, "ms": res.meses_teste,
              "mp": str(mes_previsto), "p": res.prevalencia_teste, "m": json.dumps(metricas),
              "i": json.dumps({"permutacao": _registros(res.importancias), "coeficientes": _registros(res.coeficientes)}),
-             "pa": json.dumps({"capacidade": CAPACIDADE, "semente": SEMENTE, "versao_parametros": P.VERSAO_PARAMETROS,
-                               "alvo": "indice composto do mes seguinte < 0,50"})}).scalar()
+             "pa": json.dumps({**parametros, "mlflow_run_id": run_mlflow})}).scalar()
         con.execute(text("INSERT INTO app.ml_predicao_equipe (id_execucao, codigo_equipe, probabilidade, posicao, risco_alto, comp_ultimo) "
                          "VALUES (:i, :e, :p, :pos, :r, :c)"),
                     [{"i": id_exec, "e": r.equipe, "p": float(r.probabilidade), "pos": int(r.posicao), "r": bool(r.risco_alto),
                       "c": _limpo(r.comp_t)} for r in previsao.itertuples()])
-    saida["id_execucao"] = int(id_exec)
+    saida["id_execucao"], saida["mlflow_run_id"] = int(id_exec), run_mlflow
     return saida
 
 
@@ -103,10 +109,13 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--fonte", default="mock", choices=list(FONTES))
     ap.add_argument("--sem-controle", action="store_true", help="pula o controle negativo (mais rapido)")
+    ap.add_argument("--sem-mlflow", action="store_true", help="nao registra no MLflow (o padrao registra)")
     a = ap.parse_args()
-    s = executar(a.fonte, com_controle=not a.sem_controle)
+    s = executar(a.fonte, com_controle=not a.sem_controle, com_mlflow=not a.sem_mlflow)
     print(s["resultado"].metricas.round(3).drop(columns=["tipo"]).to_string(index=False))
     if s["controle"]:
         print(f"Controle negativo: AUC media {s['controle']['auc_media']:.3f} (esperado perto de 0,5)")
+    if s["mlflow_run_id"]:
+        print(f"MLflow: run {s['mlflow_run_id']} (ver: mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db)")
     print(f"Execucao {s['id_execucao']} gravada. Previsao para {s['mes_previsto']}: "
           f"{int(s['previsao']['risco_alto'].sum())} de {len(s['previsao'])} equipes em risco alto.")
