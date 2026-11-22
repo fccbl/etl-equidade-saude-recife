@@ -3,13 +3,13 @@ from pathlib import Path
 import streamlit as st
 
 from src.app import ui
-from src.core.config import FONTES
+from src.core.config import FONTES, fontes_habilitadas
 from params import modelo_aula09 as P
 
 st.caption("Definições, fontes e limites. Leia antes de usar qualquer número do painel.")
 
 st.subheader("Fontes de dados")
-for f in FONTES.values():
+for f in (FONTES[c] for c in fontes_habilitadas()):
     with st.container(border=True):
         st.markdown(f"**{f.rotulo}**" + ("  \n:material/science: *dados sintéticos*" if f.sintetico else ""))
         st.write(f.descricao)

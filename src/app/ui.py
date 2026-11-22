@@ -4,7 +4,7 @@ import streamlit as st
 from src.app import dados
 from src.app.estatistica import formatar_int
 from src.core import frescor
-from src.core.config import FONTES
+from src.core.config import FONTES, fonte_padrao, fontes_habilitadas
 
 DEFINICOES = (
     "**Como ler os números.** *Taxa de pergunta* = parcela dos atendimentos em que o campo foi perguntado "
@@ -15,7 +15,9 @@ DEFINICOES = (
 
 
 def fonte_atual() -> str:
-    return st.session_state.get("fonte") or "mock"
+    """Fonte escolhida na barra lateral. Uma fonte desabilitada (ex.: ?fonte=mock na versao final) cai na padrao."""
+    fonte = st.session_state.get("fonte")
+    return fonte if fonte in fontes_habilitadas() else fonte_padrao()
 
 
 def selo_da_fonte(fonte: str) -> None:

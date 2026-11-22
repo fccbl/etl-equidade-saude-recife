@@ -106,3 +106,41 @@ def test_producao_com_modo_dev_nao_inicia(ambiente_limpo, monkeypatch):
     monkeypatch.setenv("EQUIDADOS_MODO_DEV", "1")
     at = AppTest.from_file(str(ENTRADA), default_timeout=60).run()
     assert any("Configuração insegura" in (e.proto.title or "") for e in at.error)
+
+
+# ---- fontes configuraveis (versao final sem dados sinteticos) ----
+import pytest as _pytest  # noqa: E402
+
+from src.core import config as _cfg  # noqa: E402
+
+
+def test_fontes_padrao_sao_todas_e_a_padrao_e_o_mock(monkeypatch):
+    for v in ("EQUIDADOS_FONTES", "EQUIDADOS_FONTE_PADRAO"):
+        monkeypatch.delenv(v, raising=False)
+    assert _cfg.fontes_habilitadas() == ["api", "mock", "pec"] and _cfg.fonte_padrao() == "mock"
+
+
+def test_versao_final_sem_mock(monkeypatch):
+    monkeypatch.setenv("EQUIDADOS_FONTES", " PEC , api,pec ")                    # caixa, espacos e repeticao nao importam
+    monkeypatch.delenv("EQUIDADOS_FONTE_PADRAO", raising=False)
+    assert _cfg.fontes_habilitadas() == ["api", "pec"] and _cfg.fonte_padrao() == "api"
+    monkeypatch.setenv("EQUIDADOS_FONTE_PADRAO", "pec")
+    assert _cfg.fonte_padrao() == "pec"
+
+
+@_pytest.mark.parametrize("fontes, padrao", [("api,xyz", None), (",", None), ("api,pec", "mock")])
+def test_configuracao_invalida_falha_cedo(monkeypatch, fontes, padrao):
+    monkeypatch.setenv("EQUIDADOS_FONTES", fontes)
+    monkeypatch.delenv("EQUIDADOS_FONTE_PADRAO", raising=False)
+    if padrao:
+        monkeypatch.setenv("EQUIDADOS_FONTE_PADRAO", padrao)
+    with _pytest.raises(RuntimeError):
+        _cfg.validar_ambiente()
+
+
+@_pytest.mark.parametrize("valor, esperado", [(None, True), ("1", True), ("0", False), ("false", False), ("Não", False)])
+def test_modulo_academico(monkeypatch, valor, esperado):
+    monkeypatch.delenv("EQUIDADOS_MODULO_ACADEMICO", raising=False)
+    if valor is not None:
+        monkeypatch.setenv("EQUIDADOS_MODULO_ACADEMICO", valor)
+    assert _cfg.modulo_academico() is esperado

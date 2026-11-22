@@ -51,7 +51,7 @@ Troque o seletor **Fonte de dados** para *Pública* e *PEC*: as páginas de equi
 
 ## 5. A importação pela tela (a única coisa que os testes automáticos não cobrem)
 ```powershell
-python -m src.importer.amostra --saida amostra_importacao.csv --linhas 200     # CSV 100% sintético
+python -m src.mock_service.amostra --saida amostra_importacao.csv --linhas 200     # CSV 100% sintético
 ```
 1. Entre como **administrador** → *Importar dados* → envie `amostra_importacao.csv` → **Enviar e validar**: deve aparecer *200 linhas válidas*.
 2. **Publicar lote** → troque a fonte para **PEC**: os dados aparecem em *Equidade e qualidade*.

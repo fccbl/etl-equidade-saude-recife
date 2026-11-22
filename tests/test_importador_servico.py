@@ -63,7 +63,7 @@ def equipes(eng):
 
 
 def csv_sintetico(equipes, n=120, seed=1, prefixo="SINT"):
-    from src.importer.amostra import gerar_csv_sintetico
+    from src.mock_service.amostra import gerar_csv_sintetico
     return gerar_csv_sintetico(equipes, n, seed, prefixo)
 
 

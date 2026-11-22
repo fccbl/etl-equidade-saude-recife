@@ -46,7 +46,7 @@ def gerar_csv_sintetico(equipes: pd.DataFrame, n_linhas: int = 300, seed: int = 
 
 if __name__ == "__main__":
     # Gera um CSV SINTETICO de exemplo para testar a tela "Importar dados":
-    #   python -m src.importer.amostra --saida amostra_importacao.csv --linhas 200
+    #   python -m src.mock_service.amostra --saida amostra_importacao.csv --linhas 200
     import argparse
 
     from sqlalchemy import text

@@ -57,7 +57,7 @@ equidade-saude-recife-v2/
 │   ├── extract/          extratores das APIs públicas (CNES, IBGE, Dados Recife)
 │   ├── etl/              atualizar_api.py (extrai + valida + registra + carrega), catalogo.py, carregar_api.py; demais = legado v1
 │   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP (gerador_legado.py = v1)
-│   ├── importer/         importação do administrador: contrato, validador, serviço (lotes, trava, reversão), amostra sintética
+│   ├── importer/         importação do administrador: contrato, validador, serviço (lotes, trava, reversão) 
 │   ├── ml/               painel equipe×mês, modelo (logística + baselines), execução e gravação, rastreio no MLflow (rastreio.py)
 │   ├── app/              app Streamlit: paginas/, dados.py (consultas), estatistica.py, mapas.py, acesso.py (perfis), ui.py (dashboard_legado.py = v1)
 │   └── utils/            testes de conexão e utilitários
@@ -96,6 +96,11 @@ python scripts/checar_antes_do_push.py     # verificador antes de cada push (PII
 uvicorn src.mock_service.api:app --reload  # endpoint do mock em http://127.0.0.1:8000/docs
 streamlit run streamlit_app.py             # o app (http://localhost:8501)
 ```
+
+**Versão demo × versão final.** Variáveis de ambiente (no Render, em *Environment*): `EQUIDADOS_FONTES` (padrão `api,mock,pec`; a versão final usa `api,pec`),
+`EQUIDADOS_FONTE_PADRAO` (padrão: `mock` se habilitada, senão `api`) e `EQUIDADOS_MODULO_ACADEMICO` (`0` esconde Validação e Conciliação).
+Sem `mock` o seletor, o selo de dado sintético e as páginas dependentes somem. Para **apagar** o mock de vez: remover `src/mock_service/`,
+`src/ml/semear_mlflow.py`, `Dockerfile.mlflow` e `DROP SCHEMA mock CASCADE`. `tests/test_modularidade_mock.py` garante que o app não depende dele.
 
 **Perfis no app.** Em produção o login é OIDC (`st.login`, `[auth]` no `.streamlit/secrets.toml`) e o papel vem de `app.usuario_papel`.
 Para testar localmente, defina `EQUIDADOS_MODO_DEV=1`: a barra lateral deixa escolher um e-mail cadastrado (**não é autenticação**).

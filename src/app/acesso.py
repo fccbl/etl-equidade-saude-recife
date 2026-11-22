@@ -16,6 +16,9 @@ from src.core.config import em_producao, modo_dev
 from src.core.datasource import obter_engine
 
 
+FONTE_BASE = "api"          # app.usuario_papel e global; a conexao so precisa de um schema que sempre existe (nunca o mock)
+
+
 @dataclass(frozen=True)
 class Usuario:
     email: str
@@ -31,14 +34,14 @@ class Usuario:
 
 
 def _papel_do_email(email: str) -> str | None:
-    with obter_engine("mock", "v2_leitura").connect() as con:
+    with obter_engine(FONTE_BASE, "v2_leitura").connect() as con:
         linha = con.execute(text("SELECT papel FROM app.usuario_papel WHERE lower(email) = lower(:e) AND ativo"),
                             {"e": email}).first()
     return linha[0] if linha else None
 
 
 def _emails_cadastrados() -> list[str]:
-    with obter_engine("mock", "v2_leitura").connect() as con:
+    with obter_engine(FONTE_BASE, "v2_leitura").connect() as con:
         return [r[0] for r in con.execute(text("SELECT email FROM app.usuario_papel WHERE ativo ORDER BY papel, email"))]
 
 

@@ -33,7 +33,35 @@ FONTES: dict[str, Fonte] = {
     "pec": Fonte("pec", "PEC/e-SUS (importado)", False,
                  "Dado real importado pelo administrador. Sensível (LGPD)."),
 }
-FONTE_PADRAO = "mock"
+PREFERENCIA_FONTE_PADRAO = ("mock", "api", "pec")      # a primeira habilitada vira a padrao
+
+
+def fontes_habilitadas() -> list[str]:
+    """Fontes que o app mostra. EQUIDADOS_FONTES="api,pec" (sem 'mock') e a configuracao da versao final: o seletor, as paginas
+    e os avisos de dado sintetico somem, e o codigo do mock (src/mock_service) pode ser removido. Padrao: todas."""
+    bruto = segredo("EQUIDADOS_FONTES")
+    if not bruto:
+        return list(FONTES)
+    pedidas = [f.strip().lower() for f in bruto.split(",") if f.strip()]
+    invalidas = [f for f in pedidas if f not in FONTES]
+    if invalidas or not pedidas:
+        raise RuntimeError(f"EQUIDADOS_FONTES invalida ({bruto!r}). Use uma lista de {list(FONTES)}, separada por virgula.")
+    return [f for f in FONTES if f in pedidas]                    # ordem canonica, sem repeticao
+
+
+def fonte_padrao() -> str:
+    habilitadas = fontes_habilitadas()
+    escolhida = (segredo("EQUIDADOS_FONTE_PADRAO") or "").strip().lower()
+    if escolhida:
+        if escolhida not in habilitadas:
+            raise RuntimeError(f"EQUIDADOS_FONTE_PADRAO={escolhida!r} nao esta entre as fontes habilitadas {habilitadas}.")
+        return escolhida
+    return next(f for f in PREFERENCIA_FONTE_PADRAO if f in habilitadas)
+
+
+def modulo_academico() -> bool:
+    """Paginas Validacao e Conciliacao: existem para a disciplina (comparam com as referencias do professor). Desligue na versao final."""
+    return (segredo("EQUIDADOS_MODULO_ACADEMICO") or "1").strip().lower() not in ("0", "false", "nao", "não")
 
 
 def segredo(nome: str) -> str | None:
@@ -59,6 +87,7 @@ def modo_dev() -> bool:
 
 def validar_ambiente() -> None:
     """Falha cedo, e de forma explicita, em configuracoes inseguras de producao."""
+    fonte_padrao()                                   # valida EQUIDADOS_FONTES e EQUIDADOS_FONTE_PADRAO
     if em_producao() and segredo("EQUIDADOS_MODO_DEV") == "1":
         raise RuntimeError("EQUIDADOS_MODO_DEV=1 nao pode ser usado em producao: remova a variavel.")
     if em_producao() and segredo("NEON_DATABASE_URL"):

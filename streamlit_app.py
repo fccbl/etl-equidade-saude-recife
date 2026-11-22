@@ -8,7 +8,7 @@ st.set_page_config(page_title="EquiDados · Equidade em saúde", page_icon=":mat
 
 from src.app import acesso, ui  # noqa: E402  (depois do set_page_config)
 from src.core import papeis  # noqa: E402
-from src.core.config import FONTE_PADRAO, FONTES, validar_ambiente  # noqa: E402
+from src.core.config import fonte_padrao, fontes_habilitadas, modulo_academico, validar_ambiente  # noqa: E402
 
 try:
     validar_ambiente()              # recusa configuracoes inseguras de producao (modo dev, conta dona)
@@ -19,13 +19,16 @@ except RuntimeError as erro:
 usuario = acesso.usuario_atual()
 acesso.exigir_login(usuario)        # em producao: nada aparece antes do login e da autorizacao
 
+AJUDA_FONTE = {"api": "Pública: CNES, IBGE e Dados Recife (sem atendimentos).",
+               "mock": "Simulação: dados sintéticos.",
+               "pec": "PEC: dado real importado pelo administrador."}
+
 with st.sidebar:
     st.markdown("### EquiDados")
     st.segmented_control(
-        "Fonte de dados", options=list(FONTES), default=FONTE_PADRAO, required=True, key="fonte",
+        "Fonte de dados", options=fontes_habilitadas(), default=fonte_padrao(), required=True, key="fonte",
         bind="query-params", format_func=lambda f: {"api": "Pública", "mock": "Simulação", "pec": "PEC"}[f],
-        help="Pública: CNES, IBGE e Dados Recife (sem atendimentos). Simulação: dados sintéticos. "
-             "PEC: dado real importado pelo administrador.")
+        help=" ".join(AJUDA_FONTE[f] for f in fontes_habilitadas()))
     if usuario:
         st.caption(f":material/person: {usuario.email} · {usuario.papel}")
         if acesso.email_logado():
@@ -47,6 +50,8 @@ paginas = [
     st.Page("src/app/paginas/metodologia.py", title="Metodologia", icon=":material/menu_book:",
             help="Definições, fontes, regras de qualidade e limites dos dados."),
 ]
+if not modulo_academico():          # versao final: Validacao e Conciliacao existem so para a disciplina
+    paginas = [p for p in paginas if p.url_path not in ("validacao", "conciliacao")]
 if usuario and usuario.pode(papeis.IMPORTAR_DADOS):
     paginas.insert(len(paginas) - 1, st.Page("src/app/paginas/importar.py", title="Importar dados", icon=":material/upload_file:",
                               help="Envio, validação e publicação de arquivos do PEC. Somente administradores."))
