@@ -55,9 +55,9 @@ equivalentes em `STREAMLIT_AUTH_*` ou um `secrets.toml` montado em `/app/.stream
 tem `HEALTHCHECK` e respeita a variável `PORT`.
 
 ## 6. Identidade visual
-`.streamlit/config.toml` usa os valores lidos do CSS publicado do Google Site: roxo-índigo `#240066`, texto `#212121`, bege `#857251`,
-creme `#FFFAF1`, fontes Viga (títulos) e Open Sans (corpo). **São valores inferidos, não um guia de marca.** Se houver um guia no Figma,
-troque só esses valores: nada no código depende deles.
+`.streamlit/config.toml` usa a paleta do Figma do projeto: roxo `#4A1D8F`, fundo `#F5F6FA`, cartões brancos, lilás `#EFE9FB`, fonte Inter.
+**São cores lidas a olho no Figma (modo visualização, sem Inspect), portanto aproximadas.** Se o Inspect der os hex exatos, troque só esses
+valores: nada no código depende deles. Antes do Figma o tema usava a identidade inferida do Google Site (`#240066`, creme, Viga/Open Sans).
 
 ## 7. Rotinas depois de publicar
 - Atualização do CNES e alerta de defasagem: `.github/workflows/` (secret `NEON_DATABASE_URL_V2` = conta dona, usada só pelos jobs).
