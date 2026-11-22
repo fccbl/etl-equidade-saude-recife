@@ -16,13 +16,13 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 |---|---|---|
 | `api` | `api` | Dados públicos (CNES, IBGE, Dados Recife): território e linha de base |
 | `mock` | `mock` | Atendimentos **sintéticos** com proporções do Censo/PNS (nunca representam pessoas reais) |
-| `pec` | `pec` | Dado real importado pelo gerente (sensível, LGPD) |
+| `pec` | `pec` | Dado real importado pelo administrador (sensível, LGPD) |
 
 ## Banco (Neon)
 - Database **`equidade_v2`**, papel dono `v2_owner`. Não acessa nenhuma tabela da v1 (`neondb`).
 - Schemas: `api`, `mock`, `pec` (contrato idêntico) e `app` (fontes, usuários, lotes de importação).
 - O app consulta apenas as views `v_atendimentos`, `v_equipes`, `vw_equidade_distrital` e `vw_completude_por_equipe`.
-- Importação: só gerentes (`app.usuario_papel`); o app lê somente **lotes ativos**; formato em [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md).
+- Importação: só administradores (`app.usuario_papel`); o app lê somente **lotes ativos**; formato em [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md).
 - Regras no banco: `trg_limpar_dados_lgbtqiapn_menor_10` (pessoa), auditoria em `log_auditoria` (sem leitura para os papéis do app), `fn_classificar_completude`, `sp_atualizar_atendimento`, `sp_planejar_capacitacao_com_cursor`.
 - "Completude" de orientação/gênero = **taxa de pergunta** (Sim ou Não). "Não" é resposta válida (aula 9).
 - Papéis de grupo: `v2_leitura` (SELECT) e `v2_importador` (escrita em lotes).
@@ -34,9 +34,9 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 | 2 Parâmetros, mock, API do mock | feito |
 | 3 Regras da Etapa 04 no banco | feito (auditoria, trigger de idade, funções, visões, procedimentos) |
 | 4 Extração agendada | **feito**: runner com validação, registro em `app.fonte_atualizacao`, alerta de defasagem e workflows (mensal + semanal) |
-| 5 App Streamlit sobre as views | **feito**: seletor de fonte, selo de sintético, taxas com IC e n mínimo, mapa por distrito, equipes, importação (gerente) |
+| 5 App Streamlit sobre as views | **feito**: seletor de fonte, selo de sintético, taxas com IC e n mínimo, mapa por distrito, equipes, importação (administrador) |
 | 6 ML | **feito**: classificador de equipes com risco de baixo preenchimento, com baselines, avaliação temporal e controle negativo |
-| 7 Importação e perfis | **feito**: tela de importação (só gerente), validação, publicação com trava, reversão, permissões e login OIDC com portão |
+| 7 Importação e perfis | **feito**: tela de importação (só administrador), validação, publicação com trava, reversão, permissões e login OIDC com portão |
 | 8 Validação/metodologia para o professor | **feito**: página Validação, rastreabilidade, scripts originais em `validacao/` |
 | 9 Publicação | **pronto para publicar** (login OIDC com portão, logins de banco por papel, tema do site, Dockerfile, guia); o deploy em si depende de contas do grupo |
 
@@ -57,7 +57,7 @@ equidade-saude-recife-v2/
 │   ├── extract/          extratores das APIs públicas (CNES, IBGE, Dados Recife)
 │   ├── etl/              atualizar_api.py (extrai + valida + registra + carrega), catalogo.py, carregar_api.py; demais = legado v1
 │   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP (gerador_legado.py = v1)
-│   ├── importer/         importação do gerente: contrato, validador, serviço (lotes, trava, reversão), amostra sintética
+│   ├── importer/         importação do administrador: contrato, validador, serviço (lotes, trava, reversão), amostra sintética
 │   ├── ml/               painel equipe×mês, modelo (logística + baselines), execução e gravação, rastreio no MLflow (rastreio.py)
 │   ├── app/              app Streamlit: paginas/, dados.py (consultas), estatistica.py, mapas.py, acesso.py (perfis), ui.py (dashboard_legado.py = v1)
 │   └── utils/            testes de conexão e utilitários
@@ -90,6 +90,7 @@ python -m src.core.frescor --verificar    # idade dos dados públicos; sai com c
 python -m src.mock_service.carregar_mock --cenario base --seed 2026   # mock -> schema mock
 python -m src.ml.executar --fonte mock     # treina o ML, grava no banco e registra no MLflow (precisa do mock carregado)
 mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db   # ver experimentos, métricas e o Model Registry (pip install -r requirements-ml.txt)
+docker build -f Dockerfile.mlflow -t equidados-mlflow . && docker run --rm -p 5000:5000 equidados-mlflow   # servidor MLflow já populado (sem banco), http://localhost:5000
 python -m pytest -q tests                  # 175 testes (os de banco exigem o .env; sem ele são pulados)
 python scripts/checar_antes_do_push.py     # verificador antes de cada push (PII, segredos, repositório privado, migrações)
 uvicorn src.mock_service.api:app --reload  # endpoint do mock em http://127.0.0.1:8000/docs
@@ -98,7 +99,7 @@ streamlit run streamlit_app.py             # o app (http://localhost:8501)
 
 **Perfis no app.** Em produção o login é OIDC (`st.login`, `[auth]` no `.streamlit/secrets.toml`) e o papel vem de `app.usuario_papel`.
 Para testar localmente, defina `EQUIDADOS_MODO_DEV=1`: a barra lateral deixa escolher um e-mail cadastrado (**não é autenticação**).
-Cadastrar um gerente: `INSERT INTO app.usuario_papel (email, papel) VALUES ('fulano@exemplo.org', 'gerente');`
+Cadastrar um administrador: `INSERT INTO app.usuario_papel (email, papel) VALUES ('fulano@exemplo.org', 'admin');`
 
 Cenários do mock: `base`, `base_territorial` (raça/cor por distrito, Censo 2022), `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `sem_efeito_equipe` (controle negativo do ML) e `completo`.
 

@@ -1,7 +1,7 @@
 """Servico de importacao do PEC: receber -> validar -> (staging) -> publicar | descartar | reverter.
 
 Garantias:
-  * so gerente ativo (app.usuario_papel) executa qualquer operacao;
+  * so admin ativo (app.usuario_papel) executa qualquer operacao;
   * o mesmo arquivo (SHA-256) nunca entra duas vezes;
   * a publicacao e UMA transacao, protegida por trava no banco (pg_try_advisory_xact_lock):
     entre varias sessoes/processos, apenas uma publica por vez; as demais recebem
@@ -17,6 +17,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import IntegrityError
 
+from src.core.papeis import ADMIN
 from src.importer import contrato as C
 from src.importer import validador as V
 
@@ -43,11 +44,11 @@ class LoteInvalido(ErroImportacao):
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------
-def exigir_gerente(con: Connection, email: str) -> None:
+def exigir_admin(con: Connection, email: str) -> None:
     papel = con.execute(text("SELECT papel, ativo FROM app.usuario_papel WHERE lower(email) = lower(:e)"),
                         {"e": email}).first()
-    if not papel or not papel.ativo or papel.papel != "gerente":
-        raise PermissaoNegada("Somente gerentes ativos podem importar dados.")
+    if not papel or not papel.ativo or papel.papel != ADMIN:
+        raise PermissaoNegada("Somente administradores ativos podem importar dados.")
 
 
 def _nulos(df: pd.DataFrame) -> pd.DataFrame:
@@ -91,7 +92,7 @@ def _fechar_lote(con: Connection, id_lote: int, status: str, problemas: dict, to
 # ---------------------------------------------------------------------------
 def receber_arquivo(engine: Engine, conteudo: bytes, nome_arquivo: str, usuario: str) -> dict:
     with engine.begin() as con:
-        exigir_gerente(con, usuario)
+        exigir_admin(con, usuario)
         hash_arquivo = hashlib.sha256(conteudo).hexdigest()
         novo = con.execute(text(
             "INSERT INTO app.import_lote (hash_arquivo, nome_arquivo, usuario_email) VALUES (:h, :n, :u) "
@@ -219,7 +220,7 @@ def _publicar_dados(con: Connection, id_lote: int, df: pd.DataFrame) -> None:
 def publicar_lote(engine: Engine, id_lote: int, usuario: str) -> dict:
     try:
         with engine.begin() as con:
-            exigir_gerente(con, usuario)
+            exigir_admin(con, usuario)
             if not con.execute(text("SELECT pg_try_advisory_xact_lock(:k)"), {"k": CHAVE_TRAVA_PUBLICACAO}).scalar():
                 raise ImportacaoEmAndamento("Ha outra importacao em andamento. Tente novamente em instantes.")
             lote = con.execute(text("SELECT status FROM app.import_lote WHERE id_lote = :i FOR UPDATE"),
@@ -255,7 +256,7 @@ def publicar_lote(engine: Engine, id_lote: int, usuario: str) -> dict:
 # ---------------------------------------------------------------------------
 def descartar_lote(engine: Engine, id_lote: int, usuario: str) -> None:
     with engine.begin() as con:
-        exigir_gerente(con, usuario)
+        exigir_admin(con, usuario)
         st = con.execute(text("SELECT status FROM app.import_lote WHERE id_lote = :i FOR UPDATE"), {"i": id_lote}).scalar()
         if st != "validado":
             raise LoteInvalido(f"So lotes validados podem ser descartados (status atual: {st}).")
@@ -267,7 +268,7 @@ def reverter_lote(engine: Engine, id_lote: int, usuario: str) -> None:
     """Desativa o lote: o app deixa de enxergar os atendimentos. Nada e apagado (auditavel).
     As chaves externas do lote ganham o sufixo #rev<lote>, liberando o reenvio corrigido."""
     with engine.begin() as con:
-        exigir_gerente(con, usuario)
+        exigir_admin(con, usuario)
         if not con.execute(text("SELECT pg_try_advisory_xact_lock(:k)"), {"k": CHAVE_TRAVA_PUBLICACAO}).scalar():
             raise ImportacaoEmAndamento("Ha outra importacao em andamento. Tente novamente em instantes.")
         st = con.execute(text("SELECT status FROM app.import_lote WHERE id_lote = :i FOR UPDATE"), {"i": id_lote}).scalar()

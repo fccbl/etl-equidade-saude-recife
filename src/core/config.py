@@ -31,7 +31,7 @@ FONTES: dict[str, Fonte] = {
     "mock": Fonte("mock", "Simulação (dados SINTÉTICOS)", True,
                   "Atendimentos simulados com proporções do Censo/PNS. Não representa pessoas reais."),
     "pec": Fonte("pec", "PEC/e-SUS (importado)", False,
-                 "Dado real importado pelo gerente. Sensível (LGPD)."),
+                 "Dado real importado pelo administrador. Sensível (LGPD)."),
 }
 FONTE_PADRAO = "mock"
 

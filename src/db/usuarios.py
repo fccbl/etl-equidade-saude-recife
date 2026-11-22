@@ -1,7 +1,7 @@
 """Cadastro de usuarios autorizados (app.usuario_papel). Usa a conta dona do banco (so voce, localmente, a tem).
 
     python -m src.db.usuarios listar
-    python -m src.db.usuarios adicionar fulano@instituicao.org gerente      # ou analista
+    python -m src.db.usuarios adicionar fulano@instituicao.org admin      # ou analista
     python -m src.db.usuarios desativar fulano@instituicao.org
 
 Quem nao esta nesta tabela (ou esta inativo) nao entra no app em producao.
@@ -12,8 +12,8 @@ import sys
 from sqlalchemy import text
 
 from src.core.datasource import obter_engine
+from src.core.papeis import PAPEIS
 
-PAPEIS = ("analista", "gerente")
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 

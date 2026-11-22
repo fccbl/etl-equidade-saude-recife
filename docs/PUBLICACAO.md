@@ -12,7 +12,7 @@ Guia para colocar o app no ar. O código está pronto para isso; **a publicaçã
 | **App, página de importação** | `NEON_DATABASE_URL_IMPORTADOR` (`v2_app_importador`) | gravar lotes e registros **só no schema `pec`** |
 
 Em produção (`EQUIDADOS_AMBIENTE=producao`) o app **se recusa a iniciar** se receber a conexão do dono ou o modo de desenvolvimento.
-Os logins dedicados foram testados: nenhum consegue apagar dados, ler `log_auditoria`, criar objetos, se promover a gerente
+Os logins dedicados foram testados: nenhum consegue apagar dados, ler `log_auditoria`, criar objetos, se promover a administrador
 (`INSERT` em `app.usuario_papel` é negado) nem enxergar dados da v1.
 
 ## 2. Antes de publicar
@@ -27,7 +27,7 @@ Os logins dedicados foram testados: nenhum consegue apagar dados, ler `log_audit
 4. Usuários autorizados (só quem estiver nesta tabela entra):
    ```sql
    INSERT INTO app.usuario_papel (email, papel) VALUES
-     ('gerente@instituicao.org', 'gerente'), ('analista@instituicao.org', 'analista');
+     ('admin@instituicao.org', 'admin'), ('analista@instituicao.org', 'analista');
    ```
 5. Senhas **novas** (as de desenvolvimento circularam em conversas): `ALTER ROLE v2_app_leitura PASSWORD '...';` e o mesmo para o importador e o dono.
 
@@ -51,7 +51,7 @@ docker build -t equidados .
 docker run --rm -p 8501:8501 --env-file producao.env equidados
 ```
 `producao.env` com `NEON_DATABASE_URL_LEITURA`, `NEON_DATABASE_URL_IMPORTADOR` e, para o login, as chaves `[auth]`
-equivalentes em `STREAMLIT_AUTH_*` ou um `secrets.toml` montado em `/app/.streamlit/`. A imagem roda como usuário sem privilégios,
+viram variáveis `EQUIDADOS_AUTH_*` (o contêiner gera o `secrets.toml` ao iniciar, via `scripts/gerar_secrets.py`) ou um `secrets.toml` montado em `/app/.streamlit/`. A imagem roda como usuário sem privilégios,
 tem `HEALTHCHECK` e respeita a variável `PORT`.
 
 ## 6. Identidade visual

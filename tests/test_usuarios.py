@@ -28,8 +28,8 @@ def test_adicionar_promover_desativar_e_entrar_no_app():
     try:
         usuarios.adicionar("  Usuario.CLI@Exemplo.INVALID ", "analista")                 # normaliza caixa e espacos
         assert _papel_do_email(EMAIL) == "analista"
-        usuarios.adicionar(EMAIL, "gerente")                                              # promover (upsert)
-        assert _papel_do_email(EMAIL) == "gerente"
+        usuarios.adicionar(EMAIL, "admin")                                              # promover (upsert)
+        assert _papel_do_email(EMAIL) == "admin"
         assert sum(1 for u in usuarios.listar() if u["email"] == EMAIL) == 1
         assert usuarios.desativar(EMAIL) is True
         assert _papel_do_email(EMAIL) is None                                             # inativo nao entra

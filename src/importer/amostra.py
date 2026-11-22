@@ -1,6 +1,6 @@
 """Gera um CSV de importacao SINTETICO no formato do contrato, a partir do gerador do mock.
 
-Serve para testar o importador e para o gerente ver o formato esperado.
+Serve para testar o importador e para o administrador ver o formato esperado.
 NAO contem pessoas reais: todos os identificadores comecam com SINT-.
 """
 import io

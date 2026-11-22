@@ -30,11 +30,11 @@ banco acessível com as 9 migrações aplicadas.
 ## 3. Rodar o app
 ```powershell
 $env:EQUIDADOS_MODO_DEV = "1"         # só desenvolvimento: permite escolher o usuário na barra lateral (não é login)
-python -m src.db.usuarios adicionar seu.email@exemplo.org gerente
+python -m src.db.usuarios adicionar seu.email@exemplo.org admin
 python -m src.db.usuarios adicionar outro.email@exemplo.org analista
 streamlit run streamlit_app.py        # abre em http://localhost:8501
 ```
-Na barra lateral, escolha o usuário em "Entrar como". Como **analista** a página *Importar dados* não aparece; como **gerente** aparece.
+Na barra lateral, escolha o usuário em "Entrar como". Como **analista** a página *Importar dados* não aparece; como **administrador** aparece.
 
 ## 4. O que você deve ver em cada página (fonte *Simulação*, cenário `base`)
 | Página | Valores de hoje |
@@ -53,7 +53,7 @@ Troque o seletor **Fonte de dados** para *Pública* e *PEC*: as páginas de equi
 ```powershell
 python -m src.importer.amostra --saida amostra_importacao.csv --linhas 200     # CSV 100% sintético
 ```
-1. Entre como **gerente** → *Importar dados* → envie `amostra_importacao.csv` → **Enviar e validar**: deve aparecer *200 linhas válidas*.
+1. Entre como **administrador** → *Importar dados* → envie `amostra_importacao.csv` → **Enviar e validar**: deve aparecer *200 linhas válidas*.
 2. **Publicar lote** → troque a fonte para **PEC**: os dados aparecem em *Equidade e qualidade*.
 3. Envie o **mesmo arquivo de novo**: deve dizer *Arquivo já recebido*.
 4. Em *Lotes*, **Reverter lote**: os dados somem da fonte PEC.

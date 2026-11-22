@@ -48,7 +48,7 @@ def exigir_atendimentos(fonte: str) -> int:
                     "Escolha *Simulação* ou *PEC* na barra lateral para ver equidade e qualidade do cadastro.",
                     icon=":material/info:", title="Sem atendimentos nesta fonte")
         else:
-            st.info("Ainda não há lote de importação ativo. O gerente pode importar o arquivo na página *Importar dados*.",
+            st.info("Ainda não há lote de importação ativo. O administrador pode importar o arquivo na página *Importar dados*.",
                     icon=":material/upload_file:", title="Sem atendimentos nesta fonte")
         st.stop()
     return n

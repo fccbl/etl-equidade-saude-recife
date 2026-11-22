@@ -19,7 +19,7 @@ Documento de planejamento. Base: análise da v1 (código + Neon `production`, so
 2. **v2 totalmente apartada da v1** (pasta, repositório git e banco). A v1 não é alterada. Ela é entrega da disciplina e evidência do relatório.
 3. **Mock = endpoint.** Passa pelo mesmo caminho do PEC real. Ao liberar o PEC, troca-se a origem, não o desenho.
 4. **ML por simulação**, porque os dados reais estão defasados.
-5. **Dois perfis:** analista (consulta) e gerente (consulta + importação).
+5. **Dois perfis:** analista (consulta) e administrador (consulta + importação).
 6. **Rotulagem:** todo dado `mock` é identificado como SINTÉTICO na interface.
 
 ---
@@ -42,8 +42,8 @@ Documento de planejamento. Base: análise da v1 (código + Neon `production`, so
 
 ```
  CNES / IBGE / Dados Recife ──► extração (agendada) ──► schema api  ┐
- Serviço Mock (FastAPI, cenários) ► ETL (mesmo caminho do PEC) ► schema mock ├► camada DataSource ─► Streamlit (analista/gerente)
- Upload do gerente (CSV) ► staging ► validação ► publicação ► schema pec ┘        ├─ seletor de fonte + selo de data/"SINTÉTICO"
+ Serviço Mock (FastAPI, cenários) ► ETL (mesmo caminho do PEC) ► schema mock ├► camada DataSource ─► Streamlit (analista/administrador)
+ Upload do administrador (CSV) ► staging ► validação ► publicação ► schema pec ┘        ├─ seletor de fonte + selo de data/"SINTÉTICO"
                                                                                   └─ agente (Ollama) · ML · relatórios
 ```
 
@@ -136,14 +136,14 @@ Painel e rotina automática (reuso do script 03):
 
 ---
 
-## 6. Importação de dados (gerente) e concorrência
+## 6. Importação de dados (administrador) e concorrência
 
-**Perfis.** Analista: dashboards, agente, ML (somente leitura). Gerente: tudo isso mais a página "Importar dados", escondida e **bloqueada no servidor** para os demais. Login via `st.login` (OIDC) + tabela `app.usuario_papel` com lista permitida.
+**Perfis.** Analista: dashboards, agente, ML (somente leitura). Administrador: tudo isso mais a página "Importar dados", escondida e **bloqueada no servidor** para os demais. Login via `st.login` (OIDC) + tabela `app.usuario_papel` com lista permitida.
 
 **Fluxo por lote:**
 1. **Registro:** linha em `app.import_lote` (hash SHA-256 do arquivo `UNIQUE`, usuário, status, data).
 2. **Staging:** carga em `pec_staging` com `lote_id`.
-3. **Validação:** schema, domínio das categorias, regra de idade, duplicatas pela chave natural, colunas proibidas. Relatório de erros ao gerente *antes* de publicar.
+3. **Validação:** schema, domínio das categorias, regra de idade, duplicatas pela chave natural, colunas proibidas. Relatório de erros ao administrador *antes* de publicar.
 4. **Publicação:** uma transação com upsert idempotente (`ON CONFLICT`) e o lote vira `ativo`.
 
 **Concorrência:**
@@ -168,7 +168,7 @@ Painel e rotina automática (reuso do script 03):
 
 ## 8. Aplicação, identidade visual e publicação
 
-- **Fase A (Streamlit):** multipágina (`st.navigation`), tema em `.streamlit/config.toml` + CSS, seletor de fonte, perfis, abas: Contexto Estrutural (api), Equidade e Qualidade (mock/pec), Equipes em risco (ML), Qualidade do mock (validação), Metodologia, Importar (gerente), Agente.
+- **Fase A (Streamlit):** multipágina (`st.navigation`), tema em `.streamlit/config.toml` + CSS, seletor de fonte, perfis, abas: Contexto Estrutural (api), Equidade e Qualidade (mock/pec), Equipes em risco (ML), Qualidade do mock (validação), Metodologia, Importar (administrador), Agente.
 - **Identidade:** tokens (cores, fontes, logo) extraídos do Google Site e do Figma. *Pendente de acesso.*
 - **Deploy:** Streamlit Community Cloud (app privado, lista de e-mails) ou Cloud Run/Render; segredos em `st.secrets`; domínio próprio.
 - **Fase B (opcional):** front React/Next sobre API FastAPI, se o cliente exigir "cara de sistema" além do tema.
@@ -254,7 +254,7 @@ Dependências: 0 → 1 → (2, 3, 4 em paralelo) → 5 → 6; 7 depende de 1 e 3
 
 ## 14. Decisões pendentes (preciso do grupo)
 
-1. **Perfis:** confirmar que só o gerente importa e o analista só consulta.
+1. **Perfis:** confirmar que só o administrador importa e o analista só consulta.
 2. **Hospedagem:** Streamlit Community Cloud ou serviço próprio.
 3. **Formato do arquivo do PEC:** layout de colunas fornecido pela Secretaria.
 4. **Bronze:** manter MongoDB Atlas na v2 ou usar arquivos + JSONB no Neon (menos peças). Recomendação: arquivos + JSONB; Mongo opcional.

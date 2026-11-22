@@ -53,8 +53,8 @@ def _equipes_para_controle() -> pd.DataFrame:
                                 "WHERE tipo_equipe LIKE 'ESF%' AND data_desativacao IS NULL AND distrito_sanitario_codigo IS NOT NULL"), con)
 
 
-def controle_negativo() -> dict:
-    equipes = _equipes_para_controle()
+def controle_negativo(equipes: pd.DataFrame | None = None) -> dict:
+    equipes = _equipes_para_controle() if equipes is None else equipes
     aucs, prevs = [], []
     for s in SEMENTES_CONTROLE:
         r = avaliar(construir_painel(de_gerador(gerar(equipes, "sem_efeito_equipe", s).atendimentos)))

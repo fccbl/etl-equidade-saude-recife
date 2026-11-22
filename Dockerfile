@@ -25,4 +25,4 @@ HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
     CMD python -c "import urllib.request,os;urllib.request.urlopen('http://127.0.0.1:%s/_stcore/health' % os.environ.get('PORT','8501'))"
 
 # PORT e definido por Cloud Run / Render; localmente usa 8501.
-CMD ["sh", "-c", "streamlit run streamlit_app.py --server.port=${PORT:-8501} --server.address=0.0.0.0"]
+CMD ["sh", "-c", "python scripts/gerar_secrets.py; streamlit run streamlit_app.py --server.port=${PORT:-8501} --server.address=0.0.0.0"]

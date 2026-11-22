@@ -62,10 +62,18 @@ def test_equipes_aplica_filtros_e_nao_quebra_sem_resultado():
     assert not at.exception
 
 
-def test_importar_bloqueia_quem_nao_e_gerente():
+def test_importar_bloqueia_quem_nao_e_admin():
     at = abrir("importar.py", usuario=None)
-    assert at.error and "gerentes" in at.error[0].value.lower()
+    assert at.error and "administradores" in at.error[0].value.lower()
     assert not at.get("file_uploader")
+
+
+def test_usuarios_bloqueia_quem_nao_e_admin():
+    from src.app.acesso import Usuario
+    for quem in (None, Usuario("analista.teste@exemplo.invalid", "analista")):
+        at = abrir("usuarios.py", usuario=quem)
+        assert at.error and "administradores" in at.error[0].value.lower()
+        assert not at.get("form")
 
 
 def test_pagina_de_validacao_na_simulacao():

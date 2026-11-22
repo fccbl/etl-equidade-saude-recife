@@ -4,11 +4,12 @@ import pandas as pd
 import streamlit as st
 
 from src.core.datasource import obter_engine
+from src.core.papeis import IMPORTAR_DADOS
 from src.importer import servico as S
 
 usuario = st.session_state.get("usuario")
-if not usuario or not usuario.e_gerente:        # a autorizacao real tambem e refeita no servico
-    st.error("Somente gerentes podem importar dados.", icon=":material/lock:")
+if not usuario or not usuario.pode(IMPORTAR_DADOS):        # a autorizacao real tambem e refeita no servico
+    st.error("Somente administradores podem importar dados.", icon=":material/lock:")
     st.stop()
 
 engine = obter_engine("pec", "v2_importador")

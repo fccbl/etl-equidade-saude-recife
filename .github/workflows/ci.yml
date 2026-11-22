@@ -20,6 +20,11 @@ jobs:
       - run: pip install -r requirements-dev.txt
       # Sem o segredo, os testes de banco são pulados e rodam os demais (parâmetros, gerador, validador, ML, runner).
       # Com o segredo, use uma BRANCH de teste do Neon: os testes criam e removem dados de importação.
+      # A branch de teste recebe as migracoes novas antes dos testes (idempotente: so aplica o que falta).
+      - name: Migrar o banco de teste
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_CI }}
+        run: python -m src.db.migrar
       - name: Testes
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_CI }}

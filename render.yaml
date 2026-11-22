@@ -1,0 +1,35 @@
+# Blueprint do Render (plano gratuito): app Streamlit + servidor MLflow de demonstracao.
+# Como usar: render.com > New > Blueprint > escolha este repositorio. Os valores marcados "sync: false" sao digitados no painel
+# do Render (nunca no repositorio). Plano free: o servico dorme apos alguns minutos sem acesso e leva cerca de 1 min para acordar.
+services:
+  - type: web
+    name: equidados-app
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: EQUIDADOS_AMBIENTE
+        value: producao
+      - key: NEON_DATABASE_URL_LEITURA
+        sync: false
+      - key: NEON_DATABASE_URL_IMPORTADOR
+        sync: false
+      # Login Google (OIDC). redirect_uri = https://<url-do-servico>.onrender.com/oauth2callback
+      - key: EQUIDADOS_AUTH_REDIRECT_URI
+        sync: false
+      - key: EQUIDADOS_AUTH_COOKIE_SECRET
+        generateValue: true
+      - key: EQUIDADOS_AUTH_CLIENT_ID
+        sync: false
+      - key: EQUIDADOS_AUTH_CLIENT_SECRET
+        sync: false
+      - key: EQUIDADOS_AUTH_SERVER_METADATA_URL
+        value: https://accounts.google.com/.well-known/openid-configuration
+
+  - type: web
+    name: equidados-mlflow
+    runtime: docker
+    dockerfilePath: ./Dockerfile.mlflow
+    plan: free
+    healthCheckPath: /health

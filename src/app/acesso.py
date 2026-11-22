@@ -1,16 +1,17 @@
-"""Identidade e papel do usuario (analista ou gerente).
+"""Identidade e papel do usuario (analista ou admin).
 
 Producao: login OIDC (st.login) configurado em [auth] do secrets.toml; o papel vem de app.usuario_papel e o app
 exige login ANTES de mostrar qualquer pagina (portao em `exigir_login`).
 Desenvolvimento: com EQUIDADOS_MODO_DEV=1 e sem login, o desenvolvedor escolhe um e-mail cadastrado na barra lateral.
 Isso NAO e autenticacao e e recusado em producao. A autorizacao REAL da importacao e refeita no servico
-(exigir_gerente), nao nesta tela.
+(exigir_admin), nao nesta tela.
 """
 from dataclasses import dataclass
 
 import streamlit as st
 from sqlalchemy import text
 
+from src.core import papeis
 from src.core.config import em_producao, modo_dev
 from src.core.datasource import obter_engine
 
@@ -18,12 +19,15 @@ from src.core.datasource import obter_engine
 @dataclass(frozen=True)
 class Usuario:
     email: str
-    papel: str            # 'analista' | 'gerente'
+    papel: str            # ver src/core/papeis.py
     modo_dev: bool = False
 
     @property
-    def e_gerente(self) -> bool:
-        return self.papel == "gerente"
+    def e_admin(self) -> bool:
+        return self.papel == papeis.ADMIN
+
+    def pode(self, permissao: str) -> bool:
+        return papeis.pode(self.papel, permissao)
 
 
 def _papel_do_email(email: str) -> str | None:
@@ -79,7 +83,7 @@ def exigir_login(usuario: Usuario | None) -> None:
             except Exception:
                 st.error("O login não está configurado neste ambiente. Avise a equipe técnica.", icon=":material/error:")
     else:
-        st.error(f"A conta {email_logado()} não está autorizada. Peça ao gerente do projeto para cadastrá-la.",
+        st.error(f"A conta {email_logado()} não está autorizada. Peça a um administrador do projeto para cadastrá-la.",
                  icon=":material/block:", title="Acesso não autorizado")
         st.button("Sair", on_click=st.logout, icon=":material/logout:")
     st.stop()

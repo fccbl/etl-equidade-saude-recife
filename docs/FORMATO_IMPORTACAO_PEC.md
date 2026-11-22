@@ -35,7 +35,7 @@ Acento e caixa são tolerados (`medico` vira `Médico`).
 ## O que acontece com o arquivo
 1. **Recebimento:** o arquivo é registrado com seu SHA-256. O mesmo arquivo nunca entra duas vezes.
 2. **Validação:** cada problema aponta linha e coluna (cabeçalho = linha 1). **Erros bloqueiam**; avisos não.
-3. **Publicação** (decisão do gerente): numa única transação, com trava no banco — duas importações não rodam ao mesmo tempo. Ou tudo entra, ou nada muda.
+3. **Publicação** (decisão do administrador): numa única transação, com trava no banco — duas importações não rodam ao mesmo tempo. Ou tudo entra, ou nada muda.
 4. **Leitura:** o sistema só enxerga lotes **ativos**.
 5. **Reversão:** desativa o lote (nada é apagado; fica auditável) e libera as chaves, para reenviar o arquivo corrigido.
 

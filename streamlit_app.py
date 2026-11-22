@@ -7,6 +7,7 @@ import streamlit as st
 st.set_page_config(page_title="EquiDados · Equidade em saúde", page_icon=":material/health_metrics:", layout="wide")
 
 from src.app import acesso, ui  # noqa: E402  (depois do set_page_config)
+from src.core import papeis  # noqa: E402
 from src.core.config import FONTE_PADRAO, FONTES, validar_ambiente  # noqa: E402
 
 try:
@@ -24,7 +25,7 @@ with st.sidebar:
         "Fonte de dados", options=list(FONTES), default=FONTE_PADRAO, required=True, key="fonte",
         bind="query-params", format_func=lambda f: {"api": "Pública", "mock": "Simulação", "pec": "PEC"}[f],
         help="Pública: CNES, IBGE e Dados Recife (sem atendimentos). Simulação: dados sintéticos. "
-             "PEC: dado real importado pelo gerente.")
+             "PEC: dado real importado pelo administrador.")
     if usuario:
         st.caption(f":material/person: {usuario.email} · {usuario.papel}")
         if acesso.email_logado():
@@ -46,9 +47,13 @@ paginas = [
     st.Page("src/app/paginas/metodologia.py", title="Metodologia", icon=":material/menu_book:",
             help="Definições, fontes, regras de qualidade e limites dos dados."),
 ]
-if usuario and usuario.e_gerente:
+if usuario and usuario.pode(papeis.IMPORTAR_DADOS):
     paginas.insert(len(paginas) - 1, st.Page("src/app/paginas/importar.py", title="Importar dados", icon=":material/upload_file:",
-                              help="Envio, validação e publicação de arquivos do PEC. Somente gerentes."))
+                              help="Envio, validação e publicação de arquivos do PEC. Somente administradores."))
+
+if usuario and usuario.pode(papeis.GERENCIAR_USUARIOS):
+    paginas.insert(len(paginas) - 1, st.Page("src/app/paginas/usuarios.py", title="Usuários", icon=":material/manage_accounts:",
+                              help="Cadastro de e-mails e papéis. Somente administradores."))
 
 pagina = st.navigation(paginas, position="top")
 st.title(pagina.title, icon=pagina.icon)
