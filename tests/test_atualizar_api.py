@@ -244,3 +244,21 @@ class TestBanco:
             assert c.execute(text("SELECT count(*) FROM app.fonte_atualizacao")).scalar() >= 0
             with pytest.raises(DBAPIError, match="permission denied"):
                 c.execute(text("INSERT INTO app.fonte_atualizacao (dataset, status) VALUES ('x', 'ok')"))
+
+
+def test_rejeita_detalhe_sem_unidade_que_as_equipes_citam(tmp_path):
+    """Falha real de 22/11/2026: o detalhe perdeu uma unidade (0001503) e a carga quebrou na chave estrangeira equipe -> unidade."""
+    detalhe = [{"cnes": f"{i:07d}", "noFantasia": f"U{i}"} for i in range(100)]
+    equipes = [{"coEquipe": "E1", "_cnes_unidade": "0000005"}, {"coEquipe": "E2", "_cnes_unidade": "0000050"}]
+    gravar(tmp_path, "cnes_estabelecimentos", ONTEM, estab(100))
+    gravar(tmp_path, "cnes_estabelecimentos_detalhe", ONTEM, detalhe)
+    gravar(tmp_path, "cnes_equipes", ONTEM, equipes)
+    sem_50 = [u for u in detalhe if u["cnes"] != "0000050"]                    # 99 de 100: passa nos outros limites
+    r = A.processar(POR_NOME["cnes_estabelecimentos_detalhe"],
+                    extrator(tmp_path, {"cnes_estabelecimentos_detalhe": sem_50}), tmp_path, HOJE)
+    assert r.status == "rejeitado" and "0000050" in r.mensagem
+    assert lista_de(tmp_path, "cnes_estabelecimentos_detalhe") == ["estabelecimentos_detalhe_recife_2026-11-19.json"]   # desfeito
+    completo = [dict(u, noFantasia="outro") for u in detalhe]                  # com todas as unidades, aceita
+    r = A.processar(POR_NOME["cnes_estabelecimentos_detalhe"],
+                    extrator(tmp_path, {"cnes_estabelecimentos_detalhe": completo}), tmp_path, HOJE)
+    assert r.status == "ok"

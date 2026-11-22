@@ -92,6 +92,23 @@ def _esperado_detalhe(bronze: Path) -> int | None:
     return sum(1 for e in json.loads(fs[-1].read_text(encoding="utf-8")) if e.get("atendeSus") == "S")
 
 
+def _unidades_ausentes(d: Dataset, dados: list, bronze: Path) -> list[str]:
+    """Unidades que as equipes citam e que o detalhe nao tem (a carga viola a chave estrangeira equipe -> unidade).
+    Compara o arquivo novo com o mais recente do outro lado do par; sem o outro arquivo, nao ha o que conferir."""
+    def mais_recente(nome):
+        fs = arquivos(bronze, POR_NOME[nome])
+        return json.loads(fs[-1].read_text(encoding="utf-8")) if fs else None
+    if d.nome == "cnes_equipes":
+        equipes, detalhe = dados, mais_recente("cnes_estabelecimentos_detalhe")
+    elif d.nome == "cnes_estabelecimentos_detalhe":
+        equipes, detalhe = mais_recente("cnes_equipes"), dados
+    else:
+        return []
+    if equipes is None or detalhe is None:
+        return []
+    return sorted({e.get("_cnes_unidade") for e in equipes} - {u.get("cnes") for u in detalhe} - {None})
+
+
 def processar(d: Dataset, executor: Executor, bronze: Path, hoje: date) -> Resultado:
     inicio = time.time()
     alvo = bronze / d.pasta / f"{d.prefixo}_{hoje:%Y-%m-%d}.json"
@@ -135,6 +152,10 @@ def processar(d: Dataset, executor: Executor, bronze: Path, hoje: date) -> Resul
     if esperado and n < MINIMO_DETALHE * esperado:
         desfazer()
         return fim("rejeitado", f"perda de detalhes: {n} de {esperado} esperados (minimo {int(MINIMO_DETALHE * 100)}%)", registros=n)
+    if isinstance(dados, list) and (ausentes := _unidades_ausentes(d, dados, bronze)):
+        desfazer()
+        return fim("rejeitado", f"equipes citam {len(ausentes)} unidade(s) ausente(s) do detalhe do CNES ({', '.join(ausentes[:5])}); "
+                                "a carga violaria a chave estrangeira", registros=n)
     h = _sha(conteudo)
     if referencia is not None and _sha(referencia) == h:
         if backup is None:

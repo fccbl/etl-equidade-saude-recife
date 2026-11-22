@@ -51,6 +51,18 @@ def buscar_detalhe(id_estabelecimento):
     return dados[0] if isinstance(dados, list) else dados
 
 
+def buscar_com_tentativas(id_estabelecimento, tentativas=4, espera=3):
+    """Tenta de novo em falha transitoria da API (uma unidade perdida aqui quebra a chave estrangeira das equipes na carga)."""
+    for n in range(1, tentativas + 1):
+        try:
+            return buscar_detalhe(id_estabelecimento)
+        except (requests.RequestException, ValueError) as erro:       # ValueError: resposta que nao e JSON
+            if n == tentativas:
+                raise
+            print(f"  Falhou ({erro}); tentativa {n + 1} de {tentativas} em {espera * n}s")
+            time.sleep(espera * n)
+
+
 def salvar_json(dados, nome_arquivo):
     os.makedirs(PASTA_BRONZE_CNES, exist_ok=True)
     caminho = os.path.join(PASTA_BRONZE_CNES, nome_arquivo)
@@ -67,8 +79,8 @@ if __name__ == "__main__":
     for indice, id_estabelecimento in enumerate(ids, start=1):
         print(f"[{indice}/{len(ids)}] {id_estabelecimento}")
         try:
-            detalhes.append(buscar_detalhe(id_estabelecimento))
-        except requests.RequestException as erro:
+            detalhes.append(buscar_com_tentativas(id_estabelecimento))
+        except (requests.RequestException, ValueError) as erro:
             print(f"  Falhou: {erro}")
         time.sleep(0.3)  # não bombardear a API do CNES
 
