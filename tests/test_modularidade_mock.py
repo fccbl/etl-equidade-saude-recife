@@ -4,7 +4,7 @@ import ast
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-PERMITIDOS = {"src/app/paginas/validacao.py", "src/app/dashboard_legado.py"}      # modulo academico e legado
+PERMITIDOS = {"src/app/paginas/validacao.py"}      # modulo academico
 
 
 def _importa_mock(arquivo: Path) -> bool:
