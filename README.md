@@ -46,7 +46,7 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 | ML: equipes com risco de baixo preenchimento, com baselines e controle negativo | feito, com rastreio no MLflow |
 | Importação do PEC pelo administrador (validação, trava, reversão) | feito, pela tela e pela API |
 | API `/v1` de leitura e importação, com chaves | feito, no ar no Render |
-| Tela web do cliente (`web/`) | código pronto; publicação pendente |
+| Tela web do cliente (`web/`) | feito, no ar no Render (`https://equidados-web.onrender.com`) |
 
 Os testes rodam no CI a cada push (`pytest`, incluindo os de banco numa branch de teste do Neon).
 
@@ -132,6 +132,8 @@ Rotas: `/v1/saude` (aberta), `/v1/fontes`, `/v1/territorio`, `/v1/resumo`, `/v1/
 Página estática (HTML, CSS e JS puro, layout do Figma) que lê só da API `/v1`: visão geral, completude por distrito, equipes e risco. Sem build nem dependências. Para rodar local: copie `web/config.exemplo.js` para `web/config.js`, rode `python -m http.server 8080` dentro de `web/` e libere `http://localhost:8080` em `EQUIDADOS_API_ORIGENS` da API.
 
 No Render, o serviço estático `equidados-web` gera o `config.js` no build a partir de `EQUIDADOS_WEB_API_URL` e `EQUIDADOS_WEB_API_KEY` (a chave nunca vai para o repositório). Use uma chave de leitura **só para a tela** (`python -m src.api.cli criar "Tela web" --por ...`), pois qualquer chave num site público pode ser vista no navegador; se vazar, revogue só ela. Depois do deploy, coloque o endereço da tela em `EQUIDADOS_API_ORIGENS` do `equidados-api`.
+
+Se a tela abrir sem dados, confira nesta ordem: (1) `EQUIDADOS_WEB_API_URL` deve ser o endereço da API e `EQUIDADOS_WEB_API_KEY` a chave (os dois campos trocados dão "Invalid URL"); (2) `EQUIDADOS_API_ORIGENS` deve ser **exatamente** o endereço da tela, sem barra no final, sem aspas e sem espaços (senão o navegador bloqueia com "Failed to fetch"); (3) a API gratuita leva cerca de 1 minuto para acordar na primeira visita. Mudou uma variável da tela? É preciso um novo deploy do `equidados-web`, porque o `config.js` é gerado no build.
 
 ## Atualização dos dados públicos
 - **O que roda:** `python -m src.etl.atualizar_api` executa os extratores dos 8 conjuntos (CNES, IBGE e Censo por bairro, Dados Recife), **valida antes de aceitar** e só então carrega no banco.
