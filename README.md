@@ -8,7 +8,6 @@ Versão 2 do pipeline, **separada da v1**: pasta, repositório git e banco próp
 - **Publicação**: [docs/PUBLICACAO.md](docs/PUBLICACAO.md)
 - **Como validar localmente**: [docs/VALIDACAO_LOCAL.md](docs/VALIDACAO_LOCAL.md)
 - Formato do arquivo de importação do PEC: [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md)
-- README e decisões da v1 (referência): [docs/LEGADO_V1.md](docs/LEGADO_V1.md)
 
 ## Ideia central
 O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dados:
@@ -50,27 +49,24 @@ workflow de atualização e CI com testes de banco (branch `ci-testes` do Neon) 
 
 ```
 equidade-saude-recife-v2/
-├── docs/                 plano, publicação, validação local, formato de importação, conciliação para o professor, legado da v1
+├── docs/                 plano, publicação, validação local, formato de importação, conciliação para o professor
 ├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)
 ├── src/
 │   ├── core/             config.py (fontes), datasource.py (engine por fonte)
 │   ├── db/               migrar.py + migracoes/ (001 fundação, 002 contrato, 003 regras da Etapa 04, 004–006 importação, 007 ML, 008 atualização das fontes, 009 população territorial), usuarios.py
 │   ├── extract/          extratores das APIs públicas (CNES, IBGE, Dados Recife)
-│   ├── etl/              atualizar_api.py (extrai + valida + registra + carrega), catalogo.py, carregar_api.py; demais = legado v1
-│   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP (gerador_legado.py = v1)
+│   ├── etl/              atualizar_api.py (extrai + valida + registra + carrega), catalogo.py, carregar_api.py
+│   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP
 │   ├── importer/         importação do administrador: contrato, validador, serviço (lotes, trava, reversão) 
 │   ├── ml/               painel equipe×mês, modelo (logística + baselines), execução e gravação, rastreio no MLflow (rastreio.py)
-│   ├── app/              app Streamlit: paginas/, dados.py (consultas), estatistica.py, mapas.py, acesso.py (perfis), ui.py (dashboard_legado.py = v1)
-│   └── utils/            testes de conexão e utilitários
+│   ├── app/              app Streamlit: paginas/, dados.py (consultas), estatistica.py, mapas.py, acesso.py (perfis), ui.py
 ├── validacao/            scripts 01–04 do professor (cópia fiel) e LEIA-ME_original.md
-├── scripts/              checar_antes_do_push.py (verificador de pré-push), limpar_historico.sh
+├── scripts/              checar_antes_do_push.py (verificador de pré-push), gerar_secrets.py
 ├── tests/                pytest: parâmetros, gerador, API do mock, banco, importador, ML, páginas, atualização, LGPD, conciliação, acesso
 ├── data/bronze/          dados brutos extraídos (sem dado pessoal; o workflow mensal guarda os arquivos novos aqui)
 ├── Dockerfile            imagem de produção (usuário sem privilégios, HEALTHCHECK)
 └── .github/workflows/    testes (CI), atualização mensal das fontes e alerta semanal de defasagem
 ```
-
-Os arquivos `*_legado` (`gerador_legado.py`, `dashboard_legado.py`) e os demais de `src/etl` vêm da v1.
 
 ## Nomenclatura
 - Código, pastas e tabelas em `snake_case`, em português, sem acento.

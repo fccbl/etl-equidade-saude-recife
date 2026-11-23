@@ -1,8 +1,0 @@
-# Somente para os scripts herdados da v1 (src/etl/bronze_*, silver_*, src/app/dashboard_legado.py, src/utils/*).
-# A v2 nao depende de MongoDB nem destas bibliotecas.
--r requirements.txt
-pymongo
-plotly
-folium
-streamlit-folium
-python-pptx

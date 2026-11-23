@@ -16,7 +16,3 @@ data/bronze/cnes
 data/bronze/ibge
 data/bronze/dados_recife/distritos_bairros_*.json
 data/bronze/mock_pec
-src/etl/bronze_*.py
-src/etl/silver_*.py
-src/app/dashboard_legado.py
-src/utils

@@ -84,12 +84,8 @@ Deve mostrar **só a tela "Acesso restrito"** (sem páginas), ou recusar iniciar
 ## 8. Antes do push (obrigatório)
 1. **Decida o e-mail que ficará público** nos commits. Se for sua conta pessoal, use o endereço `noreply` do GitHub
    (github.com → Settings → Emails → "Keep my email addresses private").
-2. **Limpe o histórico** (remove os CPFs dos commits antigos e uniformiza o e-mail; guarda um backup antes):
-   ```bash
-   bash scripts/limpar_historico.sh SEU_EMAIL_PUBLICO
-   ```
-   Foi testado numa cópia: depois dele, `python scripts/checar_antes_do_push.py` fica sem falhas. Apague o backup que o script cria
-   (ele ainda tem o dado pessoal).
+2. **Histórico limpo**: nos commits antigos havia CPF, e-mail e telefone (arquivos de detalhe do CNES). O histórico foi reescrito antes do
+   primeiro push; `python scripts/checar_antes_do_push.py` confere que não há dado pessoal em nenhum commit.
 3. Rode `python scripts/checar_antes_do_push.py --testes` de novo: tudo OK.
 4. No GitHub: crie um repositório **vazio e privado** (sem README). **Confirme que ficou privado ANTES do push**: ao criar, a opção
    *Private* precisa estar marcada (o padrão pode ser *Public*). Depois:
