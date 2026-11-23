@@ -98,6 +98,10 @@ with st.container(border=True):
 st.subheader("Evolução mensal")
 prof_sel = st.segmented_control("Profissional", ["Todos", "ACS", "Enfermeiro", "Médico"], default="Todos", required=True, key="eq_prof")
 ev = dados.evolucao_mensal(fonte, None if prof_sel == "Todos" else prof_sel)
+meses = ev["mes"].tolist()
+if len(meses) > 1:
+    inicio, fim = st.select_slider("Período (mês inicial e final)", options=meses, value=(meses[0], meses[-1]), key="eq_periodo")
+    ev = ev[(ev["mes"] >= inicio) & (ev["mes"] <= fim)]
 series = []
 for rotulo, k_, n_ in campos:
     t = adicionar_taxa(ev.assign(k=ev[k_], n=ev[n_]), "k", "n")

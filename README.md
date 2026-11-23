@@ -2,6 +2,7 @@
 
 Versão 2 do pipeline, **separada da v1**: pasta, repositório git e banco próprios. A v1 (`etl-equidade-saude-recife`) permanece como entrega da disciplina e não é alterada por este projeto.
 
+- **Entrega da Etapa 06 (como está feito, requisitos e como conferir)**: [docs/ENTREGA_ETAPA_06.md](docs/ENTREGA_ETAPA_06.md)
 - Plano completo: [docs/PLANO_V2.md](docs/PLANO_V2.md)
 - Conferência dos números com o relatório (para o professor): [docs/PARA_O_PROFESSOR.md](docs/PARA_O_PROFESSOR.md)
 - **Publicação**: [docs/PUBLICACAO.md](docs/PUBLICACAO.md)
