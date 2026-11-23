@@ -52,6 +52,10 @@ with aba_unidades:
     if un.empty:
         st.info("Nenhuma unidade com coordenadas nesta fonte.", icon=":material/location_off:")
         st.stop()
+    fora = dados.territorio(fonte)["unidades"] - len(un)
+    if fora > 0:
+        st.caption(f"{formatar_int(fora)} de {formatar_int(dados.territorio(fonte)['unidades'])} unidades não aparecem no mapa: "
+                   "o cadastro do CNES não traz coordenada ou traz uma fora do Recife.")
     if tem_atendimentos:
         eq = dados.equipes(fonte)
         eq = eq.assign(raca=eq["completude_raca_cor_pct"] * eq["total_atendimentos"])
