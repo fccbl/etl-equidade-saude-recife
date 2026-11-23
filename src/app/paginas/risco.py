@@ -2,7 +2,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from src.app import dados, ui
+from src.app import dados, exportar, filtros, ui
 from src.app.estatistica import formatar_dec, formatar_int
 
 fonte = ui.fonte_atual()
@@ -55,8 +55,7 @@ else:
             icon=":material/insights:", title="O que o modelo acrescenta")
 
 st.subheader("Quais equipes priorizar")
-distritos = st.multiselect("Distrito", sorted(pred["distrito"].dropna().unique()), key="risco_distrito", placeholder="Todos")
-vista = pred if not distritos else pred[pred["distrito"].isin(distritos)]
+vista = filtros.cascata(pred, [("Distrito", "distrito"), ("Unidade", "unidade"), ("Equipe", "nome_equipe")], "risco")
 somente_alto = st.toggle("Somente risco alto", value=True, key="risco_alto")
 if somente_alto:
     vista = vista[vista["risco_alto"]]
@@ -69,8 +68,11 @@ st.dataframe(
     hide_index=True, alt="Equipes ordenadas pela probabilidade de baixo preenchimento no próximo mês",
     column_config={"Prob. de baixo preenchimento": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%.0f%%"),
                    "Índice no último mês": st.column_config.NumberColumn(format="%.0f%%")})
-st.download_button("Baixar lista (CSV)", vista.to_csv(index=False).encode("utf-8"),
-                   f"risco_{fonte}_{ex['mes_previsto']}.csv", "text/csv", icon=":material/download:")
+with st.container(horizontal=True):
+    st.download_button("Baixar lista (CSV)", vista.to_csv(index=False).encode("utf-8"),
+                       f"risco_{fonte}_{ex['mes_previsto']}.csv", "text/csv", icon=":material/download:")
+    exportar.botao_excel("Baixar Excel (lista e métricas)", {"Equipes": vista, "Métricas do modelo": met.drop(columns=["tipo"], errors="ignore")},
+                         f"risco_{ex['mes_previsto']}", fonte, chave="risco_excel")
 
 st.subheader("Quão bem o modelo funciona")
 tabela = met.rename(columns={

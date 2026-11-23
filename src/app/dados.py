@@ -145,7 +145,7 @@ def distribuicao_categoria(fonte: str, coluna: str) -> pd.DataFrame:
 @st.cache_data(ttl=TTL, show_spinner=False)
 def equipes(fonte: str) -> pd.DataFrame:
     return _ler(fonte, """
-        SELECT codigo_equipe, nome_equipe, unidade, distrito_sanitario_codigo AS distrito,
+        SELECT codigo_equipe, nome_equipe, cnes_unidade, unidade, distrito_sanitario_codigo AS distrito,
                total_atendimentos, atendimentos_com_10_anos_ou_mais AS atendimentos_10_mais,
                completude_raca_cor_pct, completude_deficiencia_pct,
                taxa_pergunta_orientacao_10_mais_pct, taxa_pergunta_identidade_genero_10_mais_pct,
@@ -156,10 +156,26 @@ def equipes(fonte: str) -> pd.DataFrame:
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
+def unidades_mapa(fonte: str) -> pd.DataFrame:
+    """Unidades com coordenadas (CNES) e numero de equipes ESF ativas. So cadastro: nada de atendimento."""
+    return _ler(fonte, """
+        SELECT cnes, unidade, bairro, distrito_sanitario_codigo AS distrito, latitude, longitude, equipes_esf
+        FROM v_unidades_mapa ORDER BY distrito_sanitario_codigo, unidade""")
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
 def equipe_mensal(fonte: str, codigo_equipe: str) -> pd.DataFrame:
     return _ler(fonte, f"""
         SELECT to_char(date_trunc('month', data_atendimento), 'YYYY-MM') AS mes, {_AGREGADOS}
         FROM v_atendimentos WHERE codigo_equipe = :e GROUP BY 1 ORDER BY 1""", e=codigo_equipe)
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def equipes_para_exemplo(fonte: str = "pec", quantas: int = 3) -> list[str]:
+    """Codigos (INE) de equipes ativas do cadastro, para o exemplo de importacao ser valido de verdade."""
+    d = _ler(fonte, "SELECT codigo_equipe FROM v_equipes WHERE tipo_equipe LIKE 'ESF%' AND data_desativacao IS NULL "
+                    "ORDER BY codigo_equipe LIMIT :n", n=quantas)
+    return d["codigo_equipe"].tolist()
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)

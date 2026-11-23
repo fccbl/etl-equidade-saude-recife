@@ -1,10 +1,10 @@
-from pathlib import Path
-
 import pandas as pd
 import streamlit as st
 
+from src.app import dados, exportar
 from src.core.datasource import obter_engine
 from src.core.papeis import IMPORTAR_DADOS
+from src.importer import exemplo
 from src.importer import servico as S
 
 usuario = st.session_state.get("usuario")
@@ -13,14 +13,31 @@ if not usuario or not usuario.pode(IMPORTAR_DADOS):        # a autorizacao real 
     st.stop()
 
 engine = obter_engine("pec", "v2_importador")
-MODELO = Path(__file__).resolve().parents[3] / "docs" / "modelo_importacao_pec.csv"
 
 st.info("Esta página grava **somente na fonte PEC**, qualquer que seja a fonte escolhida na barra lateral. "
         "O arquivo deve ser **desidentificado** (sem nome, CPF, CNS, telefone ou endereço).",
         icon=":material/shield:", title="Importação do PEC")
-if MODELO.exists():
-    st.download_button("Baixar cabeçalho do modelo (CSV)", MODELO.read_bytes(), "modelo_importacao_pec.csv", "text/csv",
-                       icon=":material/download:", help="Formato completo em docs/FORMATO_IMPORTACAO_PEC.md")
+try:
+    equipes_exemplo = dados.equipes_para_exemplo("pec")
+except Exception:                      # sem cadastro de equipes ainda: o exemplo usa um marcador
+    equipes_exemplo = []
+
+with st.expander("Como preencher a planilha (exemplo e guia das colunas)", expanded=False, icon=":material/help:"):
+    st.markdown("Baixe o exemplo, **apague as linhas fictícias**, preencha com os atendimentos e salve como **CSV UTF-8**. "
+                "O exemplo passa na validação, então serve de referência do que é aceito.")
+    with st.container(horizontal=True):
+        st.download_button("Baixar exemplo (CSV)", exemplo.modelo_csv(equipes_exemplo), "exemplo_importacao_pec.csv", "text/csv",
+                           icon=":material/download:", key="imp_ex_csv")
+        st.download_button("Baixar exemplo (Excel, com instruções)", exemplo.modelo_xlsx(equipes_exemplo),
+                           "exemplo_importacao_pec.xlsx", exportar.MIME_XLSX, icon=":material/download:", key="imp_ex_xlsx")
+    st.markdown("**Exemplo de preenchimento** (dados fictícios, 1 linha por atendimento)")
+    st.dataframe(exemplo.linhas_exemplo(equipes_exemplo), hide_index=True, alt="Seis linhas fictícias de exemplo do arquivo de importação")
+    st.markdown("**O que significa cada coluna**")
+    st.dataframe(exemplo.tabela_guia(), hide_index=True, alt="Guia das colunas: obrigatoriedade, significado e valores aceitos",
+                 column_config={"O que é": st.column_config.TextColumn(width="large"),
+                                "Valores aceitos": st.column_config.TextColumn(width="large")})
+    st.markdown("\n".join(f"- {linha[3:]}" for linha in exemplo.COMO_PREENCHER))
+    st.caption("Formato completo e lista de erros possíveis: docs/FORMATO_IMPORTACAO_PEC.md")
 
 arquivo = st.file_uploader("Arquivo CSV (UTF-8)", type=["csv"], key="imp_arquivo")
 if st.button("Enviar e validar", type="primary", disabled=arquivo is None, icon=":material/fact_check:"):

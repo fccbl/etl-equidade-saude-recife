@@ -120,3 +120,65 @@ def test_validacao_no_cenario_territorial_troca_o_teste_de_raca_pelo_distrital(m
     assert any("Cenário territorial" in (i.proto.title or "") for i in at.info)
     assert "Distritos compatíveis com o Censo" in {m.label for m in at.metric}
     assert "Pretos e pardos por distrito" in [h.value for h in at.subheader]
+
+
+def _rotulos_download(at) -> list[str]:
+    return [b.proto.label for b in at.get("download_button")]
+
+
+def test_importar_mostra_exemplo_e_guia_para_o_admin():
+    from src.app.acesso import Usuario
+    at = abrir("importar.py", usuario=Usuario("admin.teste@exemplo.invalid", "admin"))
+    assert not at.exception, [e.value for e in at.exception]
+    rotulos = _rotulos_download(at)
+    assert any("exemplo (CSV)" in r for r in rotulos) and any("Excel" in r for r in rotulos)
+    assert any("Como preencher" in e.label for e in at.expander)
+
+
+def test_equipes_filtros_em_cascata_e_excel():
+    at = abrir("equipes.py")
+    assert not at.exception, [e.value for e in at.exception]
+    todas = len(at.multiselect(key="eqp_unidade").options)
+    primeiro = at.multiselect(key="eqp_distrito").options[0]
+    at.multiselect(key="eqp_distrito").set_value([primeiro]).run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert len(at.multiselect(key="eqp_unidade").options) < todas        # so as unidades do distrito escolhido
+    assert any("Excel" in r for r in _rotulos_download(at))
+
+
+@pytest.mark.parametrize("pagina,chave", [("consultas.py", "cons_distrito_sanitario_codigo"), ("risco.py", "risco_distrito")])
+def test_consultas_e_risco_filtram_por_distrito_e_exportam_excel(pagina, chave):
+    at = abrir(pagina)
+    assert not at.exception, [e.value for e in at.exception]
+    if chave not in [w.key for w in at.multiselect]:          # risco sem modelo treinado nao tem filtro
+        pytest.skip("sem execucao de ML nesta fonte")
+    opcoes = at.multiselect(key=chave).options
+    at.multiselect(key=chave).set_value([opcoes[0]]).run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("Excel" in r for r in _rotulos_download(at))
+
+
+def test_assistente_responde_pergunta_digitada_e_nao_quebra_com_texto_estranho():
+    at = abrir("assistente.py")
+    assert not at.exception, [e.value for e in at.exception]
+    at.text_input(key="ass_texto").set_value("quais equipes têm menor preenchimento de raça e cor?")
+    at.button[0].click().run()                                    # botao 'Perguntar' do formulario
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("menor preenchimento" in s.value.lower() for s in at.subheader)
+    assert any("Excel" in r for r in _rotulos_download(at))
+    at.text_input(key="ass_texto").set_value("'; DROP TABLE atendimento; --")
+    at.button[0].click().run()
+    assert not at.exception and at.warning                       # nao entendeu: orienta em vez de executar algo
+
+
+def test_assistente_na_fonte_publica_avisa_que_precisa_de_atendimentos():
+    at = abrir("assistente.py", "api")
+    at.text_input(key="ass_texto").set_value("quais equipes têm menor preenchimento?")
+    at.button[0].click().run()
+    assert not at.exception and any("precisa de atendimentos" in i.value for i in at.info)
+
+
+def test_mapas_rodam_nas_fontes_com_e_sem_atendimentos():
+    for fonte in ("mock", "api"):
+        at = abrir("mapas.py", fonte)
+        assert not at.exception, (fonte, [e.value for e in at.exception])

@@ -2,7 +2,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from src.app import dados, ui
+from src.app import dados, exportar, filtros, ui
 from src.app.estatistica import N_MINIMO, adicionar_taxa, formatar_int
 
 fonte = ui.fonte_atual()
@@ -13,20 +13,17 @@ st.caption("Prioriza **equipes** (não pessoas) para apoio e capacitação, pelo
 
 eq = dados.equipes(fonte).merge(dados.equipes_por_profissional(fonte), on="codigo_equipe", how="left")
 
+base = filtros.cascata(eq, [("Distrito", "distrito"), ("Unidade", "unidade"), ("Equipe", "nome_equipe")], "eqp")
 with st.container(horizontal=True, vertical_alignment="bottom"):
-    distritos = st.multiselect("Distrito", sorted(eq["distrito"].unique()), key="eqp_distrito", placeholder="Todos")
     faixas = st.pills("Faixa de raça/cor", ["Baixa", "Moderada", "Alta"], selection_mode="multi", default=["Baixa", "Moderada"], key="eqp_faixas")
     minimo = st.number_input("Mínimo de atendimentos", min_value=1, max_value=500, value=N_MINIMO, step=5, key="eqp_min",
                              help="Equipes com menos atendimentos têm taxas instáveis e ficam fora do ranking.")
 
-sel = eq[eq["total_atendimentos"] >= minimo]
-if distritos:
-    sel = sel[sel["distrito"].isin(distritos)]
-if faixas:
-    sel = sel[sel["faixa_raca_cor"].isin(faixas)]
+visivel = base[base["total_atendimentos"] >= minimo]       # respeita distrito, unidade, equipe e o mínimo
+sel = visivel[visivel["faixa_raca_cor"].isin(faixas)] if faixas else visivel
 sel = sel.sort_values(["completude_raca_cor_pct", "codigo_equipe"]).reset_index(drop=True)
 
-contagem = eq[eq["total_atendimentos"] >= minimo]["faixa_raca_cor"].value_counts().reindex(["Baixa", "Moderada", "Alta"], fill_value=0)
+contagem = visivel["faixa_raca_cor"].value_counts().reindex(["Baixa", "Moderada", "Alta"], fill_value=0)
 with st.container(horizontal=True):
     for faixa in contagem.index:
         st.metric(f"Faixa {faixa.lower()}", formatar_int(contagem[faixa]), border=True, help="Equipes ESF com atendimentos no período.")
@@ -44,6 +41,7 @@ evento = st.dataframe(
                    "Gênero (10+)": barra("Gênero (10+)"), "% atend. de ACS": st.column_config.NumberColumn(format="%.0f%%")},
     alt="Ranking das equipes de saúde da família pela taxa de preenchimento de raça/cor, deficiência, orientação e gênero")
 st.caption("Colunas de taxa de pergunta (Sim ou Não). Clique em uma linha para ver a evolução da equipe.")
+exportar.botao_excel("Baixar Excel (ranking filtrado)", sel[list(colunas)].rename(columns=colunas), "equipes", fonte, chave="eqp_excel")
 
 linhas = evento.selection.rows if evento and evento.selection else []
 if linhas:

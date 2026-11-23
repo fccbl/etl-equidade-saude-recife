@@ -3,7 +3,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from src.app import dados, ui
+from src.app import dados, exportar, filtros, ui
 from src.app.estatistica import formatar_int
 
 fonte = ui.fonte_atual()
@@ -13,8 +13,7 @@ st.caption("Visão `vw_equidade_distrital`: por distrito sanitário, unidades, e
            "comparação do percentual de pretos e pardos observado com a referência do Censo.")
 
 d = dados.equidade_distrital(fonte)
-distritos = st.multiselect("Distrito", d["distrito_sanitario_codigo"].tolist(), key="cons_dist", placeholder="Todos")
-sel = d[d["distrito_sanitario_codigo"].isin(distritos)] if distritos else d
+sel = filtros.cascata(d, [("Distrito", "distrito_sanitario_codigo")], "cons")
 
 with st.container(horizontal=True):
     st.metric("Distritos", len(sel), border=True)
@@ -47,13 +46,16 @@ with col2, st.container(border=True):
         st.caption("A referência de alguns distritos é simulada (sinalizado na coluna *Referência simulada* da tabela).")
 
 st.subheader("Tabela")
+RENOMEAR = {"distrito_sanitario_codigo": "Distrito", "total_unidades": "Unidades", "total_equipes": "Equipes",
+           "total_atendimentos": "Atendimentos", "atendimentos_ultimos_90_dias": "Últimos 90 dias",
+           "registros_com_raca_cor": "Com raça/cor", "completude_raca_cor_pct": "Completude raça/cor",
+           "percentual_preto_ou_pardo_observado": "Pretos/pardos observado",
+           "percentual_preto_ou_pardo_referencia": "Pretos/pardos referência", "referencia_simulada": "Referência simulada",
+           "diferenca_referencia_observado_pontos_percentuais": "Diferença (p.p.)",
+           "atendimentos_com_10_anos_ou_mais": "Atend. 10+"}
+tabela = sel.rename(columns=RENOMEAR)
 st.dataframe(
-    sel.rename(columns={"distrito_sanitario_codigo": "Distrito", "total_unidades": "Unidades", "total_equipes": "Equipes",
-                        "total_atendimentos": "Atendimentos", "atendimentos_ultimos_90_dias": "Últimos 90 dias",
-                        "registros_com_raca_cor": "Com raça/cor", "completude_raca_cor_pct": "Completude raça/cor",
-                        "percentual_preto_ou_pardo_observado": "Pretos/pardos observado",
-                        "percentual_preto_ou_pardo_referencia": "Pretos/pardos referência", "referencia_simulada": "Referência simulada",
-                        "diferenca_referencia_observado_pontos_percentuais": "Diferença (p.p.)",
-                        "atendimentos_com_10_anos_ou_mais": "Atend. 10+"}),
+    tabela,
     hide_index=True, column_config={"Completude raça/cor": st.column_config.ProgressColumn(min_value=0, max_value=100, format="%.0f%%")},
     alt="Indicadores por distrito sanitário")
+exportar.botao_excel("Baixar Excel (tabela filtrada)", tabela, "consultas_distritos", fonte, chave="cons_excel")
