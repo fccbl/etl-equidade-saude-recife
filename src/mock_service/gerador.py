@@ -106,7 +106,8 @@ def gerar(equipes: pd.DataFrame, cenario: str = "base", seed: int = 2026,
     raca = pd.Series(np.where(pergunta["raca_cor"], raca, None), dtype=object)
 
     # ---- deficiencia (base do Censo: 2 anos ou mais) ---------------------
-    tem = (rng.random(n) < P.P_DEFICIENCIA) & (idade >= P.IDADE_MINIMA_CENSO_DEFICIENCIA)
+    # taxa da faixa etaria (3% ate os 14 anos, ~54% a partir dos 90): o mesmo fluxo aleatorio de antes, so muda o limiar
+    tem = (rng.random(n) < P.taxa_deficiencia_da_idade(idade)) & (idade >= P.IDADE_MINIMA_CENSO_DEFICIENCIA)
     tipo_def = rng.choice(list(P.PROBS_DEFICIENCIA_TIPO), size=n, p=list(P.PROBS_DEFICIENCIA_TIPO.values()))
     asked_def = pergunta["deficiencia"]
     tem_def = pd.array(np.where(asked_def, tem, None), dtype="boolean")

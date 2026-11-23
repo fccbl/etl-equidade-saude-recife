@@ -82,11 +82,15 @@ def validar(atend: pd.DataFrame, confianca: float = 0.95) -> tuple[pd.DataFrame,
     # deficiencia (base do Censo: 2 anos ou mais, entre quem teve o campo perguntado)
     d = atend[atend["tem_deficiencia"].notna() & (atend["idade"] >= P.IDADE_MINIMA_CENSO_DEFICIENCIA)]
     n_d = len(d)
+    # a referencia respeita a idade: media das taxas do Censo por faixa etaria nas idades observadas (e nao a taxa geral de 8,39%,
+    # que so vale para a distribuicao de idade do Recife inteiro). Os tipos escalam pelo mesmo fator.
+    p_def = float(P.taxa_deficiencia_da_idade(d["idade"]).mean()) if n_d else P.P_DEFICIENCIA
+    fator_idade = p_def / P.P_DEFICIENCIA
     linhas.append(_teste("Deficiência", "Alguma deficiência", int(d["tem_deficiencia"].astype(bool).sum()), n_d,
-                         P.P_DEFICIENCIA, confianca))
+                         p_def, confianca))
     if "deficiencia_censo" in atend and atend["deficiencia_censo"].notna().any():
         # nivel do Censo (5 tipos), disponivel quando o dado vem direto do gerador
-        ref_d = P.referencias_deficiencia()
+        ref_d = {c: p0 * fator_idade for c, p0 in P.referencias_deficiencia().items()}
         obs = {c: int((d["deficiencia_censo"] == c).sum()) for c in ref_d}
         rotulo_global = "Deficiência (6 categorias)"
     else:
@@ -95,7 +99,7 @@ def validar(atend: pd.DataFrame, confianca: float = 0.95) -> tuple[pd.DataFrame,
         ref_d = {}
         for tipo, p0 in P.referencias_deficiencia().items():
             ficha = P.TIPO_CENSO_PARA_FICHA[tipo]
-            ref_d[ficha] = ref_d.get(ficha, 0.0) + p0
+            ref_d[ficha] = ref_d.get(ficha, 0.0) + p0 * fator_idade
         ficha_col = d["deficiencia_tipo"].fillna("") if "deficiencia_tipo" in d else pd.Series("", index=d.index)
         obs = {c: int(ficha_col.str.contains(c, regex=False).sum()) for c in ref_d}
         rotulo_global = "Deficiência (categorias da ficha)"
