@@ -213,3 +213,9 @@ def conciliacao() -> pd.DataFrame:
 @st.cache_data(ttl=TTL, show_spinner=False)
 def populacao_distrito() -> pd.DataFrame:
     return _ler("api", "SELECT * FROM v_populacao_distrito ORDER BY 1")
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def equidade_distrital(fonte: str) -> pd.DataFrame:
+    """vw_equidade_distrital (view da Etapa 04): unidades, equipes, atendimentos e raca/cor por distrito."""
+    return _ler(fonte, "SELECT * FROM vw_equidade_distrital ORDER BY 1")

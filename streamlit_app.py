@@ -41,6 +41,8 @@ paginas = [
             help="Taxa de pergunta de raça/cor, deficiência, orientação e gênero, por profissional, distrito e mês."),
     st.Page("src/app/paginas/equipes.py", title="Equipes", icon=":material/groups:",
             help="Equipes de Saúde da Família com menor taxa de preenchimento, para priorizar apoio e capacitação."),
+    st.Page("src/app/paginas/consultas.py", title="Consultas", icon=":material/table_chart:",
+            help="Visão vw_equidade_distrital (Etapa 04): indicadores por distrito, com filtro e comparação com a referência."),
     st.Page("src/app/paginas/risco.py", title="Risco", icon=":material/warning:",
             help="Equipes com maior probabilidade de baixo preenchimento no próximo mês, com as métricas e os limites do modelo."),
     st.Page("src/app/paginas/validacao.py", title="Validação", icon=":material/rule:",
@@ -55,6 +57,10 @@ if not modulo_academico():          # versao final: Validacao e Conciliacao exis
 if usuario and usuario.pode(papeis.IMPORTAR_DADOS):
     paginas.insert(len(paginas) - 1, st.Page("src/app/paginas/importar.py", title="Importar dados", icon=":material/upload_file:",
                               help="Envio, validação e publicação de arquivos do PEC. Somente administradores."))
+
+if usuario and usuario.pode(papeis.GERENCIAR_USUARIOS) and "mock" in fontes_habilitadas() and modulo_academico():
+    paginas.insert(len(paginas) - 1, st.Page("src/app/paginas/gestao_dados.py", title="Gestão de dados", icon=":material/edit_note:",
+                              help="CRUD de 4 tabelas, procedimentos, funções e triggers sobre os dados simulados. Somente administradores."))
 
 if usuario and usuario.pode(papeis.GERENCIAR_USUARIOS):
     paginas.insert(len(paginas) - 1, st.Page("src/app/paginas/usuarios.py", title="Usuários", icon=":material/manage_accounts:",
