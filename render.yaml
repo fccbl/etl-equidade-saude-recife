@@ -46,6 +46,9 @@ services:
         value: producao
       - key: NEON_DATABASE_URL_LEITURA
         sync: false
+      # Login do importador: so usado pelos endpoints /v1/lotes (chave com escopo importar)
+      - key: NEON_DATABASE_URL_IMPORTADOR
+        sync: false
       # Endereco da tela web do cliente (CORS); deixe vazio enquanto nao houver
       - key: EQUIDADOS_API_ORIGENS
         sync: false
