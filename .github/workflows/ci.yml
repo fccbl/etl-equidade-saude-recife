@@ -7,6 +7,12 @@ on:
 permissions:
   contents: read
 
+# Os testes de banco compartilham UMA branch do Neon e criam/removem os mesmos dados: dois runs ao mesmo tempo se atropelam.
+# Um por vez (sem cancelar o que ja esta rodando).
+concurrency:
+  group: testes-banco
+  cancel-in-progress: false
+
 jobs:
   testes:
     runs-on: ubuntu-latest

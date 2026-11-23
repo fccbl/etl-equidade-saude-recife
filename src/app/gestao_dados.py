@@ -27,9 +27,15 @@ def escrita() -> Engine:
     return obter_engine(FONTE, "v2_importador")
 
 
-def _mensagem(erro: DBAPIError) -> str:
-    diag = getattr(erro.orig, "diag", None)
-    return str((diag and diag.message_primary) or erro.orig).splitlines()[0]
+def _mensagem(erro: Exception) -> str:
+    """Mensagem do banco, mesmo quando o pandas embrulha a excecao (pandas.errors.DatabaseError)."""
+    atual = erro
+    while atual is not None and not isinstance(atual, DBAPIError):
+        atual = atual.__cause__ or atual.__context__
+    if atual is None:
+        return str(erro).splitlines()[0]
+    diag = getattr(atual.orig, "diag", None)
+    return str((diag and diag.message_primary) or atual.orig).splitlines()[0]
 
 
 def _chamar(sql: str, params: dict):
@@ -202,7 +208,7 @@ def ler_auditoria(admin: str, tabela: str | None = None, limite: int = 50) -> pd
     try:
         with escrita().connect() as con:
             return pd.read_sql(text("SELECT * FROM mock.gd_ler_auditoria(:a, :t, :n)"), con, params={"a": admin, "t": tabela, "n": limite})
-    except DBAPIError as erro:
+    except (DBAPIError, pd.errors.DatabaseError) as erro:
         raise DadoInvalido(_mensagem(erro)) from erro
 
 
