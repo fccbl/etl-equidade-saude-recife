@@ -108,6 +108,18 @@ Cadastrar um administrador: `INSERT INTO app.usuario_papel (email, papel) VALUES
 
 Cenários do mock: `base`, `base_territorial` (raça/cor por distrito, Censo 2022), `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `sem_efeito_equipe` (controle negativo do ML) e `completo`.
 
+## API de leitura (/v1)
+
+Concentrador de dados somente leitura, para a tela web do cliente e integrações. Devolve **só agregados** (contagens abaixo de 10 atendimentos vêm com `suprimido: true` e percentuais nulos).
+
+```
+python -m src.api.cli criar "Tela do cliente" --por admin@exemplo.com   # mostra a chave uma única vez
+uvicorn src.api.app:app --reload                                        # docs em /docs
+curl -H "X-API-Key: eqd_..." http://127.0.0.1:8000/v1/resumo
+```
+
+Rotas: `/v1/saude` (aberta), `/v1/fontes`, `/v1/territorio`, `/v1/resumo`, `/v1/distritos`, `/v1/equipes?distrito=`, `/v1/risco`, `/v1/atualizacoes`; todas aceitam `?fonte=` (só as habilitadas em `EQUIDADOS_FONTES`). No banco fica apenas o hash da chave (migração 011). `EQUIDADOS_API_ORIGENS` libera o CORS da tela web. No Render, o serviço `equidados-api` usa a mesma imagem do app.
+
 ## Atualização dos dados públicos
 - **O que roda:** `python -m src.etl.atualizar_api` executa os extratores dos 8 conjuntos (CNES, IBGE e Censo por bairro, Dados Recife), **valida antes de aceitar** e só então carrega no banco.
   Um arquivo vazio, inválido, com queda de mais de 10% de registros ou, no detalhe do CNES, com menos de 98% do esperado, é **rejeitado**: o arquivo é removido e o anterior continua valendo.
