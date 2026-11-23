@@ -38,7 +38,7 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 ## Estado do projeto
 | Parte | Situação |
 |---|---|
-| Banco (schemas `api`/`mock`/`pec`/`app`, views comuns, regras da Etapa 04: trigger, funções, procedimentos, auditoria) | feito (migrações 001–013) |
+| Banco (schemas `api`/`mock`/`pec`/`app`, views comuns, regras da Etapa 04: trigger, funções, procedimentos, auditoria) | feito (migrações 001–014) |
 | Dados públicos (CNES, IBGE, Dados Recife) com validação, registro e alerta de defasagem | feito; workflows mensal e semanal |
 | Mock sintético e parâmetros estatísticos | feito |
 | App Streamlit: visão geral, equidade, equipes, risco, consultas, importação, usuários, validação, conciliação | feito, no ar no Render |
