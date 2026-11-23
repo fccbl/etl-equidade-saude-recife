@@ -118,7 +118,7 @@ uvicorn src.api.app:app --reload                                        # docs e
 curl -H "X-API-Key: eqd_..." http://127.0.0.1:8000/v1/resumo
 ```
 
-Rotas: `/v1/saude` (aberta), `/v1/fontes`, `/v1/territorio`, `/v1/resumo`, `/v1/distritos`, `/v1/equipes?distrito=`, `/v1/risco`, `/v1/atualizacoes`; todas aceitam `?fonte=` (só as habilitadas em `EQUIDADOS_FONTES`). No banco fica apenas o hash da chave (migração 011). `EQUIDADOS_API_ORIGENS` libera o CORS da tela web. No Render, o serviço `equidados-api` usa a mesma imagem do app.
+Rotas: `/v1/saude` (aberta), `/v1/fontes`, `/v1/territorio`, `/v1/resumo`, `/v1/distritos`, `/v1/equipes?distrito=`, `/v1/risco`, `/v1/atualizacoes`; todas aceitam `?fonte=` (só as habilitadas em `EQUIDADOS_FONTES`). No banco fica apenas o hash da chave (migração 011). `EQUIDADOS_API_ORIGENS` libera o CORS da tela web. No Render, o serviço `equidados-api` usa o `Dockerfile.api`.
 
 ## Atualização dos dados públicos
 - **O que roda:** `python -m src.etl.atualizar_api` executa os extratores dos 8 conjuntos (CNES, IBGE e Censo por bairro, Dados Recife), **valida antes de aceitar** e só então carrega no banco.

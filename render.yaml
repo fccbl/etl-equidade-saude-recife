@@ -34,12 +34,11 @@ services:
     plan: free
     healthCheckPath: /health
 
-  # API de leitura /v1 (mesma imagem do app, outro comando). Chaves: python -m src.api.cli criar ...
+  # API de leitura /v1 (imagem propria: Dockerfile.api). Chaves: python -m src.api.cli criar ...
   - type: web
     name: equidados-api
     runtime: docker
-    dockerfilePath: ./Dockerfile
-    dockerCommand: sh -c "uvicorn src.api.app:app --host 0.0.0.0 --port $PORT"
+    dockerfilePath: ./Dockerfile.api
     plan: free
     healthCheckPath: /v1/saude
     envVars:
