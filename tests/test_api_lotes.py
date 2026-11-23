@@ -113,7 +113,8 @@ def test_importacao_pela_api_de_ponta_a_ponta():
 
     admin, analista = "api.teste@exemplo.invalid", "analista.api.teste@exemplo.invalid"
     dono, imp = obter_engine("api"), obter_engine("api", "v2_importador")
-    _limpar(dono)
+    dono_pec = obter_engine("pec")          # os lotes publicados vivem no schema pec: a limpeza precisa dele
+    _limpar(dono_pec)
     with dono.begin() as c:
         c.execute(text("INSERT INTO app.usuario_papel (email, papel) VALUES (:a, 'admin'), (:n, 'analista')"), {"a": admin, "n": analista})
         equipes = pd.read_sql(text("SELECT codigo_equipe, cnes_unidade, distrito_sanitario_codigo FROM v_equipes "
@@ -144,4 +145,4 @@ def test_importacao_pela_api_de_ponta_a_ponta():
         with dono.begin() as con:
             con.execute(text("DELETE FROM app.api_chave WHERE prefixo = ANY(:p)"),
                         {"p": [k_admin.split("_")[1], k_analista.split("_")[1]]})
-        _limpar(dono)
+        _limpar(dono_pec)
