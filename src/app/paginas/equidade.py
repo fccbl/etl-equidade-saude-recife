@@ -2,7 +2,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from src.app import dados, ui
+from src.app import dados, exportar, filtros, ui
 from src.app.estatistica import adicionar_taxa, formatar_int, formatar_pct
 from src.app.mapas import mapa_distritos
 
@@ -84,7 +84,8 @@ with col_tab, st.container(border=True):
 
 # ---------------------------------------------------------------- raca/cor por distrito (inconsistencias)
 st.subheader("Raça/cor registrada em cada distrito")
-rc = dados.raca_por_distrito(fonte)
+rc_total = dados.raca_por_distrito(fonte)
+rc = filtros.cascata(rc_total, [("Distrito", "distrito"), ("Raça/cor", "raca_cor")], "eq_rc")
 with st.container(border=True):
     st.altair_chart(
         alt.Chart(rc).mark_bar().encode(
@@ -122,3 +123,16 @@ with st.expander("Distribuição das categorias informadas"):
         st.markdown(f"**{titulo}** · {formatar_int(d['registros'].sum())} registros")
         st.dataframe(d.assign(pct=100 * d["registros"] / d["registros"].sum()), hide_index=True,
                      column_config={"pct": st.column_config.NumberColumn("%", format="%.2f")}, alt=f"Distribuição de {titulo.lower()}")
+
+# ---------------------------------------------------------------- exportar
+st.subheader("Exportar")
+kpis = pd.DataFrame([{"Campo": rotulo, "Perguntados": r[k], "Base": r[n]} for rotulo, k, n in campos])
+exportar.botao_excel(
+    "Baixar Excel (todas as tabelas desta página)",
+    {"Taxa de pergunta": kpis,
+     "Por profissional": prof_long.drop(columns=["taxa_ok"]).rename(columns={"profissional": "Profissional", "campo": "Campo",
+         "taxa_pct": "Taxa (%)", "taxa_ic_baixo": "IC95% baixo", "taxa_ic_alto": "IC95% alto"}),
+     "Por distrito": tabela[["distrito", "taxa_pct", "IC 95%", "n"]].rename(columns={"distrito": "Distrito", "taxa_pct": "Taxa (%)"}),
+     "Raça-cor por distrito": rc,
+     "Evolução mensal": ev_long.drop(columns=["taxa_ok"]).rename(columns={"mes": "Mês", "campo": "Campo", "taxa_pct": "Taxa (%)"})},
+    "equidade", fonte, chave="eq_excel")
