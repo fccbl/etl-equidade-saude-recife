@@ -1,13 +1,21 @@
 # EquiDados v2 — Equidade em Saúde (Recife)
 
-Versão 2 do pipeline, **separada da v1**: pasta, repositório git e banco próprios. A v1 (`etl-equidade-saude-recife`) permanece como entrega da disciplina e não é alterada por este projeto.
+Painel e API de **equidade em saúde** para a Secretaria de Saúde do Recife: mede o preenchimento de raça/cor, deficiência, orientação sexual e identidade de gênero por Equipe de Saúde da Família, para priorizar capacitações. Projeto 3 da CESAR School.
+Esta é a **versão 2**, separada da v1: pasta, repositório git e banco próprios. A v1 (`etl-equidade-saude-recife`) permanece como entrega da disciplina e não é alterada por este projeto.
 
-- **Entrega da Etapa 06 (como está feito, requisitos e como conferir)**: [docs/ENTREGA_ETAPA_06.md](docs/ENTREGA_ETAPA_06.md)
-- Plano completo: [docs/PLANO_V2.md](docs/PLANO_V2.md)
-- Conferência dos números com o relatório (para o professor): [docs/PARA_O_PROFESSOR.md](docs/PARA_O_PROFESSOR.md)
-- **Publicação**: [docs/PUBLICACAO.md](docs/PUBLICACAO.md)
-- **Como validar localmente**: [docs/VALIDACAO_LOCAL.md](docs/VALIDACAO_LOCAL.md)
-- Formato do arquivo de importação do PEC: [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md)
+## Por onde começar
+
+| Quero... | Abra |
+|---|---|
+| Entender como está construído e conferir os requisitos da Etapa 06 | [docs/ENTREGA_ETAPA_06.md](docs/ENTREGA_ETAPA_06.md) |
+| Rodar no meu computador | [Como rodar](#como-rodar) e [docs/VALIDACAO_LOCAL.md](docs/VALIDACAO_LOCAL.md) |
+| Publicar (Render, Neon, login Google) | [docs/PUBLICACAO.md](docs/PUBLICACAO.md) |
+| Conferir os números com o relatório do professor | [docs/PARA_O_PROFESSOR.md](docs/PARA_O_PROFESSOR.md) |
+| Importar dados reais do PEC | [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md) |
+| Usar a API de leitura e importação | [API de leitura (/v1)](#api-de-leitura-v1) |
+| Ver o plano original e as decisões | [docs/PLANO_V2.md](docs/PLANO_V2.md) |
+
+**Pontos de entrada do código:** `streamlit_app.py` (o app), `src/api/app.py` (a API), `src/db/migracoes/` (o banco, em ordem numérica), `src/etl/atualizar_api.py` (atualização dos dados públicos) e `src/ml/executar.py` (modelo de risco).
 
 ## Ideia central
 O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dados:
@@ -27,45 +35,47 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 - "Completude" de orientação/gênero = **taxa de pergunta** (Sim ou Não). "Não" é resposta válida (aula 9).
 - Papéis de grupo: `v2_leitura` (SELECT) e `v2_importador` (escrita em lotes).
 
-## Status das fases do plano
-| Fase | Situação |
+## Estado do projeto
+| Parte | Situação |
 |---|---|
-| 0–1 Fundação e contrato | feito (schemas `api`/`mock`/`pec`/`app`, views comuns) |
-| 2 Parâmetros, mock, API do mock | feito |
-| 3 Regras da Etapa 04 no banco | feito (auditoria, trigger de idade, funções, visões, procedimentos) |
-| 4 Extração agendada | **feito**: runner com validação, registro em `app.fonte_atualizacao`, alerta de defasagem e workflows (mensal + semanal) |
-| 5 App Streamlit sobre as views | **feito**: seletor de fonte, selo de sintético, taxas com IC e n mínimo, mapa por distrito, equipes, importação (administrador) |
-| 6 ML | **feito**: classificador de equipes com risco de baixo preenchimento, com baselines, avaliação temporal e controle negativo |
-| 7 Importação e perfis | **feito**: tela de importação (só administrador), validação, publicação com trava, reversão, permissões e login OIDC com portão |
-| 8 Validação/metodologia para o professor | **feito**: página Validação, rastreabilidade, scripts originais em `validacao/` |
-| 9 Publicação | **pronto para publicar** (login OIDC com portão, logins de banco por papel, tema do site, Dockerfile, guia); o deploy em si depende de contas do grupo |
+| Banco (schemas `api`/`mock`/`pec`/`app`, views comuns, regras da Etapa 04: trigger, funções, procedimentos, auditoria) | feito (migrações 001–013) |
+| Dados públicos (CNES, IBGE, Dados Recife) com validação, registro e alerta de defasagem | feito; workflows mensal e semanal |
+| Mock sintético e parâmetros estatísticos | feito |
+| App Streamlit: visão geral, equidade, equipes, risco, consultas, importação, usuários, validação, conciliação | feito, no ar no Render |
+| Gestão de dados (CRUD de 4 tabelas, procedimentos, funções, trigger e auditoria, só administrador) | feito (Etapa 06) |
+| ML: equipes com risco de baixo preenchimento, com baselines e controle negativo | feito, com rastreio no MLflow |
+| Importação do PEC pelo administrador (validação, trava, reversão) | feito, pela tela e pela API |
+| API `/v1` de leitura e importação, com chaves | feito, no ar no Render |
+| Tela web do cliente (`web/`) | código pronto; publicação pendente |
 
-**Verificado em 21/11/2026:** 175 testes passando; as 8 páginas do app conferidas contra os números esperados (525 unidades, 830 equipes,
-415 ESF, 8 distritos; faixas 32/203/180; ML 83 de 415 equipes em risco; validação 26 testes sem rejeição; conciliação 24/2/2/8/4);
-workflow de atualização e CI com testes de banco (branch `ci-testes` do Neon) rodando de ponta a ponta no GitHub. **Ainda não verificado:** login real com Google e deploy
-(dependem de contas e instalações do grupo; ver [docs/PUBLICACAO.md](docs/PUBLICACAO.md) §8).
+Os testes rodam no CI a cada push (`pytest`, incluindo os de banco numa branch de teste do Neon).
 
 ## Estrutura
 
 ```
 equidade-saude-recife-v2/
-├── docs/                 plano, publicação, validação local, formato de importação, conciliação para o professor
-├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)
+├── streamlit_app.py      entrada do app (menu, login e perfis)
 ├── src/
-│   ├── core/             config.py (fontes), datasource.py (engine por fonte)
-│   ├── db/               migrar.py + migracoes/ (001 fundação, 002 contrato, 003 regras da Etapa 04, 004–006 importação, 007 ML, 008 atualização das fontes, 009 população territorial), usuarios.py
+│   ├── app/              app Streamlit: paginas/, dados.py (consultas), gestao_dados.py (CRUD), mapas.py, acesso.py (perfis), ui.py
+│   ├── api/              API /v1 (FastAPI): app.py, consultas.py, chaves.py, cli.py
+│   ├── core/             config.py (fontes), datasource.py (engine por fonte), papeis.py, frescor.py, conciliacao.py
+│   ├── db/               migrar.py, usuarios.py e migracoes/ (001 a 013, em ordem)
 │   ├── extract/          extratores das APIs públicas (CNES, IBGE, Dados Recife)
-│   ├── etl/              atualizar_api.py (extrai + valida + registra + carrega), catalogo.py, carregar_api.py
-│   ├── mock_service/     gerador, cenários, validação, carga no schema mock e API HTTP
-│   ├── importer/         importação do administrador: contrato, validador, serviço (lotes, trava, reversão) 
-│   ├── ml/               painel equipe×mês, modelo (logística + baselines), execução e gravação, rastreio no MLflow (rastreio.py)
-│   ├── app/              app Streamlit: paginas/, dados.py (consultas), estatistica.py, mapas.py, acesso.py (perfis), ui.py
+│   ├── etl/              atualizar_api.py (extrai, valida, registra e carrega), catalogo.py, carregar_api.py
+│   ├── importer/         importação do administrador: contrato, validador, serviço (lotes, trava, reversão)
+│   ├── ml/               painel equipe×mês, modelo, execução e gravação, rastreio no MLflow
+│   └── mock_service/     gerador de dados sintéticos, cenários, carga no schema mock e API HTTP do mock
+├── web/                  tela web do cliente (HTML, CSS e JS puros; lê só a API /v1)
+├── tests/                pytest (parâmetros, gerador, banco, importador, API, ML, páginas, atualização, LGPD, acesso)
+├── docs/                 documentos (índice em "Por onde começar")
 ├── validacao/            scripts 01–04 do professor (cópia fiel) e LEIA-ME_original.md
+├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)
 ├── scripts/              checar_antes_do_push.py (verificador de pré-push), gerar_secrets.py
-├── tests/                pytest: parâmetros, gerador, API do mock, banco, importador, ML, páginas, atualização, LGPD, conciliação, acesso
 ├── data/bronze/          dados brutos extraídos (sem dado pessoal; o workflow mensal guarda os arquivos novos aqui)
-├── Dockerfile            imagem de produção (usuário sem privilégios, HEALTHCHECK)
-└── .github/workflows/    testes (CI), atualização mensal das fontes e alerta semanal de defasagem
+├── .github/workflows/    testes (CI), atualização mensal das fontes e alerta semanal de defasagem
+├── Dockerfile            imagem do app; Dockerfile.api (API) e Dockerfile.mlflow (servidor MLflow)
+├── render.yaml           serviços do Render (app, API, MLflow e tela web)
+└── requirements*.txt     dependências: runtime, desenvolvimento e ML
 ```
 
 ## Nomenclatura
@@ -88,7 +98,7 @@ python -m src.mock_service.carregar_mock --cenario base --seed 2026   # mock -> 
 python -m src.ml.executar --fonte mock     # treina o ML, grava no banco e registra no MLflow (precisa do mock carregado)
 mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db   # ver experimentos, métricas e o Model Registry (pip install -r requirements-ml.txt)
 docker build -f Dockerfile.mlflow -t equidados-mlflow . && docker run --rm -p 5000:5000 equidados-mlflow   # servidor MLflow já populado (sem banco), http://localhost:5000
-python -m pytest -q tests                  # 175 testes (os de banco exigem o .env; sem ele são pulados)
+python -m pytest -q tests                  # os de banco exigem o .env; sem ele são pulados
 python scripts/checar_antes_do_push.py     # verificador antes de cada push (PII, segredos, repositório privado, migrações)
 uvicorn src.mock_service.api:app --reload  # endpoint do mock em http://127.0.0.1:8000/docs
 streamlit run streamlit_app.py             # o app (http://localhost:8501)
