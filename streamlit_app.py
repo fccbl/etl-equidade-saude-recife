@@ -47,6 +47,8 @@ paginas = [
             help="Visão vw_equidade_distrital (Etapa 04): indicadores por distrito, com filtro e comparação com a referência."),
     st.Page("src/app/paginas/risco.py", title="Risco", icon=":material/warning:",
             help="Equipes com maior probabilidade de baixo preenchimento no próximo mês, com as métricas e os limites do modelo."),
+    st.Page("src/app/paginas/assistente.py", title="Assistente", icon=":material/smart_toy:",
+            help="Perguntas em texto ou prontas sobre os dados agregados, com gráfico, tabela e Excel. Sem IA generativa."),
     st.Page("src/app/paginas/validacao.py", title="Validação", icon=":material/rule:",
             help="Os dados reproduzem as proporções de referência? Testes por categoria e por variável, com tolerância."),
     st.Page("src/app/paginas/conciliacao.py", title="Conciliação", icon=":material/compare_arrows:",

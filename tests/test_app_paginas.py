@@ -156,3 +156,29 @@ def test_consultas_e_risco_filtram_por_distrito_e_exportam_excel(pagina, chave):
     at.multiselect(key=chave).set_value([opcoes[0]]).run()
     assert not at.exception, [e.value for e in at.exception]
     assert any("Excel" in r for r in _rotulos_download(at))
+
+
+def test_assistente_responde_pergunta_digitada_e_nao_quebra_com_texto_estranho():
+    at = abrir("assistente.py")
+    assert not at.exception, [e.value for e in at.exception]
+    at.text_input(key="ass_texto").set_value("quais equipes têm menor preenchimento de raça e cor?")
+    at.button[0].click().run()                                    # botao 'Perguntar' do formulario
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("menor preenchimento" in s.value.lower() for s in at.subheader)
+    assert any("Excel" in r for r in _rotulos_download(at))
+    at.text_input(key="ass_texto").set_value("'; DROP TABLE atendimento; --")
+    at.button[0].click().run()
+    assert not at.exception and at.warning                       # nao entendeu: orienta em vez de executar algo
+
+
+def test_assistente_na_fonte_publica_avisa_que_precisa_de_atendimentos():
+    at = abrir("assistente.py", "api")
+    at.text_input(key="ass_texto").set_value("quais equipes têm menor preenchimento?")
+    at.button[0].click().run()
+    assert not at.exception and any("precisa de atendimentos" in i.value for i in at.info)
+
+
+def test_mapas_rodam_nas_fontes_com_e_sem_atendimentos():
+    for fonte in ("mock", "api"):
+        at = abrir("mapas.py", fonte)
+        assert not at.exception, (fonte, [e.value for e in at.exception])
