@@ -163,6 +163,14 @@ def equipe_mensal(fonte: str, codigo_equipe: str) -> pd.DataFrame:
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
+def equipes_para_exemplo(fonte: str = "pec", quantas: int = 3) -> list[str]:
+    """Codigos (INE) de equipes ativas do cadastro, para o exemplo de importacao ser valido de verdade."""
+    d = _ler(fonte, "SELECT codigo_equipe FROM v_equipes WHERE tipo_equipe LIKE 'ESF%' AND data_desativacao IS NULL "
+                    "ORDER BY codigo_equipe LIMIT :n", n=quantas)
+    return d["codigo_equipe"].tolist()
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
 def equipes_por_profissional(fonte: str) -> pd.DataFrame:
     """% de atendimentos de ACS por equipe (contexto para a tabela de equipes)."""
     return _ler(fonte, """
