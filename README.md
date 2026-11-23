@@ -119,7 +119,7 @@ uvicorn src.api.app:app --reload                                        # docs e
 curl -H "X-API-Key: eqd_..." http://127.0.0.1:8000/v1/resumo
 ```
 
-Rotas: `/v1/saude` (aberta), `/v1/fontes`, `/v1/territorio`, `/v1/resumo`, `/v1/distritos`, `/v1/equipes?distrito=`, `/v1/risco`, `/v1/atualizacoes`; todas aceitam `?fonte=` (só as habilitadas em `EQUIDADOS_FONTES`). No banco fica apenas o hash da chave (migração 011). `EQUIDADOS_API_ORIGENS` libera o CORS da tela web. No Render, o serviço `equidados-api` usa o `Dockerfile.api`.
+Rotas: `/v1/saude` (aberta), `/v1/fontes`, `/v1/territorio`, `/v1/resumo`, `/v1/distritos`, `/v1/equipes?distrito=`, `/v1/risco`, `/v1/atualizacoes`; todas aceitam `?fonte=` (só as habilitadas em `EQUIDADOS_FONTES`). No banco fica apenas o hash da chave (migração 011). **Importação pela API** (chave com escopo `importar`, criada com `--importar-como admin@...`, que age em nome desse administrador; o banco continua conferindo se ele é admin ativo): `POST /v1/lotes` (envia e valida o CSV; 201 validado, 422 rejeitado, 409 duplicado), `POST /v1/lotes/{id}/publicar`, `POST /v1/lotes/{id}/reverter`, `DELETE /v1/lotes/{id}` (descarta lote validado) e `GET /v1/lotes`. Precisa de `NEON_DATABASE_URL_IMPORTADOR` no serviço (migração 013). `EQUIDADOS_API_ORIGENS` libera o CORS da tela web. No Render, o serviço `equidados-api` usa o `Dockerfile.api`.
 
 ## Tela web do cliente (web/)
 
