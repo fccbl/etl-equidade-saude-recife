@@ -66,13 +66,15 @@ escolha = st.segmented_control("Indicador", list(indicadores), default=list(indi
                                key="eq_indicador", width="stretch")
 k, n, referencia = indicadores[escolha]
 dist_t = adicionar_taxa(dist.assign(k=dist[k], n=dist[n]), "k", "n").rename(columns={"taxa_ok": "ok"})
+sel_dist = filtros.cascata(dist_t, [("Distrito", "distrito")], "eq_dist")
+escolhidos = sel_dist["distrito"].tolist() if len(sel_dist) < len(dist_t) else None
 col_mapa, col_tab = st.columns([1, 1.2])
 with col_mapa, st.container(border=True):
-    st.pydeck_chart(mapa_distritos(dist_t, "taxa_pct", escolha), height=380,
+    st.pydeck_chart(mapa_distritos(dist_t, "taxa_pct", escolha, selecionados=escolhidos), height=380,
                     alt=f"Mapa dos distritos sanitários do Recife: {escolha}")
     st.caption("Mais escuro = taxa maior. Cinza = n insuficiente." + (f" Referência: {referencia}" if referencia else ""))
 with col_tab, st.container(border=True):
-    tabela = dist_t[["distrito", "taxa_pct", "taxa_ic_baixo", "taxa_ic_alto", "n", "ok"]].copy()
+    tabela = sel_dist[["distrito", "taxa_pct", "taxa_ic_baixo", "taxa_ic_alto", "n", "ok"]].copy()
     tabela["IC 95%"] = [f"{formatar_pct(a)} a {formatar_pct(b)}" for a, b in zip(tabela["taxa_ic_baixo"], tabela["taxa_ic_alto"])]
     tabela["taxa_pct"] = tabela["taxa_pct"].where(tabela["ok"])
     st.dataframe(
