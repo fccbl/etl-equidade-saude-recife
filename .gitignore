@@ -10,3 +10,6 @@ venv/
 # MLflow local (rastreio dos experimentos de ML)
 mlflow/
 mlruns/
+
+# Tela web: config.js leva a chave da API e e gerado no build
+web/config.js

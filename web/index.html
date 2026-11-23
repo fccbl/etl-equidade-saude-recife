@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EquiDados Recife</title>
+  <meta name="description" content="Equidade em saúde na Atenção Primária do Recife: completude do cadastro por distrito e equipe.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="lateral" aria-label="Navegação">
+      <div class="marca">EquiDados<span>Recife</span></div>
+      <nav>
+        <a href="#resumo" class="ativo">Visão geral</a>
+        <a href="#distritos">Distritos</a>
+        <a href="#equipes">Equipes</a>
+        <a href="#risco">Risco de baixo preenchimento</a>
+      </nav>
+      <p class="rodape-lateral">Dados agregados. Contagens pequenas são ocultadas para proteger as pessoas atendidas (LGPD).</p>
+    </aside>
+
+    <main>
+      <header class="topo">
+        <h1>Equidade em saúde na Atenção Primária</h1>
+        <span id="selo-fonte" class="selo" hidden></span>
+      </header>
+
+      <div id="estado" class="estado" role="status">Carregando…</div>
+
+      <section id="resumo" aria-labelledby="t-resumo">
+        <h2 id="t-resumo">Visão geral</h2>
+        <div class="cartoes">
+          <article class="cartao"><span class="rotulo">Atendimentos</span><strong id="k-atendimentos">—</strong></article>
+          <article class="cartao"><span class="rotulo">Raça/cor preenchida</span><strong id="k-raca">—</strong></article>
+          <article class="cartao"><span class="rotulo">Deficiência preenchida</span><strong id="k-def">—</strong></article>
+          <article class="cartao"><span class="rotulo">Equipes · Unidades</span><strong id="k-territorio">—</strong></article>
+        </div>
+      </section>
+
+      <section id="distritos" aria-labelledby="t-distritos">
+        <h2 id="t-distritos">Completude por distrito sanitário</h2>
+        <div class="painel"><table>
+          <thead><tr><th>Distrito</th><th class="num">Atendimentos</th><th>Raça/cor</th><th>Deficiência</th></tr></thead>
+          <tbody id="corpo-distritos"></tbody>
+        </table></div>
+      </section>
+
+      <section id="equipes" aria-labelledby="t-equipes">
+        <div class="cabecalho-secao">
+          <h2 id="t-equipes">Equipes de Saúde da Família</h2>
+          <label>Distrito <select id="filtro-distrito"><option value="">Todos</option></select></label>
+        </div>
+        <div class="painel"><table>
+          <thead><tr><th>Equipe</th><th>Unidade</th><th>Distrito</th><th class="num">Atend.</th><th>Raça/cor</th><th>Deficiência</th></tr></thead>
+          <tbody id="corpo-equipes"></tbody>
+        </table></div>
+      </section>
+
+      <section id="risco" aria-labelledby="t-risco" hidden>
+        <h2 id="t-risco">Risco de baixo preenchimento</h2>
+        <p class="nota">Estimativa de um modelo estatístico: aponta equipes que provavelmente terão cadastro incompleto no próximo período. É apoio à decisão, não um julgamento sobre a equipe.</p>
+        <div class="painel"><table>
+          <thead><tr><th class="num">#</th><th>Equipe</th><th>Unidade</th><th>Distrito</th><th>Probabilidade</th></tr></thead>
+          <tbody id="corpo-risco"></tbody>
+        </table></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

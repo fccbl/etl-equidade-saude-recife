@@ -120,6 +120,12 @@ curl -H "X-API-Key: eqd_..." http://127.0.0.1:8000/v1/resumo
 
 Rotas: `/v1/saude` (aberta), `/v1/fontes`, `/v1/territorio`, `/v1/resumo`, `/v1/distritos`, `/v1/equipes?distrito=`, `/v1/risco`, `/v1/atualizacoes`; todas aceitam `?fonte=` (só as habilitadas em `EQUIDADOS_FONTES`). No banco fica apenas o hash da chave (migração 011). `EQUIDADOS_API_ORIGENS` libera o CORS da tela web. No Render, o serviço `equidados-api` usa o `Dockerfile.api`.
 
+## Tela web do cliente (web/)
+
+Página estática (HTML, CSS e JS puro, layout do Figma) que lê só da API `/v1`: visão geral, completude por distrito, equipes e risco. Sem build nem dependências. Para rodar local: copie `web/config.exemplo.js` para `web/config.js`, rode `python -m http.server 8080` dentro de `web/` e libere `http://localhost:8080` em `EQUIDADOS_API_ORIGENS` da API.
+
+No Render, o serviço estático `equidados-web` gera o `config.js` no build a partir de `EQUIDADOS_WEB_API_URL` e `EQUIDADOS_WEB_API_KEY` (a chave nunca vai para o repositório). Use uma chave de leitura **só para a tela** (`python -m src.api.cli criar "Tela web" --por ...`), pois qualquer chave num site público pode ser vista no navegador; se vazar, revogue só ela. Depois do deploy, coloque o endereço da tela em `EQUIDADOS_API_ORIGENS` do `equidados-api`.
+
 ## Atualização dos dados públicos
 - **O que roda:** `python -m src.etl.atualizar_api` executa os extratores dos 8 conjuntos (CNES, IBGE e Censo por bairro, Dados Recife), **valida antes de aceitar** e só então carrega no banco.
   Um arquivo vazio, inválido, com queda de mais de 10% de registros ou, no detalhe do CNES, com menos de 98% do esperado, é **rejeitado**: o arquivo é removido e o anterior continua valendo.

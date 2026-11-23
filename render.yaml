@@ -49,3 +49,16 @@ services:
       # Endereco da tela web do cliente (CORS); deixe vazio enquanto nao houver
       - key: EQUIDADOS_API_ORIGENS
         sync: false
+
+  # Tela web do cliente (site estatico, gratuito). config.js e gerado no build com a chave de leitura (nao fica no repositorio).
+  - type: web
+    name: equidados-web
+    runtime: static
+    rootDir: .
+    buildCommand: sh web/gerar_config.sh
+    staticPublishPath: ./web
+    envVars:
+      - key: EQUIDADOS_WEB_API_URL
+        value: https://equidados-api.onrender.com
+      - key: EQUIDADOS_WEB_API_KEY
+        sync: false
