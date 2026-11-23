@@ -39,6 +39,8 @@ paginas = [
             help="Território real do Recife: unidades, equipes e distritos (CNES), e a linha de base do Censo 2022."),
     st.Page("src/app/paginas/equidade.py", title="Equidade e qualidade", icon=":material/balance:",
             help="Taxa de pergunta de raça/cor, deficiência, orientação e gênero, por profissional, distrito e mês."),
+    st.Page("src/app/paginas/mapas.py", title="Mapas", icon=":material/map:",
+            help="Mapa por distrito (indicador à escolha) e mapa das unidades de saúde, coloridas pela faixa de preenchimento."),
     st.Page("src/app/paginas/equipes.py", title="Equipes", icon=":material/groups:",
             help="Equipes de Saúde da Família com menor taxa de preenchimento, para priorizar apoio e capacitação."),
     st.Page("src/app/paginas/consultas.py", title="Consultas", icon=":material/table_chart:",

@@ -37,3 +37,12 @@ def test_travesti_existe_nas_categorias(con):
 def test_esta_no_banco_da_v2(con):
     # A v2 usa banco separado da v1 (mesmo projeto Neon, database diferente).
     assert con.execute(text("SELECT current_database()")).scalar() == "equidade_v2"
+
+
+@pytest.mark.parametrize("fonte", ["api", "mock", "pec"])
+def test_view_de_unidades_para_o_mapa_tem_coordenadas_do_recife(con, fonte):
+    linhas = con.execute(text(
+        f"SELECT count(*), min(latitude), max(latitude), min(longitude), max(longitude), sum(equipes_esf) FROM {fonte}.v_unidades_mapa")).one()
+    n, lat_min, lat_max, lon_min, lon_max, esf = linhas
+    assert n > 400 and esf > 0
+    assert -8.25 < lat_min and lat_max < -7.9 and -35.1 < lon_min and lon_max < -34.8          # tudo dentro do Recife

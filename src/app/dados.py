@@ -145,7 +145,7 @@ def distribuicao_categoria(fonte: str, coluna: str) -> pd.DataFrame:
 @st.cache_data(ttl=TTL, show_spinner=False)
 def equipes(fonte: str) -> pd.DataFrame:
     return _ler(fonte, """
-        SELECT codigo_equipe, nome_equipe, unidade, distrito_sanitario_codigo AS distrito,
+        SELECT codigo_equipe, nome_equipe, cnes_unidade, unidade, distrito_sanitario_codigo AS distrito,
                total_atendimentos, atendimentos_com_10_anos_ou_mais AS atendimentos_10_mais,
                completude_raca_cor_pct, completude_deficiencia_pct,
                taxa_pergunta_orientacao_10_mais_pct, taxa_pergunta_identidade_genero_10_mais_pct,
@@ -153,6 +153,14 @@ def equipes(fonte: str) -> pd.DataFrame:
                data_ultimo_atendimento
         FROM vw_completude_por_equipe
         WHERE total_atendimentos > 0 AND tipo_equipe LIKE 'ESF%' AND distrito_sanitario_codigo IS NOT NULL""")
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def unidades_mapa(fonte: str) -> pd.DataFrame:
+    """Unidades com coordenadas (CNES) e numero de equipes ESF ativas. So cadastro: nada de atendimento."""
+    return _ler(fonte, """
+        SELECT cnes, unidade, bairro, distrito_sanitario_codigo AS distrito, latitude, longitude, equipes_esf
+        FROM v_unidades_mapa ORDER BY distrito_sanitario_codigo, unidade""")
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
