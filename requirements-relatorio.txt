@@ -1,0 +1,4 @@
+# Para regenerar o relatorio SBC (docs/relatorio/): python -m scripts.relatorio_sbc.gerar   (usa as fontes Times New Roman e Arial do Windows)
+reportlab~=5.1
+python-docx~=1.2
+pypdf~=7.1
