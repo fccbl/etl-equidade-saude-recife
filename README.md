@@ -42,6 +42,7 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 | Dados públicos (CNES, IBGE, Dados Recife) com validação, registro e alerta de defasagem | feito; workflows mensal e semanal |
 | Mock sintético e parâmetros estatísticos | feito |
 | App Streamlit: visão geral, equidade, equipes, risco, consultas, importação, usuários, validação, conciliação | feito, no ar no Render |
+| Consultas avançadas da Etapa 04 (anti join, full outer join, 2 subconsultas) com parâmetros e o SQL à vista | feito (página *Consultas avançadas*) |
 | Mapas (por distrito e por unidade), filtros em cascata, download em Excel, exemplo de importação e Assistente de perguntas (sem IA generativa) | feito (migrações 014 e 015 criam `v_unidades_mapa`) |
 | Estatística descritiva das equipes (média, mediana, moda, variância, desvio padrão, distribuições, correlações e tendência, com filtros) | feito (Etapa 06) |
 | Gestão de dados (CRUD de 4 tabelas, procedimentos, funções, trigger e auditoria, só administrador) | feito (Etapa 06) |
