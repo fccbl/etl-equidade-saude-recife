@@ -43,6 +43,7 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 | Mock sintético e parâmetros estatísticos | feito |
 | App Streamlit: visão geral, equidade, equipes, risco, consultas, importação, usuários, validação, conciliação | feito, no ar no Render |
 | Mapas (por distrito e por unidade), filtros em cascata, download em Excel, exemplo de importação e Assistente de perguntas (sem IA generativa) | feito (migrações 014 e 015 criam `v_unidades_mapa`) |
+| Estatística descritiva das equipes (média, mediana, moda, variância, desvio padrão, distribuições, correlações e tendência, com filtros) | feito (Etapa 06) |
 | Gestão de dados (CRUD de 4 tabelas, procedimentos, funções, trigger e auditoria, só administrador) | feito (Etapa 06) |
 | ML: equipes com risco de baixo preenchimento, com baselines e controle negativo | feito, com rastreio no MLflow |
 | Importação do PEC pelo administrador (validação, trava, reversão) | feito, pela tela e pela API |

@@ -42,6 +42,7 @@ Views (Etapas 03 e 04): `v_atendimentos`, `v_equipes`, `vw_equidade_distrital`, 
 | **Consultas e views das Etapas 03 e 04 na interface, com filtros** | `vw_completude_por_equipe` na página **Equipes** (filtros de distrito, faixa e mínimo de atendimentos; clique na linha mostra a evolução mensal). `vw_equidade_distrital` na página **Consultas** (filtro de distrito, indicadores, gráficos e tabela). | `src/app/paginas/equipes.py`, `src/app/paginas/consultas.py` |
 | **Apresentação visual clara** | Cartões de indicadores, gráficos de barras e de linhas, barras de progresso por taxa, mapa por distrito, selo de fonte (sintética ou real) e legendas de leitura. | Todas as páginas |
 | **Dashboard estatístico integrado, sobre dados do banco** | Páginas **Visão geral** (território, população por raça/cor e deficiência), **Equidade e qualidade** (taxas por profissional, distrito e mês, com intervalo de confiança de Wilson), **Equipes**, **Risco** (modelo de ML) e **Validação** (testes estatísticos de aderência das proporções). Todos os números vêm de consultas SQL às views. | `src/app/paginas/*.py`, `src/app/dados.py` |
+| **Gráficos estatísticos (ao menos 6), sobre dados do banco** | Página **Estatística**: (1) histograma das equipes com média e mediana; (2) boxplot por distrito; (3) média ± desvio padrão por distrito; (4) rosca de frequência por faixa; (5) dispersão com reta de regressão e r de Pearson/Spearman (eixos à escolha); (6) matriz de correlação; (7) tendência mensal com faixa de ± 1 desvio padrão e teste da inclinação. Indicadores: média, mediana, moda (classe modal), variância, desvio padrão, CV, quartis e assimetria, com tabela e Excel. Filtros: indicador, período, distrito e mínimo de atendimentos. | `src/app/paginas/estatistica.py` (tela), `src/app/descritiva.py` (cálculos, testados em `tests/test_app_descritiva.py`), `dados.equipe_mes` (consulta a `v_atendimentos`) |
 | **Indicadores resumidos** | Total de atendimentos, percentuais de preenchimento, equipes por faixa, atendimentos dos últimos 90 dias, equipes em risco alto. | Visão geral, Equidade, Consultas, Risco |
 | **Distribuições e comparativos** | Raça/cor × Censo, observado × referência por distrito, equipes por tipo, unidades por distrito. | Visão geral, Consultas |
 | **Tendências temporais** | Evolução mensal das taxas por equipe e no conjunto, e previsão de risco do próximo mês. | Equidade, Equipes, Risco |
@@ -103,6 +104,7 @@ python -m pytest -q tests                    # testes (os de banco exigem o .env
 Roteiro rápido de conferência (entrar como **admin**, fonte **Simulação**):
 
 1. **Visão geral** e **Equidade e qualidade**: indicadores, gráficos e filtros.
+   Em **Estatística**, troque o indicador, o período e o distrito e veja média, mediana, moda, desvio padrão e os 7 gráficos mudarem.
 2. **Consultas**: filtre distritos e veja observado × referência.
 3. **Gestão de dados → Cadastros**: crie uma unidade, uma equipe, uma pessoa e um atendimento; edite; tente excluir a unidade com equipe (o banco recusa com mensagem); exclua na ordem inversa.
 4. **Gestão de dados → Procedimentos**: execute `sp_atualizar_atendimento` num atendimento criado; gere o plano de capacitação.
@@ -123,6 +125,7 @@ Na demonstração publicada o acesso é por login Google de e-mail previamente c
 streamlit_app.py            entrada do app: navegação, login, páginas por papel
 src/app/paginas/            uma página por arquivo (visão geral, equidade, equipes, consultas, risco, gestão de dados, ...)
 src/app/dados.py            consultas do painel (views, papel de leitura, cache)
+src/app/descritiva.py       medidas de posição e dispersão, correlações e tendência (página Estatística)
 src/app/gestao_dados.py     CRUD, procedimentos, funções e triggers (chama as funções mock.gd_*)
 src/db/migracoes/           001-012: contrato, regras da Etapa 05, importação, ML, usuários, gestão de dados
 src/core/                   configuração, fontes, papéis e permissões

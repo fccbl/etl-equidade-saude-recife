@@ -45,6 +45,8 @@ paginas = [
             help="Equipes de Saúde da Família com menor taxa de preenchimento, para priorizar apoio e capacitação."),
     st.Page("src/app/paginas/consultas.py", title="Consultas", icon=":material/table_chart:",
             help="Visão vw_equidade_distrital (Etapa 04): indicadores por distrito, com filtro e comparação com a referência."),
+    st.Page("src/app/paginas/estatistica.py", title="Estatística", icon=":material/query_stats:",
+            help="Média, mediana, moda, variância, desvio padrão, distribuições, correlações e tendência das equipes, com filtros."),
     st.Page("src/app/paginas/risco.py", title="Risco", icon=":material/warning:",
             help="Equipes com maior probabilidade de baixo preenchimento no próximo mês, com as métricas e os limites do modelo."),
     st.Page("src/app/paginas/assistente.py", title="Assistente", icon=":material/smart_toy:",

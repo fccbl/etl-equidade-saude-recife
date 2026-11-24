@@ -21,7 +21,7 @@ def abrir(pagina: str, fonte: str = "mock", **estado) -> AppTest:
     return at.run()
 
 
-@pytest.mark.parametrize("pagina", ["visao_geral.py", "equidade.py", "equipes.py", "metodologia.py"])
+@pytest.mark.parametrize("pagina", ["visao_geral.py", "equidade.py", "equipes.py", "estatistica.py", "metodologia.py"])
 def test_paginas_rodam_sem_excecao_na_fonte_mock(pagina):
     at = abrir(pagina)
     assert not at.exception, [e.value for e in at.exception]
