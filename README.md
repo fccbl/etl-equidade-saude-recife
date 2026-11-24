@@ -1,5 +1,13 @@
 # EquiDados v2 — Equidade em Saúde (Recife)
 
+| | |
+|---|---|
+| **Disciplinas** | Machine Learning I e Projeto 3 (e Banco de Dados / Inferência Estatística, que usam o mesmo sistema) |
+| **Instituição** | CESAR School |
+| **Solução** | **EquiDados**: painel, API e modelos de ML de equidade em saúde na Atenção Primária do Recife |
+| **Membros (GitHub)** | Rodrigo Aguiar ([@Rodrigo300511](https://github.com/Rodrigo300511)) · _COMPLETAR: nome sobrenome (@usuario) dos demais integrantes_ |
+| **Site do projeto** | https://sites.google.com/cesar.school/equidados/sobre-o-projeto |
+
 Painel e API de **equidade em saúde** para a Secretaria de Saúde do Recife: mede o preenchimento de raça/cor, deficiência, orientação sexual e identidade de gênero por Equipe de Saúde da Família, para priorizar capacitações. Projeto 3 da CESAR School.
 Esta é a **versão 2**, separada da v1: pasta, repositório git e banco próprios. A v1 (`etl-equidade-saude-recife`) permanece como entrega da disciplina e não é alterada por este projeto.
 
@@ -14,8 +22,29 @@ Esta é a **versão 2**, separada da v1: pasta, repositório git e banco própri
 | Importar dados reais do PEC | [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md) |
 | Usar a API de leitura e importação | [API de leitura (/v1)](#api-de-leitura-v1) |
 | Ver o plano original e as decisões | [docs/PLANO_V2.md](docs/PLANO_V2.md) |
+| Ver a análise exploratória (EDA) de ML | [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb) e [Machine Learning: como reproduzir](#machine-learning-como-reproduzir) |
 
 **Pontos de entrada do código:** `streamlit_app.py` (o app), `src/api/app.py` (a API), `src/db/migracoes/` (o banco, em ordem numérica), `src/etl/atualizar_api.py` (atualização dos dados públicos) e `src/ml/executar.py` (modelo de risco).
+
+## Machine Learning: como reproduzir
+Problema: **prever quais equipes de Saúde da Família terão baixo preenchimento (índice composto < 50%) no mês seguinte**, para priorizar apoio. Os dados são **sintéticos** (o dado real do PEC é sigiloso), gerados sobre as 415 equipes reais do CNES. É demonstração da técnica, não achado sobre o Recife.
+
+| Pasta / arquivo | O que tem |
+|---|---|
+| `notebooks/01_eda.ipynb` | EDA: dicionário, tratamento, estatísticas descritivas e 8 gráficos interpretados (já executado, com saídas) |
+| `data/ml/` | Dataset de ML: `atendimentos_mock.csv.gz` (uma linha por atendimento) e `painel_equipe_mes.csv` (equipe × mês, features e alvo) |
+| `src/ml/` | Painel equipe × mês, treino e avaliação, rastreio no MLflow |
+| `streamlit_app.py` (página **Risco**) | Dashboard com métricas e previsões |
+
+```powershell
+python -m venv venv; venv\Scripts\activate
+pip install -r requirements.txt -r requirements-ml.txt -r requirements-notebooks.txt
+python -m src.ml.exportar_dataset          # regenera data/ml/ (sem banco, usa data/bronze)
+jupyter lab notebooks/01_eda.ipynb          # EDA, sem banco
+python -m src.ml.semear_mlflow             # treina e registra no MLflow local (sem banco)
+mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db   # ver experimentos e Model Registry
+```
+Sem Python: `docker build -f Dockerfile.mlflow -t equidados-mlflow . && docker run --rm -p 5000:5000 equidados-mlflow` (servidor MLflow já com o experimento, em http://localhost:5000).
 
 ## Ideia central
 O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dados:

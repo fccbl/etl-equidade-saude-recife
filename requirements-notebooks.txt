@@ -1,0 +1,3 @@
+# Para abrir e executar os notebooks de EDA e de modelagem (notebooks/).  pip install -r requirements.txt -r requirements-notebooks.txt
+jupyterlab~=4.4
+matplotlib~=3.10
