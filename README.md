@@ -32,18 +32,23 @@ Problema: **prever quais equipes de Saúde da Família terão baixo preenchiment
 | Pasta / arquivo | O que tem |
 |---|---|
 | `notebooks/01_eda.ipynb` | EDA: dicionário, tratamento, estatísticas descritivas e 8 gráficos interpretados (já executado, com saídas) |
+| `notebooks/02_modelagem.ipynb` | Validação (holdout e validação cruzada temporais, por que não leave-one-out), KNN, árvore, Random Forest, AdaBoost, regressão logística e gradient boosting com Grid/Random Search, baselines, calibração e o **KPI justo** por equipe |
 | `data/ml/` | Dataset de ML: `atendimentos_mock.csv.gz` (uma linha por atendimento) e `painel_equipe_mes.csv` (equipe × mês, features e alvo) |
-| `src/ml/` | Painel equipe × mês, treino e avaliação, rastreio no MLflow |
+| `src/ml/` | Painel equipe × mês, treino e avaliação (`modelo.py`), comparação de modelos (`comparar_modelos.py`), KPI justo (`kpi_justo.py`), rastreio no MLflow |
 | `streamlit_app.py` (página **Risco**) | Dashboard com métricas e previsões |
 
 ```powershell
 python -m venv venv; venv\Scripts\activate
 pip install -r requirements.txt -r requirements-ml.txt -r requirements-notebooks.txt
 python -m src.ml.exportar_dataset          # regenera data/ml/ (sem banco, usa data/bronze)
-jupyter lab notebooks/01_eda.ipynb          # EDA, sem banco
+jupyter lab notebooks/                      # 01_eda e 02_modelagem, sem banco
+python -m src.ml.comparar_modelos --mlflow  # compara os modelos e grava 3 experimentos no MLflow (~1 min)
+python -m src.ml.kpi_justo                  # KPI justo por equipe
 python -m src.ml.semear_mlflow             # treina e registra no MLflow local (sem banco)
 mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db   # ver experimentos e Model Registry
 ```
+**Experimentos no MLflow** (`semear_mlflow` grava todos): `equidados-ml-1-validacao-cruzada`, `equidados-ml-2-busca-hiperparametros`, `equidados-ml-3-avaliacao-holdout`, `equidados-ml-4-kpi-justo` e `equidados-risco-baixo-preenchimento` (o pipeline da página Risco). O Model Registry guarda `equidados-risco-melhor` (o escolhido pela validação cruzada), `equidados-risco-logit` e `equidados-risco-hgb`.
+
 Sem Python: `docker build -f Dockerfile.mlflow -t equidados-mlflow . && docker run --rm -p 5000:5000 equidados-mlflow` (servidor MLflow já com o experimento, em http://localhost:5000).
 
 ## Ideia central
