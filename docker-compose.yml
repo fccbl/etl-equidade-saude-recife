@@ -1,0 +1,41 @@
+# EquiDados · Machine Learning I e Projeto 3: sobe a solucao de ML inteira, sem banco e sem segredos.
+#
+#   docker compose up --build
+#
+#   MLflow    http://localhost:5000   experimentos, metricas, modelos (ja nasce populado: leva uns 3 minutos para construir)
+#   Dashboard http://localhost:8501   previsoes, modelos e metricas, KPI justo e metricas do Projeto 3
+#   Notebooks http://localhost:8888   01_eda e 02_modelagem (JupyterLab; so acessivel desta maquina)
+#
+# O app completo (login Google + banco Neon) NAO entra aqui: precisa de segredos. Veja o README (Como rodar) e o Dockerfile.
+services:
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+    image: equidados-mlflow
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.ml
+      target: dashboard
+    image: equidados-ml-dashboard
+    ports:
+      - "8501:8501"
+
+  notebooks:
+    build:
+      context: .
+      dockerfile: Dockerfile.ml
+      target: notebooks
+    image: equidados-ml-notebooks
+    ports:
+      - "127.0.0.1:8888:8888"

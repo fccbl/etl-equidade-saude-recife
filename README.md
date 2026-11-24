@@ -35,7 +35,10 @@ Problema: **prever quais equipes de Saúde da Família terão baixo preenchiment
 | `notebooks/02_modelagem.ipynb` | Validação (holdout e validação cruzada temporais, por que não leave-one-out), KNN, árvore, Random Forest, AdaBoost, regressão logística e gradient boosting com Grid/Random Search, baselines, calibração e o **KPI justo** por equipe |
 | `data/ml/` | Dataset de ML: `atendimentos_mock.csv.gz` (uma linha por atendimento) e `painel_equipe_mes.csv` (equipe × mês, features e alvo) |
 | `src/ml/` | Painel equipe × mês, treino e avaliação (`modelo.py`), comparação de modelos (`comparar_modelos.py`), KPI justo (`kpi_justo.py`), rastreio no MLflow |
-| `streamlit_app.py` (página **Risco**) | Dashboard com métricas e previsões |
+| `app_ml/dashboard.py` | **Dashboard de ML offline** (sem banco): previsões com capacidade ajustável, modelos e métricas, KPI justo e métricas do Projeto 3, com filtros |
+| `streamlit_app.py` (página **Risco**) | Dashboard do aplicativo completo (precisa de banco) |
+| `docker-compose.yml` | Sobe MLflow, dashboard de ML e notebooks com um comando |
+| `docs/relatorio/` | Relatório no formato SBC (PDF e DOCX) e como regenerar |
 
 ```powershell
 python -m venv venv; venv\Scripts\activate
@@ -49,7 +52,11 @@ mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db   # ver experimentos e 
 ```
 **Experimentos no MLflow** (`semear_mlflow` grava todos): `equidados-ml-1-validacao-cruzada`, `equidados-ml-2-busca-hiperparametros`, `equidados-ml-3-avaliacao-holdout`, `equidados-ml-4-kpi-justo` e `equidados-risco-baixo-preenchimento` (o pipeline da página Risco). O Model Registry guarda `equidados-risco-melhor` (o escolhido pela validação cruzada), `equidados-risco-logit` e `equidados-risco-hgb`.
 
-Sem Python: `docker build -f Dockerfile.mlflow -t equidados-mlflow . && docker run --rm -p 5000:5000 equidados-mlflow` (servidor MLflow já com o experimento, em http://localhost:5000).
+**Com Docker (recomendado, sem instalar Python):**
+```powershell
+docker compose up --build     # MLflow http://localhost:5000 · dashboard http://localhost:8501 · notebooks http://localhost:8888
+```
+Só o servidor MLflow: `docker build -f Dockerfile.mlflow -t equidados-mlflow . && docker run --rm -p 5000:5000 equidados-mlflow` (servidor MLflow já com o experimento, em http://localhost:5000).
 
 ## Ideia central
 O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dados:

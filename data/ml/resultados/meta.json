@@ -1,0 +1,35 @@
+{
+  "escolhido": "Regressão logística",
+  "meses_treino": [
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06"
+  ],
+  "meses_teste": [
+    "2026-07",
+    "2026-08"
+  ],
+  "n_treino": 1660,
+  "n_teste": 830,
+  "n_folds": 3,
+  "prevalencia_treino": 0.2548192771084337,
+  "prevalencia_teste": 0.19397590361445782,
+  "capacidade": 0.2,
+  "coeficientes_contexto": {
+    "acs": -0.10279124776620317,
+    "idoso": -0.0009424112191806135,
+    "crianca": -0.03417336111487691,
+    "ln_n": -0.0008984120663729689,
+    "indice_mes": 0.010428056042619016
+  },
+  "comparacao_rankings": {
+    "spearman_postos": 0.9991919181743698,
+    "n_top": 83,
+    "equipes_que_saem_do_top": 2,
+    "equipes_que_entram_no_top": 2,
+    "equipes_abaixo_do_esperado": 153,
+    "equipes_acima_do_esperado": 180
+  },
+  "segundos": 69.0
+}
