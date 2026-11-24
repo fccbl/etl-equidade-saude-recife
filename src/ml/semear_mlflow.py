@@ -36,6 +36,13 @@ def equipes_esf_ativas() -> pd.DataFrame:
     return pd.DataFrame(linhas).dropna(subset=["distrito_sanitario_codigo"]).reset_index(drop=True)
 
 
+def semear_comparacao() -> None:
+    """Experimentos da Entrega 2: validacao cruzada, busca de hiperparametros, holdout e KPI justo (dataset em data/ml, sem banco)."""
+    from src.ml import comparar_modelos, kpi_justo
+    comparar_modelos.registrar_mlflow(comparar_modelos.comparar())
+    kpi_justo.registrar_mlflow(kpi_justo.contexto_mensal(), ["2026-07", "2026-08"])
+
+
 def semear() -> str:
     equipes = equipes_esf_ativas()
     painel = construir_painel(de_gerador(gerar(equipes, "base", SEMENTE).atendimentos))
@@ -51,3 +58,5 @@ def semear() -> str:
 
 if __name__ == "__main__":
     print("run", semear())
+    semear_comparacao()
+    print("experimentos da comparacao de modelos e do KPI justo registrados")
