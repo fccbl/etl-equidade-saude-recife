@@ -237,7 +237,7 @@ text(s, 0.7, 4.4, 6.3, 2.4, lines(["AUC na tela 0,963 = holdout do notebook 0,96
                                     "A tela avisa que o modelo empata com a média histórica: coerente com o relatório"]), size=14, bullets=True, space=8)
 box(s, 7.4, 3.95, 5.2, 2.85, MIST)
 text(s, 7.7, 4.1, 4.6, 0.4, "Pontos de atenção", size=16, bold=True, color=CORAL)
-text(s, 7.7, 4.55, 4.6, 2.1, lines(["Execução anterior à migração 016: refazer depois do merge", "A tela lê previsões gravadas no Postgres, não o modelo do MLflow", "Só há execução para a fonte Simulação"]), size=14, bullets=True, space=8)
+text(s, 7.7, 4.55, 4.6, 2.1, lines(["Execução anterior à migração 016: refazer depois do merge", "A tela lê as previsões do Postgres e confere as métricas com o run do MLflow (mesmos 7 valores)", "Só há execução para a fonte Simulação"]), size=14, bullets=True, space=8)
 
 # 14 limites
 s = novo("O que podemos e o que não podemos afirmar", "Honestidade metodológica: o resultado negativo do ML é um achado, não uma falha. O objeto de análise é a equipe, não a pessoa; por equipe e mês há só 8 a 25 atendimentos.", escuro=True)

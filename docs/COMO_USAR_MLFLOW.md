@@ -62,5 +62,7 @@ Para registrar de novo só a comparação de modelos: `python -m src.ml.comparar
 
 - O MLflow **rastreia** cada treino: parâmetros, métricas por janela de validação, gráficos e o modelo, em 5 experimentos que seguem as entregas da disciplina.
 - O **Model Registry** guarda o modelo escolhido pela validação cruzada (`equidados-risco-melhor`) e os dois comparados (`-logit`, `-hgb`).
-- A página Risco do app **não** carrega o modelo do MLflow: lê previsões gravadas no Postgres pela mesma execução (o `mlflow_run_id` fica nos parâmetros). Isso evita depender do servidor MLflow em produção.
+- A página **Risco (ML)** do app tem a seção **Rastreio no MLflow**: ela busca no servidor o run `mock · prevê <mês>` do experimento `equidados-risco-baixo-preenchimento` e compara 7 métricas (AUC, PR-AUC, revocação, precisão, Brier, prevalência e controle negativo) com as da tela, com a coluna *Confere*, e tem botões para abrir o run, os experimentos e os modelos. Se o servidor dormir, a página segue funcionando e mostra só os links.
+- O app **não** carrega o modelo do MLflow: lê as previsões gravadas no Postgres pela mesma execução. Isso evita depender do servidor MLflow em produção.
+- O endereço vem de `MLFLOW_PUBLIC_URL` (padrão: o MLflow do Render; vazio desliga a consulta).
 - Os modelos registrados são salvos em formato `skops` (não `pickle`), mais seguro para carregar.
