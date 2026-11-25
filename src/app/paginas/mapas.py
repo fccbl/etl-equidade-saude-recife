@@ -39,7 +39,9 @@ with aba_distritos:
         with col_mapa, st.container(border=True):
             st.pydeck_chart(mapa_distritos(dm, coluna, escolha, formato, altura=480, selecionados=escolhidos), height=480,
                             alt=f"Mapa dos distritos sanitários do Recife: {escolha}")
-            st.caption(dica + " Cinza = n insuficiente. Distritos fora do filtro ficam apagados.")
+            ui.legenda(f"o indicador **{escolha}** em cada distrito sanitário. {dica}",
+                       "quanto mais escuro, maior o valor; passe o mouse sobre o distrito para ver o número exato. A tabela ao lado traz os mesmos valores.",
+                       "cinza = menos de 30 atendimentos (n insuficiente); distritos fora do filtro ficam apagados.")
         with col_tab, st.container(border=True):
             tabela = sel[["distrito_sanitario_codigo", coluna, "total_atendimentos"]].rename(
                 columns={"distrito_sanitario_codigo": "Distrito", coluna: escolha, "total_atendimentos": "Atendimentos"})
@@ -89,8 +91,10 @@ with aba_unidades:
             st.pydeck_chart(mapa_unidades(vista, aproximar=ativo), height=520,
                             alt="Mapa das unidades de saúde do Recife, coloridas pela faixa de preenchimento de raça/cor")
         st.markdown("  ".join(f":{cor}[●] {nome}" for nome, cor in LEGENDA.items()))
-        st.caption("Cor = faixa de preenchimento de raça/cor da unidade (média das equipes, ponderada por atendimentos). "
-                   "Tamanho = atendimentos.")
+        ui.legenda("cada ponto é uma unidade de saúde. A cor é a faixa de preenchimento de raça/cor (Baixa < 50%, Moderada < 80%, Alta ≥ 80%) "
+                   "e o tamanho é o volume de atendimentos.",
+                   "procure pontos vermelhos grandes: são unidades com muito atendimento e pouco preenchimento, as melhores candidatas a apoio.",
+                   "a faixa é a média das equipes da unidade, ponderada por atendimentos; é um critério ilustrativo, não meta oficial.")
     tabela_u = vista[["cnes", "unidade", "bairro", "distrito", "equipes_esf", "atendimentos", "completude", "faixa"]].rename(columns={
         "cnes": "CNES", "unidade": "Unidade", "bairro": "Bairro", "distrito": "Distrito", "equipes_esf": "Equipes ESF",
         "atendimentos": "Atendimentos", "completude": "Raça/cor (%)", "faixa": "Faixa"})

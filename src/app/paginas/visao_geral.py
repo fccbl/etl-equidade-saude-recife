@@ -25,7 +25,10 @@ with col1, st.container(border=True):
             x=alt.X("distrito:N", title="Distrito sanitário"), y=alt.Y("unidades:Q", title="Unidades"),
             tooltip=["distrito", "unidades"]),
         alt=f"Unidades de saúde por distrito sanitário; o maior tem {int(por_dist['unidades'].max())}")
-    st.caption(f"{formatar_int(t['unidades_sem_distrito'])} unidades não têm distrito no CNES e ficam fora deste gráfico.")
+    ui.legenda("quantas unidades de saúde cadastradas no CNES existem em cada um dos 8 distritos sanitários.",
+               "barra mais alta = distrito com mais unidades. Compara a oferta de serviços entre territórios.",
+               f"{formatar_int(t['unidades_sem_distrito'])} unidades não têm distrito no CNES e ficam fora deste gráfico. "
+               "Quantidade de unidades não mede tamanho da população atendida.")
 with col2, st.container(border=True):
     st.subheader("Equipes por tipo")
     tipos = dados.equipes_por_tipo(fonte).head(12)
@@ -33,6 +36,8 @@ with col2, st.container(border=True):
         alt.Chart(tipos).mark_bar().encode(
             y=alt.Y("tipo:N", sort="-x", title=None), x=alt.X("equipes:Q", title="Equipes"), tooltip=["tipo", "equipes"]),
         alt="Equipes de saúde cadastradas por tipo de equipe")
+    ui.legenda("quantas equipes existem de cada tipo (por exemplo, Saúde da Família, Atenção Primária, apoio multiprofissional).",
+               "barra mais longa = tipo mais frequente. As equipes de Saúde da Família são as que a análise de equidade acompanha.")
 
 col3, col4 = st.columns(2)
 raca = dados.censo_raca(fonte)
@@ -50,6 +55,8 @@ with col3, st.container(border=True):
             x=alt.X("pct:Q", title="% da população"), y=alt.Y("raca_cor:N", sort="-x", title=None),
             tooltip=["raca_cor", alt.Tooltip("populacao:Q", format=",.0f"), alt.Tooltip("pct:Q", format=".1f")]),
         alt="Distribuição percentual da população do Recife por raça/cor no Censo 2022")
+    ui.legenda("como a população do Recife se declara por raça/cor no Censo 2022 (IBGE).",
+               "cada barra é a porcentagem da população. É a referência para comparar com o que as equipes registram nos atendimentos.")
     negra = 100 * raca.loc[raca["raca_cor"].isin(["Preta", "Parda"]), "populacao"].sum() / total
     st.caption(f"Pretos e pardos: {negra:.1f}%".replace(".", ",") + " da população (padrão IBGE). Referência municipal, não por distrito.")
 with col4, st.container(border=True):
@@ -61,6 +68,8 @@ with col4, st.container(border=True):
             x=alt.X("populacao:Q", title="Pessoas"), y=alt.Y("tipo:N", sort="-x", title=None),
             tooltip=[alt.Tooltip("tipo_dificuldade:N", title="Dificuldade"), alt.Tooltip("populacao:Q", format=",.0f")]),
         alt="Pessoas com cada tipo de dificuldade permanente no Recife, Censo 2022")
+    ui.legenda("quantas pessoas de 2 anos ou mais declararam cada tipo de dificuldade permanente (ver, ouvir, andar, entender...).",
+               "barra mais longa = dificuldade mais comum. É a referência para a taxa de deficiência esperada nos atendimentos.")
     if len(total_def):
         st.caption(f"Total oficial: {formatar_int(int(total_def.iloc[0]))} pessoas. Os tipos **não** devem ser somados: "
                    "uma pessoa pode ter mais de um.")

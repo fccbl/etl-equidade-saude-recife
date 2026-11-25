@@ -55,6 +55,9 @@ else:
             icon=":material/insights:", title="O que o modelo acrescenta")
 
 st.subheader("Quais equipes priorizar")
+st.caption(":material/info: **O que mostra:** as equipes de Saúde da Família ordenadas pela probabilidade de terem **baixo preenchimento** (índice < 50%) no mês previsto. "
+           "**Como ler:** a barra é a probabilidade estimada pelo modelo (quanto mais cheia, maior o risco); *Índice no último mês* é o preenchimento atual; "
+           "*Risco alto* marca as equipes que cabem na capacidade de apoio. **Cuidado:** é uma priorização, não um diagnóstico: o apoio vale para a equipe, não para pessoas.")
 vista = filtros.cascata(pred, [("Distrito", "distrito"), ("Unidade", "unidade"), ("Equipe", "nome_equipe")], "risco")
 somente_alto = st.toggle("Somente risco alto", value=True, key="risco_alto")
 if somente_alto:
@@ -75,6 +78,10 @@ with st.container(horizontal=True):
                          f"risco_{ex['mes_previsto']}", fonte, chave="risco_excel")
 
 st.subheader("Quão bem o modelo funciona")
+st.caption(":material/info: **O que mostra:** o modelo e três referências simples comparados no teste (meses depois do treino). "
+           "**Como ler:** *AUC* 1,0 = separa perfeitamente quem terá baixo preenchimento, 0,5 = acaso; *Revocação* = fração das equipes baixas captadas pelas sinalizadas; "
+           "*Precisão* = fração das sinalizadas que de fato ficam baixas; *Brier* menor = probabilidades mais bem calibradas. "
+           "**Cuidado:** se o modelo não supera a *Média histórica*, olhar o histórico da equipe já basta.")
 tabela = met.rename(columns={
     "modelo": "Modelo / referência", "auc": "AUC", "pr_auc": "AUC precisão-revocação", recall_col: f"Revocação (top {cap}%)",
     prec_col: f"Precisão (top {cap}%)", "brier": "Brier"})[["Modelo / referência", "AUC", "AUC precisão-revocação",
@@ -91,7 +98,9 @@ with st.container(border=True):
     st.altair_chart(alt.Chart(imp).mark_bar().encode(
         y=alt.Y("variavel:N", sort="-x", title=None), x=alt.X("queda_auc:Q", title="Queda de AUC"),
         tooltip=["variavel", alt.Tooltip("queda_auc:Q", format=".4f")]), alt="Importância das variáveis do modelo por permutação")
-    st.caption("`*_hist` = média da equipe até o mês; `acs_hist` = proporção de atendimentos de ACS. Importância não é causa.")
+    ui.legenda("quanto o AUC do modelo cai quando uma variável é embaralhada; as variáveis são as informações que o modelo usa.",
+               "barra mais longa = variável de que o modelo mais depende. `*_hist` = média da equipe até o mês; `acs_hist` = proporção de atendimentos de ACS.",
+               "importância não é causa.")
 
 with st.expander("Como funciona e quais os limites"):
     st.markdown(

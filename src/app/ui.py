@@ -14,6 +14,14 @@ DEFINICOES = (
 )
 
 
+def legenda(mostra: str, como: str, cuidado: str | None = None) -> None:
+    """Legenda padrao sob cada grafico: o que esta sendo mostrado, como ler/comparar e (se houver) o cuidado ao interpretar."""
+    texto = f":material/info: **O que mostra:** {mostra} **Como ler:** {como}"
+    if cuidado:
+        texto += f" **Cuidado:** {cuidado}"
+    st.caption(texto)
+
+
 def fonte_atual() -> str:
     """Fonte escolhida na barra lateral. Uma fonte desabilitada (ex.: ?fonte=mock na versao final) cai na padrao."""
     fonte = st.session_state.get("fonte")
