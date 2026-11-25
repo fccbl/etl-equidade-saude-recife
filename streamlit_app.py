@@ -29,6 +29,8 @@ with st.sidebar:
         "Fonte de dados", options=fontes_habilitadas(), default=fonte_padrao(), required=True, key="fonte",
         bind="query-params", format_func=lambda f: {"api": "Pública", "mock": "Simulação", "pec": "PEC"}[f],
         help=" ".join(AJUDA_FONTE[f] for f in fontes_habilitadas()))
+    st.toggle("Modo técnico", key="tecnico", bind="query-params",
+              help="Mostra as páginas de estudo e de consulta (estatística, SQL, validação). Para o dia a dia, deixe desligado.")
     if usuario:
         st.caption(f":material/person: {usuario.email} · {usuario.papel}")
         if acesso.email_logado():
@@ -38,29 +40,24 @@ def pg(arquivo: str, titulo: str, icone: str, ajuda: str, **kw) -> st.Page:
     return st.Page(f"src/app/paginas/{arquivo}.py", title=titulo, icon=f":material/{icone}:", help=ajuda, **kw)
 
 
-# Menu em grupos (menos itens no topo; cada grupo abre uma lista). A ordem dentro de cada grupo e a ordem de leitura.
-grupos: dict[str, list[st.Page]] = {
-    "Início": [
-        pg("visao_geral", "Visão geral", "dashboard", "Território real do Recife: unidades, equipes e distritos (CNES), e a linha de base do Censo 2022.", default=True),
-        pg("metodologia", "Metodologia", "menu_book", "Definições, fontes, regras de qualidade e limites dos dados."),
-    ],
-    "Equidade": [
-        pg("equidade", "Equidade e qualidade", "balance", "Taxa de pergunta de raça/cor, deficiência, orientação e gênero, por profissional, distrito e mês."),
-        pg("mapas", "Mapas", "map", "Mapa por distrito (indicador à escolha) e mapa das unidades de saúde, coloridas pela faixa de preenchimento."),
-        pg("equipes", "Equipes", "groups", "Equipes de Saúde da Família com menor taxa de preenchimento, para priorizar apoio e capacitação."),
-    ],
-    "Análise": [
-        pg("estatistica", "Estatística", "query_stats", "Média, mediana, moda, variância, desvio padrão, distribuições, correlações e tendência das equipes, com filtros."),
-        pg("risco", "Risco (ML)", "warning", "Equipes com maior probabilidade de baixo preenchimento no próximo mês (modelo de Machine Learning), com as métricas e os limites do modelo."),
-        pg("assistente", "Assistente", "smart_toy", "Perguntas em texto ou prontas sobre os dados agregados, com gráfico, tabela e Excel. Sem IA generativa."),
-    ],
-    "Consultas SQL": [
-        pg("consultas", "Consultas", "table_chart", "Visão vw_equidade_distrital (Etapa 04): indicadores por distrito, com filtro e comparação com a referência."),
-        pg("consultas_avancadas", "Consultas avançadas", "manage_search", "As 4 consultas avançadas da Etapa 04 (anti join, full outer join e subconsultas), com parâmetros e o SQL à vista."),
-    ],
-}
+# Menu enxuto, como na tela da API: 5 paginas para o cliente. As paginas tecnicas (estatistica, SQL, validacao...) ficam
+# atras do "Modo tecnico", para nao assustar quem so quer ler os resultados.
+principal: list[st.Page] = [
+    pg("visao_geral", "Visão geral", "dashboard", "Resumo do preenchimento por distrito e o território do Recife (CNES e Censo 2022).", default=True),
+    pg("equidade", "Equidade e qualidade", "balance", "Taxa de pergunta de raça/cor, deficiência, orientação e gênero, por profissional, distrito e mês."),
+    pg("mapas", "Mapas", "map", "Mapa por distrito (indicador à escolha) e mapa das unidades de saúde, coloridas pela faixa de preenchimento."),
+    pg("equipes", "Equipes", "groups", "Equipes de Saúde da Família com menor taxa de preenchimento, para priorizar apoio e capacitação."),
+    pg("risco", "Risco de baixo preenchimento", "warning", "Equipes com maior probabilidade de baixo preenchimento no próximo mês, com as métricas e os limites do modelo."),
+]
+tecnicas: list[st.Page] = [
+    pg("metodologia", "Metodologia", "menu_book", "Definições, fontes, regras de qualidade e limites dos dados."),
+    pg("estatistica", "Estatística", "query_stats", "Média, mediana, moda, variância, desvio padrão, distribuições, correlações e tendência das equipes, com filtros."),
+    pg("assistente", "Assistente", "smart_toy", "Perguntas em texto ou prontas sobre os dados agregados, com gráfico, tabela e Excel. Sem IA generativa."),
+    pg("consultas", "Consultas", "table_chart", "Visão vw_equidade_distrital (Etapa 04): indicadores por distrito, com filtro e comparação com a referência."),
+    pg("consultas_avancadas", "Consultas avançadas", "manage_search", "As 4 consultas avançadas da Etapa 04 (anti join, full outer join e subconsultas), com parâmetros e o SQL à vista."),
+]
 if modulo_academico():              # versao final: Validacao, Conciliacao e Gestao de dados existem so para a disciplina
-    grupos["Validação"] = [
+    tecnicas += [
         pg("validacao", "Validação", "rule", "Os dados reproduzem as proporções de referência? Testes por categoria e por variável, com tolerância."),
         pg("conciliacao", "Conciliação", "compare_arrows", "Cada número do relatório de validação ao lado do número obtido dos órgãos, com o que bate, o que difere e o que está em aberto."),
     ]
@@ -71,10 +68,17 @@ if usuario and usuario.pode(papeis.GERENCIAR_USUARIOS) and "mock" in fontes_habi
     administracao.append(pg("gestao_dados", "Gestão de dados", "edit_note", "CRUD de 4 tabelas, procedimentos, funções e triggers sobre os dados simulados. Somente administradores."))
 if usuario and usuario.pode(papeis.GERENCIAR_USUARIOS):
     administracao.append(pg("usuarios", "Usuários", "manage_accounts", "Cadastro de e-mails e papéis. Somente administradores."))
+
+# Administradores sempre veem o que administram; o modo tecnico (?tecnico=1) mostra as paginas de estudo e de consulta.
+modo_tecnico = st.session_state.get("tecnico", False)
+grupos: dict[str, list[st.Page]] = {"": principal}
+if modo_tecnico:
+    grupos["Técnico"] = tecnicas
 if administracao:
     grupos["Administração"] = administracao
 
-pagina = st.navigation(grupos, position="top")
+pagina = st.navigation(grupos, position="sidebar")
+ui.estilo()
 st.title(pagina.title, icon=pagina.icon)
 ui.selo_da_fonte(ui.fonte_atual())
 st.session_state["usuario"] = usuario

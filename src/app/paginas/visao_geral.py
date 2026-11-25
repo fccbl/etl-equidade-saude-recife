@@ -7,15 +7,43 @@ from src.app.estatistica import formatar_int
 fonte = ui.fonte_atual()
 t = dados.territorio(fonte)
 
-st.caption("Território e linha de base reais (CNES e Censo 2022). Os números desta página não dependem dos atendimentos.")
+def _pct(k, n):
+    return round(100 * k / n, 1) if n else None
 
-with st.container(horizontal=True):
-    st.metric("Unidades de saúde", formatar_int(t["unidades"]), border=True, help="Estabelecimentos SUS do Recife no CNES.")
-    st.metric("Equipes cadastradas", formatar_int(t["equipes"]), border=True)
-    st.metric("Equipes ESF ativas", formatar_int(t["esf_ativas"]), border=True,
-              help="Equipes de Saúde da Família sem data de desativação e com unidade em um Distrito Sanitário.")
-    st.metric("Distritos sanitários", t["distritos"], border=True)
 
+if dados.total_atendimentos(fonte) > 0:
+    r = dados.resumo(fonte)
+    with st.container(horizontal=True):
+        st.metric("Atendimentos", formatar_int(r["atendimentos"]), border=True)
+        st.metric("Raça/cor preenchida", f"{_pct(r['perguntou_raca'], r['atendimentos']):.1f}%".replace(".", ","), border=True,
+                  help="Parcela dos atendimentos em que a pergunta de raça/cor foi feita.")
+        st.metric("Deficiência preenchida", f"{_pct(r['perguntou_deficiencia'], r['atendimentos']):.1f}%".replace(".", ","), border=True)
+        st.metric("Equipes · Unidades", f"{formatar_int(t['esf_ativas'])} · {formatar_int(t['unidades'])}", border=True,
+                  help="Equipes de Saúde da Família ativas e unidades de saúde do Recife (CNES).")
+    st.subheader("Preenchimento por distrito sanitário")
+    pd_ = dados.por_distrito(fonte).assign(
+        raca=lambda d: 100 * d["perguntou_raca"] / d["atendimentos"], defi=lambda d: 100 * d["perguntou_deficiencia"] / d["atendimentos"])
+    st.dataframe(pd_[["distrito", "atendimentos", "raca", "defi"]].rename(columns={
+        "distrito": "Distrito", "atendimentos": "Atendimentos", "raca": "Raça/cor", "defi": "Deficiência"}),
+        hide_index=True, width="stretch", alt="Preenchimento de raça/cor e deficiência por distrito sanitário",
+        column_config={"Raça/cor": st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=100),
+                       "Deficiência": st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=100),
+                       "Atendimentos": st.column_config.NumberColumn(format="%d")})
+    ui.legenda("de cada 100 atendimentos, quantos tiveram raça/cor e deficiência perguntadas, em cada distrito.",
+               "barra mais cheia = melhor preenchimento. Compare os distritos pela barra, não pela contagem de atendimentos.",
+               "taxas com poucos atendimentos são instáveis; a página Equidade e qualidade mostra os intervalos de confiança.")
+else:
+    with st.container(horizontal=True):
+        st.metric("Unidades de saúde", formatar_int(t["unidades"]), border=True, help="Estabelecimentos SUS do Recife no CNES.")
+        st.metric("Equipes cadastradas", formatar_int(t["equipes"]), border=True)
+        st.metric("Equipes ESF ativas", formatar_int(t["esf_ativas"]), border=True,
+                  help="Equipes de Saúde da Família sem data de desativação e com unidade em um Distrito Sanitário.")
+        st.metric("Distritos sanitários", t["distritos"], border=True)
+    st.info("A fonte pública traz o território e a linha de base, sem atendimentos. Escolha **Simulação** ou **PEC** na barra lateral "
+            "para ver o preenchimento por distrito.", icon=":material/info:")
+
+st.subheader("Território e linha de base do Recife")
+st.caption("Dados reais do CNES e do Censo 2022; não dependem dos atendimentos.")
 col1, col2 = st.columns(2)
 with col1, st.container(border=True):
     st.subheader("Unidades por distrito sanitário")

@@ -12,13 +12,17 @@ tem_atendimentos = dados.total_atendimentos(fonte) > 0
 st.caption("Onde estão as unidades e como cada território preenche os campos de equidade. Escolha um filtro e o mapa "
            "**apaga o resto e aproxima do que foi escolhido**. Passe o mouse sobre o mapa para ver os valores.")
 LEGENDA = {"Baixa": "red", "Moderada": "orange", "Alta": "green", "Sem atendimentos": "gray"}
-aba_distritos, aba_unidades = st.tabs(["Por distrito sanitário", "Unidades de saúde"])
+visao = st.segmented_control("Ver", ["Por distrito sanitário", "Unidades de saúde"], default="Por distrito sanitário", required=True,
+                             key="mapa_visao", label_visibility="collapsed")
+aba_distritos, aba_unidades = st.container(), st.container()
 
 # ---------------------------------------------------------------- por distrito
 with aba_distritos:
-    if not tem_atendimentos:
+    if visao != "Por distrito sanitário":
+        pass
+    elif not tem_atendimentos:
         st.info("A fonte pública não tem atendimentos. Escolha **Simulação** ou **PEC** na barra lateral para ver os indicadores "
-                "por distrito. O mapa das unidades (outra aba) funciona nesta fonte.", icon=":material/info:")
+                "por distrito. O mapa das unidades (outra visão) funciona nesta fonte.", icon=":material/info:")
     else:
         d = dados.equidade_distrital(fonte)
         indicadores = {
@@ -51,6 +55,8 @@ with aba_distritos:
 
 # ---------------------------------------------------------------- por unidade
 with aba_unidades:
+    if visao != "Unidades de saúde":
+        st.stop()
     un = dados.unidades_mapa(fonte)
     if un.empty:
         st.info("Nenhuma unidade com coordenadas nesta fonte.", icon=":material/location_off:")

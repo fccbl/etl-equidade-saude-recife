@@ -14,6 +14,25 @@ DEFINICOES = (
 )
 
 
+CSS = """
+<style>
+/* Mesma cara da tela da API: lateral lilas, cartoes brancos com borda fina, numeros grandes em roxo. */
+[data-testid="stMetric"] { background:#fff; border:1px solid #E3E0EE !important; border-radius:12px; padding:18px 18px 14px; }
+[data-testid="stMetricValue"] { color:#4A1D8F; font-weight:700; }
+[data-testid="stMetricLabel"] p { color:#6B6880; font-size:13px; }
+[data-testid="stVerticalBlockBorderWrapper"] { background:#fff; border-color:#E3E0EE; }
+[data-testid="stSidebarNav"] a, [data-testid="stSidebarNavLink"] { border-radius:8px; font-weight:500; }
+[data-testid="stSidebarNavLink"][aria-current="page"] { background:#fff; color:#4A1D8F; }
+h1 { font-size:1.6rem !important; }
+.block-container { max-width:1150px; padding-top:2.2rem; }
+</style>
+"""
+
+
+def estilo() -> None:
+    st.html(CSS)
+
+
 def legenda(mostra: str, como: str, cuidado: str | None = None) -> None:
     """Legenda padrao sob cada grafico: o que esta sendo mostrado, como ler/comparar e (se houver) o cuidado ao interpretar."""
     texto = f":material/info: **O que mostra:** {mostra} **Como ler:** {como}"
