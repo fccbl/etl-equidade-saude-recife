@@ -271,6 +271,40 @@ def montar():
         "Abrir os notebooks <i>01_eda</i> e <i>02_modelagem</i> e conferir que os gráficos e o texto batem com este guia.",
         "Depois do merge da migração 016: regenerar com <font name='%s'>python -m src.ml.executar --fonte mock</font>, <font name='%s'>python -m src.ml.exportar_dataset</font>, "
         "<font name='%s'>python -m src.ml.exportar_resultados</font>, reexecutar os notebooks, o relatório e este guia (<font name='%s'>python -m scripts.guia_modelos_ml</font>)." % (F, F, F, F)])
+    # ------------------------------------------------------------ parte 2: MLflow
+    mono = lambda t: "<font name='%s'>%s</font>" % (F, t)
+    S += [PageBreak(), Paragraph("Parte 2 · Como usar e validar o MLflow", ParagraphStyle("T2", parent=H1, fontSize=22, leading=26)),
+          Paragraph("O MLflow guarda os experimentos de ML (parâmetros, métricas, gráficos) e o Model Registry (modelos versionados). Aqui ele serve para <b>mostrar que o ML é reprodutível e rastreado</b>.", P)]
+    S += [Paragraph("10. Online (Render)", H2),
+          Paragraph("Link: <b>https://equidados-mlflow.onrender.com</b>. Não há login; os atendimentos usados são sintéticos.", P),
+          caixa("Atenção", ["O plano gratuito dorme quando fica parado: a primeira abertura leva 30 a 60 segundos. Abra alguns minutos antes de apresentar."], AMBAR if "AMBAR" in globals() else TEAL),
+          Paragraph("Roteiro de validação (o que você deve ver)", H2)]
+    S += [tabela(["Onde clicar", "O que conferir"], [
+        ["Aba Experiments", "5 experimentos além do Default: risco-baixo-preenchimento, ml-1-validacao-cruzada, ml-2-busca-hiperparametros, ml-3-avaliacao-holdout, ml-4-kpi-justo"],
+        ["ml-1-validacao-cruzada", "6 runs (um por modelo). Coluna auc_medio: regressão logística ≈ 0,964; gradient boosting ≈ 0,954"],
+        ["ml-2-busca-hiperparametros", "Cerca de 80 runs (uma por combinação testada); auc_medio entre ≈ 0,87 (árvore) e 0,965"],
+        ["ml-3-avaliacao-holdout", "9 runs (6 modelos + 3 referências). Logística auc ≈ 0,964; a referência Média histórica ≈ 0,966 é a maior (o resultado honesto)"],
+        ["ml-4-kpi-justo", "1 run. coef_acs ≈ −0,103; coef_crianca ≈ −0,034 (efeito do contexto)"],
+        ["risco-baixo-preenchimento", "6 runs do pipeline que alimenta a página Risco (ML): logística (auc ≈ 0,963), gradient boosting (≈ 0,962), 3 referências e o run 'mock · prevê 2026-09'"],
+        ["Aba Models", "3 modelos registrados, versão 1: equidados-risco-melhor, -logit e -hgb"]], [4.6, 11.8])]
+    S += [Paragraph("Como comparar modelos na tela", H2)] + bullets([
+        "Abra um experimento, marque 2 ou mais runs (caixas à esquerda) e clique em <b>Compare</b>.",
+        "Escolha <b>Chart view</b> (gráficos) ou <b>Parallel coordinates</b> para ver parâmetros × AUC.",
+        "Em um run, a aba <b>Artifacts</b> mostra gráficos e arquivos; <b>Model metrics</b> mostra as métricas.",
+        "Em <b>Models → equidados-risco-melhor → Version 1</b> estão a origem (o run), a assinatura (variáveis de entrada) e os arquivos do modelo."])
+    S += [Paragraph("11. Ligação entre o app e o MLflow", H2),
+          Paragraph("A página <b>Risco (ML)</b> tem a seção <b>Rastreio no MLflow</b>: busca no servidor o run 'mock · prevê &lt;mês&gt;' e compara 7 métricas "
+                    "(AUC, PR-AUC, revocação, precisão, Brier, prevalência e controle negativo) com as da tela, com a coluna <i>Confere</i>, e tem botões para abrir o run, "
+                    "os experimentos e os modelos. Se o servidor dormir, a página segue funcionando e mostra só os links.", P),
+          Paragraph("O app <b>não</b> carrega o modelo do MLflow: lê as previsões gravadas no Postgres pela mesma execução, para não depender do servidor MLflow em produção. "
+                    "O endereço vem de " + mono("MLFLOW_PUBLIC_URL") + " (vazio desliga a consulta). Os modelos são salvos em formato skops (mais seguro que pickle).", P)]
+    S += [Paragraph("12. Limitação conhecida", H2),
+          Paragraph("O servidor do Render guarda os artefatos em disco local. Pela interface web tudo abre. Mas carregar o modelo de fora com " + mono("mlflow.sklearn.load_model('models:/equidados-risco-melhor/1')") +
+                    " falha (\"No such artifact\"), porque o servidor não faz proxy dos artefatos. Para carregar o modelo, use o MLflow local.", P)]
+    S += [Paragraph("13. Rodar localmente (sem internet e sem banco)", H2),
+          Paragraph("Com Docker: " + mono("docker compose up --build") + " (MLflow em http://localhost:5000, dashboard em http://localhost:8501).", P),
+          Paragraph("Só o servidor MLflow: " + mono("docker build -f Dockerfile.mlflow -t equidados-mlflow .") + " e depois " + mono("docker run --rm -p 5000:5000 equidados-mlflow") + ".", P),
+          Paragraph("Sem Docker: " + mono("pip install -r requirements-ml.txt") + "; " + mono("python -m src.ml.semear_mlflow") + "; " + mono("mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db") + " (abre http://127.0.0.1:5000).", P)]
     return S
 
 
