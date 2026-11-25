@@ -43,8 +43,9 @@ with aba_distritos:
                        "quanto mais escuro, maior o valor; passe o mouse sobre o distrito para ver o número exato. A tabela ao lado traz os mesmos valores.",
                        "cinza = menos de 30 atendimentos (n insuficiente); distritos fora do filtro ficam apagados.")
         with col_tab, st.container(border=True):
-            tabela = sel[["distrito_sanitario_codigo", coluna, "total_atendimentos"]].rename(
-                columns={"distrito_sanitario_codigo": "Distrito", coluna: escolha, "total_atendimentos": "Atendimentos"})
+            # Se o indicador escolhido ja e o volume, nao repete a coluna (nomes duplicados quebram o st.dataframe).
+            colunas = ["distrito_sanitario_codigo", coluna] + ([] if coluna == "total_atendimentos" else ["total_atendimentos"])
+            tabela = sel[colunas].rename(columns={"distrito_sanitario_codigo": "Distrito", coluna: escolha, "total_atendimentos": "Atendimentos"})
             st.dataframe(tabela, hide_index=True, alt=f"Valores de {escolha} por distrito")
             exportar.botao_excel("Baixar Excel", tabela, "mapa_distritos", fonte, chave="mapa_d_excel")
 

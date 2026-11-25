@@ -182,3 +182,10 @@ def test_mapas_rodam_nas_fontes_com_e_sem_atendimentos():
     for fonte in ("mock", "api"):
         at = abrir("mapas.py", fonte)
         assert not at.exception, (fonte, [e.value for e in at.exception])
+
+
+def test_mapas_indicador_atendimentos_nao_duplica_coluna():
+    at = abrir("mapas.py", "mock")
+    at.session_state["mapa_indicador"] = "Atendimentos"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
