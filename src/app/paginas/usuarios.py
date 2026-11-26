@@ -3,15 +3,16 @@ import streamlit as st
 
 from src.app import gestao_usuarios as G
 from src.core.datasource import obter_engine
-from src.core.papeis import ADMIN, ANALISTA, GERENCIAR_USUARIOS
+from src.core.papeis import ADMIN, ANALISTA, GERENCIAR_USUARIOS, SUPER_ADMIN
 
 usuario = st.session_state.get("usuario")
 if not usuario or not usuario.pode(GERENCIAR_USUARIOS):        # o banco reconfere a cada gravacao
-    st.error("Somente administradores podem gerenciar usuários.", icon=":material/lock:")
+    st.error("Somente super administradores podem gerenciar usuários.", icon=":material/lock:")
     st.stop()
 
 engine = obter_engine("pec", "v2_importador")
-ROTULO = {ANALISTA: "Analista (só consulta)", ADMIN: "Administrador (consulta, importa e gerencia usuários)"}
+ROTULO = {ANALISTA: "Analista (só consulta o painel)", ADMIN: "Admin (gerente: consulta e importa dados)",
+          SUPER_ADMIN: "Super Admin (tudo: parte técnica, gestão de dados e usuários)"}
 
 st.caption("Só quem está nesta lista, e ativo, entra no sistema. Cada alteração fica registrada com o nome de quem a fez.")
 

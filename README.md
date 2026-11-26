@@ -71,7 +71,7 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 - Database **`equidade_v2`**, papel dono `v2_owner`. Não acessa nenhuma tabela da v1 (`neondb`).
 - Schemas: `api`, `mock`, `pec` (contrato idêntico) e `app` (fontes, usuários, lotes de importação).
 - O app consulta apenas as views `v_atendimentos`, `v_equipes`, `vw_equidade_distrital` e `vw_completude_por_equipe`.
-- Importação: só administradores (`app.usuario_papel`); o app lê somente **lotes ativos**; formato em [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md).
+- Importação: só `admin` (gerente) e `super_admin` (`app.usuario_papel`); o app lê somente **lotes ativos**; formato em [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md).
 - Regras no banco: `trg_limpar_dados_lgbtqiapn_menor_10` (pessoa), auditoria em `log_auditoria` (sem leitura para os papéis do app), `fn_classificar_completude`, `sp_atualizar_atendimento`, `sp_planejar_capacitacao_com_cursor`.
 - "Completude" de orientação/gênero = **taxa de pergunta** (Sim ou Não). "Não" é resposta válida (aula 9).
 - Papéis de grupo: `v2_leitura` (SELECT) e `v2_importador` (escrita em lotes).
@@ -155,7 +155,8 @@ Sem `mock` o seletor, o selo de dado sintético e as páginas dependentes somem.
 
 **Perfis no app.** Em produção o login é OIDC (`st.login`, `[auth]` no `.streamlit/secrets.toml`) e o papel vem de `app.usuario_papel`.
 Para testar localmente, defina `EQUIDADOS_MODO_DEV=1`: a barra lateral deixa escolher um e-mail cadastrado (**não é autenticação**).
-Cadastrar um administrador: `INSERT INTO app.usuario_papel (email, papel) VALUES ('fulano@exemplo.org', 'admin');`
+Três papéis: **analista** (só as 5 telas do painel), **admin** (gerente: painel + importar dados, sem a parte técnica) e **super_admin** (tudo: Modo técnico, Gestão de dados e Usuários).
+Cadastrar: `INSERT INTO app.usuario_papel (email, papel) VALUES ('fulano@exemplo.org', 'analista');` (ou `admin`, `super_admin`); o super_admin também cadastra pela página Usuários.
 
 Cenários do mock: `base`, `base_territorial` (raça/cor por distrito, Censo 2022), `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `sem_efeito_equipe` (controle negativo do ML) e `completo`.
 

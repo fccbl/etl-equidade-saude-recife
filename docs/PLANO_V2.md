@@ -138,7 +138,7 @@ Painel e rotina automática (reuso do script 03):
 
 ## 6. Importação de dados (administrador) e concorrência
 
-**Perfis.** Analista: dashboards, agente, ML (somente leitura). Administrador: tudo isso mais a página "Importar dados", escondida e **bloqueada no servidor** para os demais. Login via `st.login` (OIDC) + tabela `app.usuario_papel` com lista permitida.
+**Perfis.** Analista: as telas do painel (somente leitura). Admin (gerente): o painel mais "Importar dados". Super Admin: tudo, mais o Modo técnico, a Gestão de dados e o cadastro de usuários. As páginas restritas são escondidas e **bloqueadas no servidor** para os demais (migração 017). Login via `st.login` (OIDC) + tabela `app.usuario_papel` com lista permitida.
 
 **Fluxo por lote:**
 1. **Registro:** linha em `app.import_lote` (hash SHA-256 do arquivo `UNIQUE`, usuário, status, data).

@@ -23,7 +23,7 @@ def ambiente():
             con.execute(text("DELETE FROM app.usuario_papel WHERE email = ANY(:l)"), {"l": list(TODOS)})
     limpar()
     with dono.begin() as con:
-        con.execute(text("INSERT INTO app.usuario_papel (email, papel) VALUES (:a, 'admin'), (:n, 'analista')"), {"a": ADM, "n": ANA})
+        con.execute(text("INSERT INTO app.usuario_papel (email, papel) VALUES (:a, 'super_admin'), (:n, 'analista')"), {"a": ADM, "n": ANA})
     yield dono, imp
     limpar()
 
@@ -55,8 +55,8 @@ def test_admin_cadastra_promove_desativa_e_fica_no_log(ambiente):
 
 def test_admin_inativo_perde_o_poder(ambiente):
     dono, imp = ambiente
-    G.salvar(imp, ADM, ADM2, "admin")
-    G.salvar(imp, ADM2, ADM, "analista")                                               # ADM2 rebaixa ADM (ainda ha outro admin)
+    G.salvar(imp, ADM, ADM2, "super_admin")
+    G.salvar(imp, ADM2, ADM, "analista")                                               # ADM2 rebaixa ADM (ainda ha outro super admin)
     with pytest.raises(G.UsuarioInvalido, match="administradores"):
         G.salvar(imp, ADM, NOVO, "analista")
 
@@ -64,13 +64,13 @@ def test_admin_inativo_perde_o_poder(ambiente):
 def test_nao_remove_o_ultimo_admin_nem_aceita_dados_invalidos(ambiente):
     dono, imp = ambiente
     with dono.connect() as con:                                                          # garante que ADM e o unico admin ativo do teste
-        outros = con.execute(text("SELECT count(*) FROM app.usuario_papel WHERE papel = 'admin' AND ativo AND email <> :e"),
+        outros = con.execute(text("SELECT count(*) FROM app.usuario_papel WHERE papel = 'super_admin' AND ativo AND email <> :e"),
                              {"e": ADM}).scalar()
     if outros == 0:
-        with pytest.raises(G.UsuarioInvalido, match="ultimo administrador"):
+        with pytest.raises(G.UsuarioInvalido, match="ultimo super administrador"):
             G.salvar(imp, ADM, ADM, "analista")
-        with pytest.raises(G.UsuarioInvalido, match="ultimo administrador"):
-            G.salvar(imp, ADM, ADM, "admin", ativo=False)
+        with pytest.raises(G.UsuarioInvalido, match="ultimo super administrador"):
+            G.salvar(imp, ADM, ADM, "super_admin", ativo=False)
     with pytest.raises(G.UsuarioInvalido, match="E-mail"):
         G.salvar(imp, ADM, "sem-arroba", "analista")
     with pytest.raises(G.UsuarioInvalido, match="Papel"):
@@ -84,3 +84,13 @@ def test_logins_da_aplicacao_nao_escrevem_direto_na_tabela(ambiente):
         with pytest.raises(DBAPIError):
             with imp.begin() as con:
                 con.execute(text(sql))
+
+
+def test_admin_gerente_nao_gerencia_usuarios_nem_se_promove(ambiente):
+    dono, imp = ambiente
+    G.salvar(imp, ADM, ADM2, "admin")                                                  # o gerente importa dados, mas...
+    with pytest.raises(G.UsuarioInvalido, match="super administradores"):
+        G.salvar(imp, ADM2, NOVO, "analista")
+    with pytest.raises(G.UsuarioInvalido, match="super administradores"):
+        G.salvar(imp, ADM2, ADM2, "super_admin")                                       # ...nao pode se promover
+    assert tuple(_papel(dono, ADM2)) == ("admin", True)
