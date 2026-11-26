@@ -105,7 +105,8 @@ with st.container(border=True):
 st.subheader("Rastreio no MLflow")
 base_ml = mlflow_rastreio.url_base()
 if base_ml:
-    run_ml = mlflow_rastreio.buscar_run(base_ml, fonte, ex["mes_previsto"])
+    with st.spinner("Consultando o MLflow (se o servidor estiver dormindo, leva até 1 minuto para acordar)…"):
+        run_ml = mlflow_rastreio.buscar_run(base_ml, fonte, ex["mes_previsto"])
     st.caption(":material/info: **O que mostra:** os mesmos números desta página, lidos do servidor MLflow, onde o treino fica registrado "
                "(parâmetros, métricas, gráficos e o modelo no Model Registry). **Como ler:** a coluna *Confere* marca os valores iguais nos dois lugares. "
                "**Cuidado:** o servidor gratuito dorme; se não responder, use os links abaixo e aguarde cerca de um minuto.")
@@ -128,8 +129,9 @@ if base_ml:
             if versao_ml:
                 st.caption(f"Versão dos dados do treino registrado: {versao_ml}.")
     else:
-        st.info("Não consegui ler o MLflow agora (o servidor pode estar acordando, ou ainda não tem este treino). Abra os links e tente de novo.",
-                icon=":material/cloud_off:", title="MLflow sem resposta")
+        st.info("Não consegui ler o MLflow agora (o servidor pode estar acordando, ou ainda não tem este treino). Ele já foi chamado: "
+                "espere alguns segundos e tente de novo.", icon=":material/cloud_off:", title="MLflow sem resposta")
+        st.button("Tentar de novo", icon=":material/refresh:", key="mlflow_de_novo")
     with st.container(horizontal=True):
         for rotulo, destino in mlflow_rastreio.links(base_ml, run_ml).items():
             st.link_button(rotulo, destino, icon=":material/open_in_new:")
