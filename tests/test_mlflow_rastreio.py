@@ -69,3 +69,14 @@ def test_url_vazia_desliga(monkeypatch):
     assert M.url_base() == ""
     monkeypatch.delenv("MLFLOW_PUBLIC_URL")
     assert M.url_base() == M.URL_PADRAO
+
+
+def test_falha_por_servidor_dormindo_nao_fica_em_cache(monkeypatch):
+    """A 1a consulta falha (servidor acordando); a 2a, logo depois e SEM limpar o cache, tem que tentar de novo e achar o run."""
+    def falha(*a, **k):
+        raise TimeoutError("dormindo")
+    monkeypatch.setattr(M, "_post", falha)
+    M.buscar_run.clear()
+    assert M.buscar_run(BASE, "mock", "2026-09") is None
+    monkeypatch.setattr(M, "_post", lambda base, caminho, corpo: EXPERIMENTOS if caminho == "experiments/search" else RUNS)
+    assert M.buscar_run(BASE, "mock", "2026-09") is not None
