@@ -51,15 +51,14 @@ def selo_da_fonte(fonte: str) -> None:
     """Aviso permanente no topo: o que e esta fonte e de quando e."""
     meta = dados.metadados(fonte)
     if meta["sintetico"]:
-        st.warning("Os atendimentos desta fonte são **simulados**. Imitam proporções do Recife (PNS 2019, Censo 2022), "
-                   "não pessoas. Não use estes números como estatística do Recife.", icon=":material/science:",
-                   title="Dados SINTÉTICOS")
+        st.warning("Simulados: imitam proporções do Recife (PNS 2019, Censo 2022), não pessoas. Não use como estatística do Recife.",
+                   icon=":material/science:", title="Dados SINTÉTICOS")
     partes = [FONTES[fonte].rotulo]
     if meta.get("extraido_em"):
         partes.append(f"atualizada em {meta['extraido_em']:%d/%m/%Y}")
-    if meta.get("referencia"):
+    if meta.get("referencia") and st.session_state.get("tecnico"):
         partes.append(meta["referencia"])
-    if meta.get("cenario"):
+    if meta.get("cenario") and st.session_state.get("tecnico"):       # detalhe de gerador so no modo tecnico
         partes.append(f"cenário **{meta['cenario']}**, semente {meta['semente']}")
     st.caption(" · ".join(partes))
     alerta = frescor.resumo_alerta(dados.atualizacoes())
