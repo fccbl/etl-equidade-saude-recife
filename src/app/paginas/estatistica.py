@@ -70,6 +70,9 @@ with c1, st.container(border=True):
         x="valor:Q", color=alt.Color("medida:N", title=None, scale=alt.Scale(range=["#d62728", "#2ca02c"])),
         tooltip=["medida", alt.Tooltip("valor:Q", format=".1f")])
     st.altair_chart(hist + regras, alt=f"Histograma da taxa de pergunta de {rotulo} por equipe, com média e mediana")
+    ui.legenda(f"quantas equipes têm cada nível de taxa de {rotulo} (cada barra é uma classe de taxa; a altura é o número de equipes). "
+               "As linhas tracejadas marcam a média (vermelha) e a mediana (verde).",
+               "o pico mostra onde a maioria das equipes está; média bem diferente da mediana indica equipes extremas puxando o resultado.")
     assim = m["assimetria"]
     if not pd.isna(assim):
         lado = "à esquerda (cauda de equipes com taxa baixa)" if assim < -0.5 else "à direita (cauda de equipes com taxa alta)" if assim > 0.5 else "aproximadamente simétrica"
@@ -82,7 +85,10 @@ with c2, st.container(border=True):
             x=alt.X("distrito:N", title="Distrito"), y=alt.Y(f"{col}:Q", title="Taxa de pergunta (%)", scale=alt.Scale(zero=False)),
             color=alt.Color("distrito:N", legend=None)),
         alt=f"Boxplot da taxa de {rotulo} por distrito")
-    st.caption("Caixa: do 1º ao 3º quartil, com a mediana no meio. Pontos fora das hastes (1,5 × IQR) são equipes atípicas.")
+    ui.legenda("a variação da taxa entre as equipes de cada distrito (um boxplot por distrito).",
+               "a caixa cobre a metade central das equipes (do 1º ao 3º quartil) e o traço é a mediana. Caixa baixa = distrito com taxas menores; "
+               "caixa alta e larga = equipes muito diferentes entre si.",
+               "pontos fora das hastes (1,5 × IQR) são equipes atípicas, candidatas a checagem.")
 
 # ---------------------------------------------------------------- 3 e 4: comparativos
 c3, c4 = st.columns(2)
@@ -96,6 +102,9 @@ with c3, st.container(border=True):
                  alt.Tooltip(f"stdev({col}):Q", title="Desvio padrão", format=".1f"), alt.Tooltip("count():Q", title="Equipes")])
     erro = alt.Chart(eq).mark_errorbar(extent="stdev", color="black").encode(x="distrito:N", y=alt.Y(f"{col}:Q", title=""))
     st.altair_chart(barras + erro, alt=f"Média e desvio padrão da taxa de {rotulo} por distrito")
+    ui.legenda("a taxa média das equipes de cada distrito; o traço preto vai de −1 a +1 desvio padrão.",
+               "compare a altura das barras entre distritos; traço longo = equipes do distrito são heterogêneas.",
+               "médias parecidas com traços longos não indicam diferença real entre distritos.")
 
 with c4, st.container(border=True):
     st.markdown("**4. Equipes por faixa de preenchimento**")
@@ -108,7 +117,9 @@ with c4, st.container(border=True):
                                                  scale=alt.Scale(range=["#d62728", "#ff7f0e", "#2ca02c"])),
             tooltip=["faixa", "equipes", alt.Tooltip("percentual:Q", format=".1f", title="%")]),
         alt=f"Gráfico de rosca com a frequência de equipes por faixa de {rotulo}")
-    st.caption("Mesmas faixas da função `fn_classificar_completude` do banco (critério ilustrativo, não meta oficial).")
+    ui.legenda("a divisão das equipes em três faixas de preenchimento (Baixa < 50%, Moderada 50–80%, Alta ≥ 80%); cada fatia é a fração de equipes.",
+               "fatia vermelha grande = muitas equipes precisando de apoio.",
+               "mesmas faixas da função `fn_classificar_completude` do banco; é critério ilustrativo, não meta oficial.")
 
 # ---------------------------------------------------------------- 5 e 6: correlacoes
 c5, c6 = st.columns(2)
@@ -126,6 +137,8 @@ with c5, st.container(border=True):
     reta = alt.Chart(eq).transform_regression(vx, vy).mark_line(color="black").encode(x=f"{vx}:Q", y=f"{vy}:Q")
     grafico = pontos + reta if "pearson" in r else pontos
     st.altair_chart(grafico, alt=f"Dispersão de {d.VARIAVEIS[vx]} contra {d.VARIAVEIS[vy]} por equipe, com reta de regressão")
+    ui.legenda("cada ponto é uma equipe, posicionada pelos dois indicadores escolhidos acima; a reta preta é o ajuste linear.",
+               "pontos acompanhando a reta subindo = as duas variáveis crescem juntas; descendo = uma cresce quando a outra cai; nuvem sem forma = sem relação.")
     if "pearson" in r:
         sig = "significativa" if r["p_pearson"] < 0.05 else "não significativa"
         st.caption(f"Pearson r = {formatar_dec(r['pearson'], 2)} ({d.forca(r['pearson'])}, {sig} a 5%, p {_p(r['p_pearson'])}); "
@@ -144,7 +157,9 @@ with c6, st.container(border=True):
                                                        text=alt.Text("r:Q", format=".2f"),
                                                        color=alt.condition("abs(datum.r) > 0.6", alt.value("white"), alt.value("black")))
     st.altair_chart((calor + texto).properties(height=340), alt="Mapa de calor das correlações entre as variáveis das equipes")
-    st.caption("Azul: as variáveis sobem juntas; vermelho: uma sobe e a outra desce. A diagonal é sempre 1.")
+    ui.legenda("a correlação (de −1 a +1) de cada variável com todas as outras; o número em cada quadrado é o coeficiente.",
+               "azul = as variáveis sobem juntas; vermelho = uma sobe e a outra desce; branco = sem relação. A diagonal é sempre 1 (a variável consigo mesma).",
+               "correlação não é causalidade.")
 
 # ---------------------------------------------------------------- 7: tendencia temporal
 with st.container(border=True):
@@ -164,6 +179,8 @@ with st.container(border=True):
         if t:
             direcao = "alta" if t["inclinacao"] > 0 else "queda"
             sig = "estatisticamente significativa" if t["p"] < 0.05 else "não significativa (pode ser oscilação)"
+            ui.legenda("a média e a mediana mensais da taxa entre as equipes; a faixa sombreada vai de −1 a +1 desvio padrão.",
+                       "linhas subindo = o preenchimento está melhorando ao longo dos meses; caindo = piorando; faixa larga = equipes muito diferentes entre si.")
             st.caption(f"Reta de tendência: {direcao} de {formatar_dec(abs(t['inclinacao']), 2)} p.p. por mês, {sig} a 5% "
                        f"(p {_p(t['p'])}, R² = {formatar_dec(t['r2'], 2)}). Por equipe e mês o n é pequeno: a faixa é larga.")
 

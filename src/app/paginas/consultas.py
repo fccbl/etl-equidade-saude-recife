@@ -31,6 +31,9 @@ with col1, st.container(border=True):
             x=alt.X("distrito_sanitario_codigo:N", title="Distrito sanitário"), y=alt.Y("total_atendimentos:Q", title="Atendimentos"),
             tooltip=["distrito_sanitario_codigo", "total_atendimentos", "total_equipes"]),
         alt="Total de atendimentos por distrito sanitário")
+    ui.legenda("o total de atendimentos registrados em cada distrito sanitário.",
+               "barra mais alta = distrito com mais atendimentos.",
+               "é volume, não qualidade: distritos com mais equipes têm mais atendimentos só por tamanho.")
 with col2, st.container(border=True):
     st.subheader("Pretos e pardos: observado × referência")
     longo = sel.melt(id_vars="distrito_sanitario_codigo",
@@ -42,6 +45,9 @@ with col2, st.container(border=True):
             x=alt.X("distrito_sanitario_codigo:N", title="Distrito sanitário"), y=alt.Y("pct:Q", title="% de pretos e pardos"),
             xOffset="medida:N", color=alt.Color("medida:N", title=None), tooltip=["distrito_sanitario_codigo", "medida", "pct"]),
         alt="Percentual de pretos e pardos observado e de referência, por distrito")
+    ui.legenda("para cada distrito, o % de pretos e pardos entre os atendimentos com raça/cor registrada (Observado) ao lado do % esperado pelo Censo (Referência).",
+               "se as duas barras são parecidas, o cadastro reflete a população; observado bem abaixo da referência sugere sub-registro de raça/cor.",
+               "diferença não prova viés: pode ser acaso (poucos atendimentos) ou diferença real entre quem procura a unidade e a população.")
     if sel["referencia_simulada"].any():
         st.caption("A referência de alguns distritos é simulada (sinalizado na coluna *Referência simulada* da tabela).")
 

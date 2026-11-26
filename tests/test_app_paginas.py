@@ -34,7 +34,7 @@ def test_visao_geral_funciona_em_todas_as_fontes():
         # a pagina mostra as unidades da PROPRIA fonte (o mock so e atualizado quando e regerado, depois do CNES)
         with obter_engine(fonte, "v2_leitura").connect() as con:
             esperado = con.execute(text("SELECT count(*) FROM unidade_saude")).scalar()
-        assert at.metric[0].value == formatar_int(esperado)
+        assert any(formatar_int(esperado) in m.value for m in at.metric)       # fonte publica: cartao de unidades; com atendimentos: 'equipes · unidades'
 
 
 def test_equidade_na_fonte_publica_explica_e_para():
@@ -182,3 +182,10 @@ def test_mapas_rodam_nas_fontes_com_e_sem_atendimentos():
     for fonte in ("mock", "api"):
         at = abrir("mapas.py", fonte)
         assert not at.exception, (fonte, [e.value for e in at.exception])
+
+
+def test_mapas_indicador_atendimentos_nao_duplica_coluna():
+    at = abrir("mapas.py", "mock")
+    at.session_state["mapa_indicador"] = "Atendimentos"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]

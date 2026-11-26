@@ -59,6 +59,8 @@ if st.session_state.get("ass_id"):
                                                  tooltip=list(resposta.tabela.columns))
             with st.container(border=True):
                 st.altair_chart(grafico, alt=f"{pergunta.titulo} ({rotulo})")
+                ui.legenda(f"a resposta à pergunta acima, em gráfico: **{rotulo}**.",
+                           "linha = evolução no tempo (suba = aumentou); barras = comparação entre itens (mais longa = maior valor). A tabela abaixo traz os mesmos números.")
         st.dataframe(resposta.tabela, hide_index=True, alt=f"Tabela da resposta: {pergunta.titulo}")
         exportar.botao_excel("Baixar Excel", {"Resposta": resposta.tabela}, f"assistente_{pergunta.id}", fonte, chave="ass_excel")
     st.caption(f"Fonte do dado: {pergunta.consulta} · fonte selecionada: {fonte}.")

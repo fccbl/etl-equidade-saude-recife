@@ -40,7 +40,9 @@ evento = st.dataframe(
     column_config={"Raça/cor": barra("Raça/cor"), "Deficiência": barra("Deficiência"), "Orientação (10+)": barra("Orientação (10+)"),
                    "Gênero (10+)": barra("Gênero (10+)"), "% atend. de ACS": st.column_config.NumberColumn(format="%.0f%%")},
     alt="Ranking das equipes de saúde da família pela taxa de preenchimento de raça/cor, deficiência, orientação e gênero")
-st.caption("Colunas de taxa de pergunta (Sim ou Não). Clique em uma linha para ver a evolução da equipe.")
+st.caption(":material/info: **O que mostra:** cada linha é uma equipe, ordenada da menor para a maior taxa de raça/cor; as barras são a parcela dos atendimentos "
+           "em que o campo foi perguntado (Sim ou Não). **Como ler:** barra cheia = campo perguntado quase sempre; barra curta = candidata a apoio. "
+           "Clique em uma linha para ver a evolução da equipe.")
 exportar.botao_excel("Baixar Excel (ranking filtrado)", sel[list(colunas)].rename(columns=colunas), "equipes", fonte, chave="eqp_excel")
 
 linhas = evento.selection.rows if evento and evento.selection else []
@@ -59,7 +61,9 @@ if linhas:
                 x=alt.X("mes:N", title="Mês"), y=alt.Y("taxa_pct:Q", title="Taxa de pergunta (%)", scale=alt.Scale(domain=[0, 100])),
                 color=alt.Color("campo:N", title="Campo"), tooltip=["mes", "campo", alt.Tooltip("taxa_pct:Q", format=".1f"), "n"]),
             alt=f"Evolução mensal da taxa de pergunta da equipe {e['nome_equipe']}")
-        st.caption("Por equipe e mês o n é pequeno (cerca de 8 a 25 atendimentos): leia a tendência, não cada ponto.")
+        ui.legenda("a taxa de pergunta mensal da equipe escolhida, uma linha por campo.",
+                   "linha subindo = a equipe está perguntando mais; caindo = menos. Compare com o restante do ranking acima.",
+                   "por equipe e mês o n é pequeno (cerca de 8 a 25 atendimentos): leia a tendência, não cada ponto.")
     # alerta de salto atipico: alta repentina merece checagem, nao elogio
     ori = longo[longo["campo"] == "Orientação (10+)"].set_index("mes")["taxa_pct"].dropna()
     if len(ori) >= 6 and ori.iloc[-3:].mean() - ori.iloc[:-3].mean() > 40:
