@@ -24,6 +24,8 @@ CSS = """
 [data-testid="stSidebarNav"] a, [data-testid="stSidebarNavLink"] { border-radius:8px; font-weight:500; }
 [data-testid="stSidebarNavLink"][aria-current="page"] { background:#fff; color:#4A1D8F; }
 h1 { font-size:1.6rem !important; }
+[data-testid="stSidebarHeader"] { height:auto; padding-top:1.2rem; padding-bottom:.4rem; }
+[data-testid="stSidebarLogo"] { height:4.6rem !important; max-width:100%; }
 .block-container { max-width:1150px; padding-top:2.2rem; }
 </style>
 """
