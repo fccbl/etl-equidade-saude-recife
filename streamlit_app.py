@@ -6,6 +6,8 @@ import streamlit as st
 
 st.set_page_config(page_title="EquiDados · Equidade em saúde", page_icon=":material/health_metrics:", layout="wide")
 
+from pathlib import Path  # noqa: E402
+
 from src.app import acesso, ui  # noqa: E402  (depois do set_page_config)
 from src.core import papeis  # noqa: E402
 from src.core.config import fonte_padrao, fontes_habilitadas, modulo_academico, validar_ambiente  # noqa: E402
@@ -16,6 +18,11 @@ except RuntimeError as erro:
     st.error(str(erro), icon=":material/gpp_bad:", title="Configuração insegura")
     st.stop()
 
+# Logo do projeto: coloque o arquivo em src/app/assets/logo.png (ou .svg). O logo.svg atual e provisorio (so o nome); troque pelo arquivo oficial mantendo o nome logo.*
+_LOGO = next((a for a in (Path(__file__).parent / "src/app/assets").glob("logo.*") if a.suffix.lower() in {".png", ".svg", ".jpg", ".jpeg", ".webp"}), None)
+if _LOGO:
+    st.logo(str(_LOGO), size="large", link="https://sites.google.com/cesar.school/equidados/sobre-o-projeto")
+
 usuario = acesso.usuario_atual()
 acesso.exigir_login(usuario)        # em producao: nada aparece antes do login e da autorizacao
 
@@ -24,7 +31,6 @@ AJUDA_FONTE = {"api": "Pública: CNES, IBGE e Dados Recife (sem atendimentos).",
                "pec": "PEC: dado real importado pelo administrador."}
 
 with st.sidebar:
-    st.markdown("### EquiDados")
     st.segmented_control(
         "Fonte de dados", options=fontes_habilitadas(), default=fonte_padrao(), required=True, key="fonte",
         bind="query-params", format_func=lambda f: {"api": "Pública", "mock": "Simulação", "pec": "PEC"}[f],
