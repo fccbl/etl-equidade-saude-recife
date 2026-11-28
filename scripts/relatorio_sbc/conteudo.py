@@ -216,9 +216,9 @@ BLOCOS = [
           "em árvores e seleção de variáveis feita apenas no treino. O alvo vale 1 em 23,5% das equipes-mês rotuladas (584 de 2.490), um desbalanceamento "
           "moderado que justifica usar AUC e métricas de ranking em vez de acurácia."),
     ("fig", "eda_correlacao.png", "Correlação de Pearson entre as variáveis do painel e o alvo.", 11),
-    ("p", "Por fim, a taxa de deficiência aparece plana (entre 8% e 10%) em todas as faixas etárias nesta versão dos dados sintéticos, o que não reproduz o "
-          "Censo 2022, em que a deficiência cresce de cerca de 3% nas crianças a mais de 50% depois dos 90 anos. É uma limitação conhecida, já "
-          "corrigida no gerador para a próxima versão dos parâmetros, e por isso a deficiência não é usada como alvo nem como variável preditora."),
+    ("p", "Por fim, a taxa de deficiência cresce com a idade nesta versão dos dados sintéticos (de 2,8% nos 0 a 9 anos a 29,7% a partir dos 60), na "
+          "mesma direção do Censo 2022, pois o gerador a sorteia pela faixa etária. Ainda assim, a deficiência não é usada como alvo nem como "
+          "variável preditora; incluí-la como contexto da equipe fica como trabalho futuro."),
 
     ("h2", "5.2. Validação cruzada e busca de hiperparâmetros"),
     ("p", "A Tabela 4 compara cada modelo com hiperparâmetros padrão e depois da busca. A busca ajuda muito a árvore de decisão (de 0,806 para 0,956, "
@@ -300,7 +300,7 @@ BLOCOS = [
     ("p", "<b>KPI justo.</b> O ajuste foi validado em simulação controlada, mas, no conjunto sintético, o contexto é parecido entre equipes e o ajuste muda "
           "pouco. Adotá-lo como KPI oficial deve depender de testar com o dado real. Além disso, escolher quais variáveis são “contexto” é uma decisão "
           "de gestão, não só técnica: descontar o distrito, por exemplo, esconderia diferenças territoriais que a gestão talvez queira enxergar."),
-    ("p", "<b>Deficiência.</b> Por ser plana por idade nesta versão dos dados, a deficiência foi mantida fora do alvo e das variáveis preditoras."),
+    ("p", "<b>Deficiência.</b> A deficiência foi mantida fora do alvo e das variáveis preditoras; usá-la como contexto da equipe, já que a taxa agora varia com a idade, é trabalho futuro."),
     ("p", "<b>Uso responsável.</b> O modelo e o KPI priorizam equipes para apoio e capacitação. Eles não devem avaliar profissionais individuais nem ser "
           "usados para punir; a lição de [Obermeyer et al. 2019] é que a definição do alvo e do proxy decide quem é beneficiado."),
 
