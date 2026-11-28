@@ -90,9 +90,9 @@ if lotes.empty:
     st.caption("Nenhum lote ainda.")
 else:
     st.dataframe(lotes, hide_index=True, alt="Histórico de lotes de importação", column_config={
-        "criado_em": st.column_config.DatetimeColumn("Recebido", format="DD/MM/YYYY HH:mm"),
-        "publicado_em": st.column_config.DatetimeColumn("Publicado", format="DD/MM/YYYY HH:mm"),
-        "revertido_em": st.column_config.DatetimeColumn("Revertido", format="DD/MM/YYYY HH:mm")})
+        "criado_em": st.column_config.DatetimeColumn("Recebido", format="DD/MM/YYYY HH:mm", timezone="America/Recife"),
+        "publicado_em": st.column_config.DatetimeColumn("Publicado", format="DD/MM/YYYY HH:mm", timezone="America/Recife"),
+        "revertido_em": st.column_config.DatetimeColumn("Revertido", format="DD/MM/YYYY HH:mm", timezone="America/Recife")})
     ativos = lotes[lotes["status"] == "publicado"]["id_lote"].tolist()
     if ativos:
         with st.container(horizontal=True, vertical_alignment="bottom"):

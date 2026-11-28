@@ -189,3 +189,12 @@ def test_mapas_indicador_atendimentos_nao_duplica_coluna():
     at.session_state["mapa_indicador"] = "Atendimentos"
     at.run()
     assert not at.exception, [e.value for e in at.exception]
+
+
+def test_datas_mostradas_no_fuso_de_recife():
+    """criado_em etc. vem do banco em UTC (timestamptz): toda coluna de data da tela tem que declarar o fuso de Recife."""
+    import re
+    from pathlib import Path
+    for f in (Path(__file__).resolve().parents[1] / "src" / "app" / "paginas").glob("*.py"):
+        for trecho in re.findall(r"DatetimeColumn\([^()]*\)", f.read_text(encoding="utf-8")):
+            assert 'timezone="America/Recife"' in trecho, f"{f.name}: {trecho}"

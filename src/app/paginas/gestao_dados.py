@@ -223,7 +223,7 @@ def aba_procedimentos():
         filtro = st.multiselect("Distrito", sorted(plano["distrito"].unique()), placeholder="Todos", key="pl_dist")
         st.dataframe(plano if not filtro else plano[plano["distrito"].isin(filtro)], hide_index=True,
                      column_config={"completude_raca_cor_pct": st.column_config.ProgressColumn("Raça/cor", min_value=0, max_value=100, format="%.0f%%"),
-                                    "gerado_em": st.column_config.DatetimeColumn("Gerado em", format="DD/MM/YYYY HH:mm")},
+                                    "gerado_em": st.column_config.DatetimeColumn("Gerado em", format="DD/MM/YYYY HH:mm", timezone="America/Recife")},
                      alt="Plano de capacitação das equipes por distrito")
 
 
@@ -279,7 +279,7 @@ def aba_triggers():
         st.caption("Sem registros.")
         return
     log = log.assign(dados_anteriores=log["dados_anteriores"].astype(str), dados_novos=log["dados_novos"].astype(str))
-    st.dataframe(log, hide_index=True, column_config={"registrado_em": st.column_config.DatetimeColumn("Quando", format="DD/MM/YYYY HH:mm:ss")},
+    st.dataframe(log, hide_index=True, column_config={"registrado_em": st.column_config.DatetimeColumn("Quando", format="DD/MM/YYYY HH:mm:ss", timezone="America/Recife")},
                  alt="Registros mais recentes do log de auditoria")
 
 
