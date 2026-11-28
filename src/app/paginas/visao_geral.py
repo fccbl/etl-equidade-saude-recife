@@ -117,7 +117,7 @@ with st.expander("Atualização dos dados públicos"):
         .rename(columns={"descricao": "Conjunto", "atualizado_em": "Verificado em", "idade_dias": "Idade (dias)", "limite_dias": "Limite (dias)",
                          "situacao": "Situação", "ultimo_status": "Última tentativa"}),
         hide_index=True, alt="Idade de cada conjunto de dados públicos e se está dentro do limite",
-        column_config={"Verificado em": st.column_config.DatetimeColumn(format="DD/MM/YYYY")})
+        column_config={"Verificado em": st.column_config.DatetimeColumn(format="DD/MM/YYYY", timezone="America/Recife")})
     st.caption("Idade = dias desde a última verificação bem-sucedida. O CNES é atualizado todo mês; o Censo 2022 e os limites dos distritos "
                "mudam raramente. A atualização roda de forma agendada (veja `.github/workflows/`) e reprova arquivos vazios ou incompletos "
                "antes de aceitá-los.")

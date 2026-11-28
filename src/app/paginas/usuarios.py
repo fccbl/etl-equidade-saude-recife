@@ -31,5 +31,5 @@ with st.form("novo_usuario", border=True, clear_on_submit=True):
 st.subheader("Usuários")
 dados = pd.DataFrame(G.listar(engine))
 st.dataframe(dados.rename(columns={"email": "E-mail", "papel": "Papel", "ativo": "Ativo", "criado_em": "Cadastrado em"}),
-             hide_index=True, column_config={"Cadastrado em": st.column_config.DatetimeColumn(format="DD/MM/YYYY HH:mm")},
+             hide_index=True, column_config={"Cadastrado em": st.column_config.DatetimeColumn(format="DD/MM/YYYY HH:mm", timezone="America/Recife")},
              alt="Usuários autorizados, com papel e situação")
