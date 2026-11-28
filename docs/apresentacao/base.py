@@ -112,6 +112,20 @@ class Deck:
             self.text(s, x, y + h + 0.12, w, 0.3, legenda, size=12, color=GREY, italic=True, align=PP_ALIGN.CENTER)
         return h
 
+    def figura(self, s, nome, x, y, w, legenda=None, max_h=None):
+        """Figura do relatorio (docs/relatorio/figuras), com largura w (reduz se passar de max_h). Devolve (largura, altura)."""
+        from PIL import Image
+        larg, alt = Image.open(FIG / nome).size
+        h = w * alt / larg
+        if max_h and h > max_h:
+            h, w = max_h, max_h * larg / alt
+        self.box(s, x - 0.08, y - 0.08, w + 0.16, h + 0.16, "D5DEE1")
+        self.box(s, x - 0.05, y - 0.05, w + 0.10, h + 0.10, WHITE)
+        s.shapes.add_picture(str(FIG / nome), Inches(x), Inches(y), Inches(w), Inches(h))
+        if legenda:
+            self.text(s, x, y + h + 0.15, w, 0.3, legenda, size=11, color=GREY, italic=True, align=PP_ALIGN.CENTER)
+        return w, h
+
     def imagem(self, s, caminho, x, y, w):
         return s.shapes.add_picture(str(caminho), Inches(x), Inches(y), Inches(w))
 
@@ -155,6 +169,26 @@ class Deck:
             dx = 0.95
         self.text(s, x + dx, y + 0.2, w - dx - 0.2, 0.55, titulo, size=tam_titulo, bold=True, color=DARK, anchor=MSO_ANCHOR.MIDDLE)
         self.text(s, x + 0.25, y + 0.95, w - 0.5, h - 1.05, corpo, size=tam_corpo, color=INK)
+
+    def lista(self, s, x, y, w, h, titulo, itens, cor=TEAL, escuro=False, tam=14):
+        """Caixa com titulo colorido e itens com marcador."""
+        self.box(s, x, y, w, h, DARK if escuro else MIST)
+        self.text(s, x + 0.3, y + 0.2, w - 0.6, 0.45, titulo, size=18, bold=True, color=GOLD if escuro else cor)
+        self.text(s, x + 0.3, y + 0.85, w - 0.6, h - 1.0, lines(itens), size=tam, color=WHITE if escuro else INK, bullets=True, space=8)
+
+    def fluxo(self, s, y, etapas, h=2.4, escuro_ultimo=False, tam=14):
+        """Etapas (titulo, texto) lado a lado, numeradas e ligadas por setas."""
+        n = len(etapas)
+        w = (11.9 - 0.3 * (n - 1)) / n
+        for i, (a, b) in enumerate(etapas):
+            x = 0.7 + i * (w + 0.3)
+            ult = escuro_ultimo and i == n - 1
+            self.box(s, x, y, w, h, DARK if ult else MIST)
+            self.badge(s, x + 0.2, y + 0.2, i + 1, CORAL if ult else TEAL)
+            self.text(s, x + 0.2, y + 0.95, w - 0.4, 0.5, a, size=18, bold=True, color=WHITE if ult else DARK)
+            self.text(s, x + 0.2, y + 1.45, w - 0.4, h - 1.5, b, size=tam, color=MIST if ult else INK)
+            if i < n - 1:
+                self.seta(s, x + w + 0.05, y + h / 2 - 0.15, 0.2, 0.3)
 
     def fechar(self, destino):
         destino = Path(destino)
