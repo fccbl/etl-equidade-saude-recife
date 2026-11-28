@@ -3,9 +3,9 @@
 As tabelas ("tab") sao montadas em gerar.py a partir dos CSVs de data/ml/resultados/ (numeros exatos, sem digitar)."""
 
 TITULO = "EquiDados: priorização de equipes de Saúde da Família pelo preenchimento de campos de equidade com aprendizado de máquina"
-AUTORES = ["Rodrigo Aguiar", "[COMPLETAR: nome e sobrenome dos demais integrantes]"]
+AUTORES = ["Anna Clara F.", "Fabiana Lima", "José Bruno", "Felipe Saraiva", "Rodrigo Aguiar"]   # da página Equipe do Google Sites
 INSTITUICAO = ["CESAR School", "Recife, PE — Brasil"]
-EMAILS = ["[COMPLETAR: e-mails dos integrantes]"]
+EMAILS = ["acfa2@cesar.school, fccbl@cesar.school, jbcv@cesar.school", "fsb@cesar.school, rja@cesar.school"]
 
 ABSTRACT = ("This paper presents EquiDados, a machine learning solution that helps the Recife Health Secretariat prioritize Family Health "
             "teams by how completely they record race/color, disability, sexual orientation and gender identity. We predict whether a team's "

@@ -5,7 +5,7 @@
 | **Disciplinas** | Machine Learning I e Projeto 3 (e Banco de Dados / Inferência Estatística, que usam o mesmo sistema) |
 | **Instituição** | CESAR School |
 | **Solução** | **EquiDados**: painel, API e modelos de ML de equidade em saúde na Atenção Primária do Recife |
-| **Membros (GitHub)** | Rodrigo Aguiar ([@Rodrigo300511](https://github.com/Rodrigo300511)) · _COMPLETAR: nome sobrenome (@usuario) dos demais integrantes_ |
+| **Membros (GitHub)** | Rodrigo Aguiar ([@Rodrigo300511](https://github.com/Rodrigo300511)) · Anna Clara F. · Fabiana Lima · José Bruno · Felipe Saraiva (nomes da [página Equipe](https://sites.google.com/cesar.school/equidados/equipe) do site do projeto) |
 | **Site do projeto** | https://sites.google.com/cesar.school/equidados/sobre-o-projeto |
 
 Painel e API de **equidade em saúde** para a Secretaria de Saúde do Recife: mede o preenchimento de raça/cor, deficiência, orientação sexual e identidade de gênero por Equipe de Saúde da Família, para priorizar capacitações. Projeto 3 da CESAR School.
