@@ -11,8 +11,6 @@ Seis apresentações de cerca de 10 minutos cada, no mesmo visual (logo oficial,
 | `04_Banco_Neon.pptx` | Professora | 10 | Esquemas, views, regras, segurança, migrações e Neon |
 | `05_Render_API_Aplicacao.pptx` | Professora | 10 | Serviços no Render, API, login, CI/CD e plano gratuito |
 
-`EquiDados_Apresentacao.pptx` é a versão antiga (menu em grupos); fica só como histórico.
-
 ## Pendências antes de apresentar
 - Integrantes: lidos da página Equipe do Google Sites (https://sites.google.com/cesar.school/equidados/equipe). "Anna Clara F." está abreviada no site: completar o sobrenome em `capa` (`base.py`).
 - Conferir os números citados se os dados forem regerados (`data/ml/resultados`, `docs/VALIDACAO_LOCAL.md`).
