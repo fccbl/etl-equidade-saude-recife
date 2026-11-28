@@ -43,7 +43,7 @@ Na barra lateral, escolha o usuário em "Entrar como". Como **analista** a pági
 | **Equidade e qualidade** | Aviso *Dados SINTÉTICOS* no topo. 54.406 atendimentos · raça/cor ~74,5% · deficiência ~76,3% · orientação e gênero (10+) ~47,6% e ~47,8% · recusa ~3,4%. Mapa muda ao trocar o indicador; distritos com n < 30 ficam cinza. |
 | **Equipes** | Faixas de raça/cor (≥ 30 atendimentos): Baixa 32 · Moderada 203 · Alta 180. Clicar numa linha abre a evolução mensal. |
 | **Risco** | Mês previsto 2026-09 · 83 de 415 equipes em risco alto · AUC ~0,96 · **AUC do controle negativo ~0,51** · texto dizendo que o modelo praticamente empata com a média histórica. |
-| **Validação** | 26 testes · 0 fora da tolerância · 0 rejeições (a 95% e a 99%). |
+| **Validação** | 26 testes · 1 fora da tolerância (Deficiência · Auditiva, p ≈ 0,04, esperado pelo acaso: 26 testes a 5% rejeitam ~1,3 por sorte) · os 4 testes globais (χ²) não rejeitam. A referência de deficiência respeita a idade (Censo 2022 por faixa etária). |
 | **Conciliação** | Bate 24 · Diferença conhecida 2 · Em aberto 2 · Método diferente 8 · Referência externa 4. Caixa "Perguntas para o professor" com o 71.401. |
 | **Metodologia** | Tabela de rastreabilidade (Etapa 04, aulas 9 e 10) e botões para baixar os scripts originais. |
 
@@ -114,3 +114,10 @@ Ficam com você:
 A v1 (`etl-equidade-saude-recife`) **já tem remote** (`fccbl/etl-equidade-saude-recife`) e, no commit dos dados brutos, os mesmos
 arquivos do CNES **com CPF de diretores clínicos, e-mails e telefones**. Se esse repositório for público, avalie remover esses dados
 dele também. A limpeza da v2 não afeta a v1.
+
+## Base sintética: o que a produção tem a mais que o gerador
+Em 22/11/2026 a base `mock` da produção recebeu ajustes feitos por scripts SQL fora do repositório (cópias dos valores antigos nos esquemas
+`ajuste_idade` e `ajuste_deficiencia`): idades redistribuídas e **deficiência sorteada pela taxa da faixa etária** (Censo 2022, SIDRA 10125).
+O gerador (`src/mock_service/gerador.py`) já sorteia a deficiência por faixa etária (parâmetros `aula09-2026.2`), mas **não reproduz a
+redistribuição de idades**: regerar a base com `python -m src.mock_service.carregar_mock` dá outra mistura de idades (média ~41,7 anos contra ~38,4 na produção).
+Não regere a base da produção sem antes refazer esse passo e testar numa branch do Neon.

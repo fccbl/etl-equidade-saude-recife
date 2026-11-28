@@ -109,3 +109,30 @@ def test_validacao_pela_view_equivale_a_validacao_direta(base):
     fichas = via_view[via_view["variavel"] == "Deficiência"]
     assert set(fichas["categoria"]) == {"Alguma deficiência", "Visual", "Auditiva", "Física", "Intelectual/Cognitiva"}
     assert glob["variavel"].str.contains("categorias da ficha").any()
+
+
+def test_deficiencia_cresce_com_a_idade_como_no_censo(base):
+    d = base.atendimentos
+    d = d[d["tem_deficiencia"].notna() & (d["idade"] >= 2)]
+    por_faixa = d.groupby(pd.cut(d["idade"], [1, 14, 39, 59, 79, 200]), observed=True)["tem_deficiencia"].apply(lambda s: s.astype(bool).mean())
+    assert por_faixa.is_monotonic_increasing, por_faixa.to_dict()
+    assert por_faixa.iloc[0] < 0.06 and por_faixa.iloc[-1] > 0.25          # ~3% ate os 14 anos; mais de 1 em 4 depois dos 80
+
+
+def test_taxa_de_deficiencia_por_idade_cobre_todas_as_idades():
+    from params import modelo_aula09 as P
+    t = P.taxa_deficiencia_da_idade(np.arange(0, 121))
+    assert (t > 0).all() and abs(t[0] - 7208 / 234639) < 1e-12 and abs(t[100] - 4021 / 7421) < 1e-12
+    assert P.VERSAO_PARAMETROS == "aula09-2026.2"
+
+
+def test_validacao_da_deficiencia_usa_a_referencia_da_idade(base):
+    # so idosos: a taxa esperada e a da faixa deles, nao os 8,39% do municipio inteiro
+    from params import modelo_aula09 as P
+    a = base.atendimentos
+    idosos = a[a["idade"] >= 70]
+    testes, _ = validar(idosos)
+    geral = testes[(testes["variavel"] == "Deficiência") & (testes["categoria"] == "Alguma deficiência")].iloc[0]
+    esperado = P.taxa_deficiencia_da_idade(idosos[idosos["tem_deficiencia"].notna()]["idade"]).mean()
+    assert geral["referencia"] == pytest.approx(esperado) and esperado > 0.2
+    assert geral["p_valor"] > 0.001 and geral["dentro_tolerancia"]

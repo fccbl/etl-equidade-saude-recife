@@ -46,3 +46,15 @@ def test_view_de_unidades_para_o_mapa_tem_coordenadas_do_recife(con, fonte):
     n, lat_min, lat_max, lon_min, lon_max, esf = linhas
     assert n > 400 and esf > 0
     assert -8.20 <= lat_min and lat_max <= -7.90 and -35.05 <= lon_min and lon_max <= -34.80      # so unidades dentro do Recife
+
+
+@pytest.mark.parametrize("fonte", ["api", "mock", "pec"])
+def test_view_pessoa_ficha_nao_expoe_identificadores_e_leitura_so_le(con, fonte):
+    colunas = {r[0] for r in con.execute(text(
+        "SELECT column_name FROM information_schema.columns WHERE table_schema = :s AND table_name = 'v_pessoa_ficha'"), {"s": fonte})}
+    assert {"id_pessoa", "raca_cor", "deficiencia_tipo", "microarea", "codigo_equipe", "ubs", "distrito_sanitario_codigo"} <= colunas
+    assert not colunas & {"cpf", "cns", "nome", "id_externo", "telefone", "email", "endereco"}
+    privilegios = {r[0] for r in con.execute(text(
+        "SELECT privilege_type FROM information_schema.role_table_grants "
+        "WHERE table_schema = :s AND table_name = 'v_pessoa_ficha' AND grantee = 'v2_leitura'"), {"s": fonte})}
+    assert privilegios == {"SELECT"}

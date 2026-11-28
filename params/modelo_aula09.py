@@ -10,7 +10,7 @@ Os dados sintetizados imitam PROPORCOES, nao pessoas (aula 9, slide 39).
 import numpy as np
 import pandas as pd
 
-VERSAO_PARAMETROS = "aula09-2026.1"
+VERSAO_PARAMETROS = "aula09-2026.2"   # .2: deficiencia sorteada pela taxa da faixa etaria (Censo 2022, SIDRA 10125)
 
 # --------------------------------------------------------------------------
 # Hipoteses nomeadas (aula 9, slide 15; H9 e nova da v2)
@@ -48,6 +48,26 @@ CENSO_RACA = {"Branca": 578413, "Preta": 182546, "Parda": 722555, "Amarela": 270
 POP_2_ANOS_OU_MAIS = 1_460_199
 POP_COM_DEFICIENCIA = 122_531
 P_DEFICIENCIA = POP_COM_DEFICIENCIA / POP_2_ANOS_OU_MAIS      # 8,39%
+# Censo 2022, SIDRA 10125, Recife: (idade minima, idade maxima, pessoas com deficiencia / populacao da faixa).
+# O Censo nao pergunta antes dos 2 anos: a faixa 0-14 usa a taxa de 2 a 14 (e o gerador so aplica de 2 anos em diante).
+TAXA_DEFICIENCIA_POR_IDADE = [
+    (0, 14, 7208 / 234639), (15, 19, 3861 / 95299), (20, 24, 4391 / 108834), (25, 29, 4442 / 110093),
+    (30, 34, 4252 / 112006), (35, 39, 4934 / 114996), (40, 44, 6711 / 118793), (45, 49, 8733 / 105431),
+    (50, 54, 10701 / 100486), (55, 59, 11343 / 93806), (60, 64, 13201 / 82654), (65, 69, 11164 / 64286),
+    (70, 74, 8976 / 47239), (75, 79, 7162 / 31378), (80, 84, 6814 / 21291), (85, 89, 4617 / 11547),
+    (90, 200, 4021 / 7421),
+]
+
+
+def taxa_deficiencia_da_idade(idades) -> np.ndarray:
+    """Taxa de deficiencia (0 a 1) da faixa etaria de cada idade, vetorizada."""
+    idades = np.asarray(idades)
+    taxa = np.zeros(len(idades), dtype=float)
+    for lo, hi, t in TAXA_DEFICIENCIA_POR_IDADE:
+        taxa[(idades >= lo) & (idades <= hi)] = t
+    return taxa
+
+
 # SIDRA 10127 (API usada pelo extrator; enxergar = 71.402). O relatorio de validacao
 # cita 71.401 (tabela 10133) - divergencia de 1 pessoa ainda nao comprovada.
 CENSO_DEFICIENCIA_TIPO = {
