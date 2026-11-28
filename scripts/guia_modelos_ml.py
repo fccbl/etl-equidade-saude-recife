@@ -173,7 +173,7 @@ def montar():
         "<font name='%s'>app.ml_execucao</font> e <font name='%s'>app.ml_predicao_equipe</font> (a execução também é registrada no MLflow)." % (F, F, F),
         "A página <b>Risco (ML)</b> só <b>lê</b> essa última execução (<font name='%s'>dados.ml_execucao</font> e <font name='%s'>dados.ml_predicoes</font>); nada é calculado na tela." % (F, F),
         "Conferido no banco de produção: execução de 22/11/2026, modelo <i>logit-1.0</i>, 415 equipes, 83 em risco alto, AUC 0,963, mesmas equipes e mesmo mês previsto (2026-09) dos resultados do notebook.",
-        "<b>Atenção</b>: a execução é anterior à migração 016 (versão dos dados aula09-2026.1). Depois do merge, rodar de novo o treino, a exportação do dataset e dos resultados.",
+        "<b>Atenção</b>: a migração 016 já está no main e o dataset, os resultados, os notebooks e o relatório foram regerados com a versão dos dados aula09-2026.2 (28/11/2026; os resultados de ML não mudaram). A execução gravada no banco (a que a página Risco lê) continua sendo a de 22/11 e só muda ao rodar o treino no banco de produção.",
         "O app não carrega o modelo do MLflow; usa previsões gravadas no Postgres. Isso evita depender do servidor MLflow em produção."])
 
     # ------------------------------------------------------------ modelo B
@@ -261,7 +261,7 @@ def montar():
         "Que o ML supera um método simples (a média histórica ganha).",
         "Que o KPI justo identifica equipes melhor que o bruto (validade preditiva igual; só é mais justo conceitualmente).",
         "Causalidade: importância por permutação não é causa; coeficiente de contexto não é efeito.",
-        "Que a execução atual reflete o banco de hoje (está em aula09-2026.1; refazer após o merge da migração 016).",
+        "Que a execução gravada no banco reflete o banco de hoje (é de 22/11, versão aula09-2026.1; o dataset e os resultados já estão em aula09-2026.2).",
         "Qualquer conclusão sobre pessoas: por equipe e mês há só 8 a 25 atendimentos."])
     S += [Paragraph("9. Checklist de validação (para conferir depois)", H1)]
     S += bullets([
