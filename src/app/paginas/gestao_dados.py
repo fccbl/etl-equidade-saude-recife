@@ -5,16 +5,16 @@ import pandas as pd
 import streamlit as st
 
 from src.app import gestao_dados as G
-from src.core.papeis import GERENCIAR_USUARIOS
+from src.core.papeis import GERENCIAR_DADOS
 
 usuario = st.session_state.get("usuario")
-if not usuario or not usuario.pode(GERENCIAR_USUARIOS):         # o banco reconfere a cada gravacao
-    st.error("Somente administradores podem alterar os dados.", icon=":material/lock:")
+if not usuario or not usuario.pode(GERENCIAR_DADOS):         # o banco reconfere a cada gravacao
+    st.error("Somente super administradores podem alterar os dados.", icon=":material/lock:")
     st.stop()
 admin = usuario.email
 
 st.info("Estas telas alteram **apenas os dados simulados** (schema `mock`). Os dados reais (CNES, IBGE, PEC) não podem ser editados aqui. "
-        "Toda gravação passa por funções do banco que conferem se você é administrador, e as mudanças ficam no log de auditoria.",
+        "Toda gravação passa por funções do banco que conferem se você é super administrador, e as mudanças ficam no log de auditoria.",
         icon=":material/science:")
 
 TRI = {None: "Não perguntado", True: "Sim", False: "Não"}

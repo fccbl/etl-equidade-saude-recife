@@ -35,10 +35,11 @@ with st.sidebar:
         "Fonte de dados", options=fontes_habilitadas(), default=fonte_padrao(), required=True, key="fonte",
         bind="query-params", format_func=lambda f: {"api": "Pública", "mock": "Simulação", "pec": "PEC"}[f],
         help=" ".join(AJUDA_FONTE[f] for f in fontes_habilitadas()))
-    st.toggle("Modo técnico", key="tecnico", bind="query-params",
-              help="Mostra as páginas de estudo e de consulta (estatística, SQL, validação). Para o dia a dia, deixe desligado.")
+    if usuario and usuario.pode(papeis.VER_TECNICO):                   # so o Super Admin ve a parte tecnica
+        st.toggle("Modo técnico", key="tecnico", bind="query-params",
+                  help="Mostra as páginas de estudo e de consulta (estatística, SQL, validação). Para o dia a dia, deixe desligado.")
     if usuario:
-        st.caption(f":material/person: {usuario.email} · {usuario.papel}")
+        st.caption(f":material/person: {usuario.email} · {papeis.ROTULOS.get(usuario.papel, usuario.papel)}")
         if acesso.email_logado():
             st.button("Sair", on_click=st.logout, icon=":material/logout:", width="stretch")
 
@@ -70,14 +71,14 @@ if modulo_academico():              # versao final: Validacao, Conciliacao e Ges
 administracao: list[st.Page] = []
 if usuario and usuario.pode(papeis.IMPORTAR_DADOS):
     administracao.append(pg("importar", "Importar dados", "upload_file", "Envio, validação e publicação de arquivos do PEC. Somente administradores."))
-if usuario and usuario.pode(papeis.GERENCIAR_USUARIOS) and "mock" in fontes_habilitadas() and modulo_academico():
+if usuario and usuario.pode(papeis.GERENCIAR_DADOS) and "mock" in fontes_habilitadas() and modulo_academico():
     administracao.append(pg("gestao_dados", "Gestão de dados", "edit_note", "CRUD de 4 tabelas, procedimentos, funções e triggers sobre os dados simulados. Somente administradores."))
 if usuario and usuario.pode(papeis.GERENCIAR_USUARIOS):
     administracao.append(pg("usuarios", "Usuários", "manage_accounts", "Cadastro de e-mails e papéis. Somente administradores."))
 
-# Administradores sempre veem o que administram; o modo tecnico (?tecnico=1) mostra as paginas de estudo e de consulta.
-modo_tecnico = st.session_state.get("tecnico", False)
-grupos: dict[str, list[st.Page]] = {"": principal}
+# Papeis: analista ve so o painel; admin (gerente) tambem importa dados; super_admin ve tudo, com o Modo tecnico (?tecnico=true).
+modo_tecnico = bool(usuario and usuario.pode(papeis.VER_TECNICO) and st.session_state.get("tecnico", False))
+grupos: dict[str, list[st.Page]] = {"Painel": principal}
 if modo_tecnico:
     grupos["Técnico"] = tecnicas
 if administracao:

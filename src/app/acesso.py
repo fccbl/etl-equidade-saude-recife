@@ -1,4 +1,4 @@
-"""Identidade e papel do usuario (analista ou admin).
+"""Identidade e papel do usuario (analista, admin ou super_admin).
 
 Producao: login OIDC (st.login) configurado em [auth] do secrets.toml; o papel vem de app.usuario_papel e o app
 exige login ANTES de mostrar qualquer pagina (portao em `exigir_login`).
@@ -27,7 +27,7 @@ class Usuario:
 
     @property
     def e_admin(self) -> bool:
-        return self.papel == papeis.ADMIN
+        return self.papel in (papeis.ADMIN, papeis.SUPER_ADMIN)
 
     def pode(self, permissao: str) -> bool:
         return papeis.pode(self.papel, permissao)
