@@ -46,7 +46,10 @@ barras = base.mark_bar().encode(y=alt.Y("taxa_pct:Q", title="Taxa de pergunta (%
 erro = base.mark_errorbar().encode(y=alt.Y("taxa_ic_baixo:Q", title=""), y2="taxa_ic_alto:Q")
 with st.container(border=True):
     st.altair_chart(barras + erro, alt="Taxa de pergunta de cada campo por tipo de profissional, com intervalo de confiança")
-    st.caption("O objetivo é entender onde o cadastro falha para apoiar a capacitação, não avaliar pessoas.")
+    ui.legenda("em que parcela dos atendimentos cada tipo de profissional (ACS, enfermeiro, médico) perguntou cada campo. "
+               "Cada grupo de barras é um campo; cada cor é um profissional; o traço fino é o intervalo de confiança de 95%.",
+               "barra mais alta = pergunta mais. Se os traços de duas barras não se sobrepõem, a diferença provavelmente não é acaso.",
+               "o objetivo é entender onde o cadastro falha para apoiar a capacitação, não avaliar pessoas.")
 
 # ---------------------------------------------------------------- por distrito (taxas, nao contagens)
 st.subheader("Por distrito sanitário")
@@ -72,7 +75,9 @@ col_mapa, col_tab = st.columns([1, 1.2])
 with col_mapa, st.container(border=True):
     st.pydeck_chart(mapa_distritos(dist_t, "taxa_pct", escolha, selecionados=escolhidos), height=380,
                     alt=f"Mapa dos distritos sanitários do Recife: {escolha}")
-    st.caption("Mais escuro = taxa maior. Cinza = n insuficiente." + (f" Referência: {referencia}" if referencia else ""))
+    ui.legenda(f"o indicador escolhido acima ({escolha.lower()}), pintado em cada distrito sanitário.",
+               "quanto mais escuro, maior a taxa. Cinza = poucos registros (n < 30), sem taxa confiável."
+               + (f" Referência: {referencia}" if referencia else ""))
 with col_tab, st.container(border=True):
     tabela = sel_dist[["distrito", "taxa_pct", "taxa_ic_baixo", "taxa_ic_alto", "n", "ok"]].copy()
     tabela["IC 95%"] = [f"{formatar_pct(a)} a {formatar_pct(b)}" for a, b in zip(tabela["taxa_ic_baixo"], tabela["taxa_ic_alto"])]
@@ -82,7 +87,9 @@ with col_tab, st.container(border=True):
         hide_index=True, column_config={"Taxa": st.column_config.NumberColumn(format="%.1f%%"),
                                         "n": st.column_config.NumberColumn("n (denominador)", format="%d")},
         alt=f"Taxa por distrito para o indicador {escolha}, com intervalo de confiança e denominador")
-    st.caption("Comparar distritos pela **taxa**, nunca pela contagem: distritos com mais equipes teriam mais registros só por tamanho.")
+    ui.legenda("a taxa de cada distrito, o intervalo de confiança de 95% (faixa provável do valor verdadeiro) e o n, o total de atendimentos que a taxa considera.",
+               "compare distritos pela taxa. Intervalos que se sobrepõem indicam diferença que pode ser só acaso.",
+               "nunca compare pela contagem: distritos com mais equipes teriam mais registros só por tamanho.")
 
 # ---------------------------------------------------------------- raca/cor por distrito (inconsistencias)
 st.subheader("Raça/cor registrada em cada distrito")
@@ -94,8 +101,9 @@ with st.container(border=True):
             x=alt.X("distrito:N", title="Distrito sanitário"), y=alt.Y("registros:Q", stack="normalize", title="% dos registros", axis=alt.Axis(format="%")),
             color=alt.Color("raca_cor:N", title="Raça/cor"), tooltip=["distrito", "raca_cor", "registros"]),
         alt="Distribuição de raça/cor registrada em cada distrito sanitário")
-    st.caption("Serve para achar inconsistência de cadastro: um distrito com proporção destoante (por exemplo, muitos registros "
-               "\"Amarela\") merece checagem na origem. É um alerta, não uma conclusão.")
+    ui.legenda("como se dividem os registros de raça/cor dentro de cada distrito (cada coluna soma 100%, cada cor é uma categoria).",
+               "compare o tamanho de cada faixa colorida entre distritos. Uma faixa destoante (por exemplo, muitos registros \"Amarela\") pede checagem do cadastro.",
+               "é um alerta de inconsistência, não uma conclusão sobre a população do distrito.")
 
 # ---------------------------------------------------------------- evolucao
 st.subheader("Evolução mensal")
@@ -117,6 +125,9 @@ with st.container(border=True):
             x=alt.X("mes:N", title="Mês"), y=alt.Y("taxa_pct:Q", title="Taxa de pergunta (%)", scale=alt.Scale(domain=[0, 100])),
             color=alt.Color("campo:N", title="Campo"), tooltip=["mes", "campo", alt.Tooltip("taxa_pct:Q", format=".1f"), "n"]),
         alt=f"Evolução mensal da taxa de pergunta de cada campo ({prof_sel.lower()})")
+    ui.legenda("como a taxa de pergunta de cada campo muda de mês para mês, para o profissional escolhido (use o filtro acima).",
+               "cada linha é um campo. Linha subindo = o campo está sendo perguntado em mais atendimentos; caindo = menos.",
+               "meses com poucos atendimentos (n < 30) ficam de fora; oscilações pequenas podem ser acaso.")
 
 with st.expander("Distribuição das categorias informadas"):
     st.caption("Contagens pequenas: use com cautela. Categorias raras variam muito de uma amostra para outra (aula 9).")

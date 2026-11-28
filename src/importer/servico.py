@@ -17,7 +17,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import IntegrityError
 
-from src.core.papeis import ADMIN
+from src.core.papeis import ADMIN, SUPER_ADMIN
 from src.importer import contrato as C
 from src.importer import validador as V
 
@@ -47,7 +47,7 @@ class LoteInvalido(ErroImportacao):
 def exigir_admin(con: Connection, email: str) -> None:
     papel = con.execute(text("SELECT papel, ativo FROM app.usuario_papel WHERE lower(email) = lower(:e)"),
                         {"e": email}).first()
-    if not papel or not papel.ativo or papel.papel != ADMIN:
+    if not papel or not papel.ativo or papel.papel not in (ADMIN, SUPER_ADMIN):
         raise PermissaoNegada("Somente administradores ativos podem importar dados.")
 
 

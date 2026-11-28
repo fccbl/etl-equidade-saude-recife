@@ -5,16 +5,16 @@ import pandas as pd
 import streamlit as st
 
 from src.app import gestao_dados as G
-from src.core.papeis import GERENCIAR_USUARIOS
+from src.core.papeis import GERENCIAR_DADOS
 
 usuario = st.session_state.get("usuario")
-if not usuario or not usuario.pode(GERENCIAR_USUARIOS):         # o banco reconfere a cada gravacao
-    st.error("Somente administradores podem alterar os dados.", icon=":material/lock:")
+if not usuario or not usuario.pode(GERENCIAR_DADOS):         # o banco reconfere a cada gravacao
+    st.error("Somente super administradores podem alterar os dados.", icon=":material/lock:")
     st.stop()
 admin = usuario.email
 
 st.info("Estas telas alteram **apenas os dados simulados** (schema `mock`). Os dados reais (CNES, IBGE, PEC) não podem ser editados aqui. "
-        "Toda gravação passa por funções do banco que conferem se você é administrador, e as mudanças ficam no log de auditoria.",
+        "Toda gravação passa por funções do banco que conferem se você é super administrador, e as mudanças ficam no log de auditoria.",
         icon=":material/science:")
 
 TRI = {None: "Não perguntado", True: "Sim", False: "Não"}
@@ -223,7 +223,7 @@ def aba_procedimentos():
         filtro = st.multiselect("Distrito", sorted(plano["distrito"].unique()), placeholder="Todos", key="pl_dist")
         st.dataframe(plano if not filtro else plano[plano["distrito"].isin(filtro)], hide_index=True,
                      column_config={"completude_raca_cor_pct": st.column_config.ProgressColumn("Raça/cor", min_value=0, max_value=100, format="%.0f%%"),
-                                    "gerado_em": st.column_config.DatetimeColumn("Gerado em", format="DD/MM/YYYY HH:mm")},
+                                    "gerado_em": st.column_config.DatetimeColumn("Gerado em", format="DD/MM/YYYY HH:mm", timezone="America/Recife")},
                      alt="Plano de capacitação das equipes por distrito")
 
 
@@ -279,7 +279,7 @@ def aba_triggers():
         st.caption("Sem registros.")
         return
     log = log.assign(dados_anteriores=log["dados_anteriores"].astype(str), dados_novos=log["dados_novos"].astype(str))
-    st.dataframe(log, hide_index=True, column_config={"registrado_em": st.column_config.DatetimeColumn("Quando", format="DD/MM/YYYY HH:mm:ss")},
+    st.dataframe(log, hide_index=True, column_config={"registrado_em": st.column_config.DatetimeColumn("Quando", format="DD/MM/YYYY HH:mm:ss", timezone="America/Recife")},
                  alt="Registros mais recentes do log de auditoria")
 
 

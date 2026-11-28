@@ -21,7 +21,7 @@ def abrir(pagina: str, fonte: str = "mock", **estado) -> AppTest:
     return at.run()
 
 
-@pytest.mark.parametrize("pagina", ["visao_geral.py", "equidade.py", "equipes.py", "metodologia.py"])
+@pytest.mark.parametrize("pagina", ["visao_geral.py", "equidade.py", "equipes.py", "estatistica.py", "metodologia.py"])
 def test_paginas_rodam_sem_excecao_na_fonte_mock(pagina):
     at = abrir(pagina)
     assert not at.exception, [e.value for e in at.exception]
@@ -34,7 +34,7 @@ def test_visao_geral_funciona_em_todas_as_fontes():
         # a pagina mostra as unidades da PROPRIA fonte (o mock so e atualizado quando e regerado, depois do CNES)
         with obter_engine(fonte, "v2_leitura").connect() as con:
             esperado = con.execute(text("SELECT count(*) FROM unidade_saude")).scalar()
-        assert at.metric[0].value == formatar_int(esperado)
+        assert any(formatar_int(esperado) in m.value for m in at.metric)       # fonte publica: cartao de unidades; com atendimentos: 'equipes · unidades'
 
 
 def test_equidade_na_fonte_publica_explica_e_para():
@@ -182,3 +182,19 @@ def test_mapas_rodam_nas_fontes_com_e_sem_atendimentos():
     for fonte in ("mock", "api"):
         at = abrir("mapas.py", fonte)
         assert not at.exception, (fonte, [e.value for e in at.exception])
+
+
+def test_mapas_indicador_atendimentos_nao_duplica_coluna():
+    at = abrir("mapas.py", "mock")
+    at.session_state["mapa_indicador"] = "Atendimentos"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+
+
+def test_datas_mostradas_no_fuso_de_recife():
+    """criado_em etc. vem do banco em UTC (timestamptz): toda coluna de data da tela tem que declarar o fuso de Recife."""
+    import re
+    from pathlib import Path
+    for f in (Path(__file__).resolve().parents[1] / "src" / "app" / "paginas").glob("*.py"):
+        for trecho in re.findall(r"DatetimeColumn\([^()]*\)", f.read_text(encoding="utf-8")):
+            assert 'timezone="America/Recife"' in trecho, f"{f.name}: {trecho}"

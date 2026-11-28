@@ -1,5 +1,13 @@
 # EquiDados v2 — Equidade em Saúde (Recife)
 
+| | |
+|---|---|
+| **Disciplinas** | Machine Learning I e Projeto 3 (e Banco de Dados / Inferência Estatística, que usam o mesmo sistema) |
+| **Instituição** | CESAR School |
+| **Solução** | **EquiDados**: painel, API e modelos de ML de equidade em saúde na Atenção Primária do Recife |
+| **Membros (GitHub)** | Rodrigo Aguiar ([@Rodrigo300511](https://github.com/Rodrigo300511)) · _COMPLETAR: nome sobrenome (@usuario) dos demais integrantes_ |
+| **Site do projeto** | https://sites.google.com/cesar.school/equidados/sobre-o-projeto |
+
 Painel e API de **equidade em saúde** para a Secretaria de Saúde do Recife: mede o preenchimento de raça/cor, deficiência, orientação sexual e identidade de gênero por Equipe de Saúde da Família, para priorizar capacitações. Projeto 3 da CESAR School.
 Esta é a **versão 2**, separada da v1: pasta, repositório git e banco próprios. A v1 (`etl-equidade-saude-recife`) permanece como entrega da disciplina e não é alterada por este projeto.
 
@@ -14,8 +22,41 @@ Esta é a **versão 2**, separada da v1: pasta, repositório git e banco própri
 | Importar dados reais do PEC | [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md) |
 | Usar a API de leitura e importação | [API de leitura (/v1)](#api-de-leitura-v1) |
 | Ver o plano original e as decisões | [docs/PLANO_V2.md](docs/PLANO_V2.md) |
+| Ver a análise exploratória (EDA) de ML | [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb) e [Machine Learning: como reproduzir](#machine-learning-como-reproduzir) |
 
 **Pontos de entrada do código:** `streamlit_app.py` (o app), `src/api/app.py` (a API), `src/db/migracoes/` (o banco, em ordem numérica), `src/etl/atualizar_api.py` (atualização dos dados públicos) e `src/ml/executar.py` (modelo de risco).
+
+## Machine Learning: como reproduzir
+Problema: **prever quais equipes de Saúde da Família terão baixo preenchimento (índice composto < 50%) no mês seguinte**, para priorizar apoio. Os dados são **sintéticos** (o dado real do PEC é sigiloso), gerados sobre as 415 equipes reais do CNES. É demonstração da técnica, não achado sobre o Recife.
+
+| Pasta / arquivo | O que tem |
+|---|---|
+| `notebooks/01_eda.ipynb` | EDA: dicionário, tratamento, estatísticas descritivas e 8 gráficos interpretados (já executado, com saídas) |
+| `notebooks/02_modelagem.ipynb` | Validação (holdout e validação cruzada temporais, por que não leave-one-out), KNN, árvore, Random Forest, AdaBoost, regressão logística e gradient boosting com Grid/Random Search, baselines, calibração e o **KPI justo** por equipe |
+| `data/ml/` | Dataset de ML: `atendimentos_mock.csv.gz` (uma linha por atendimento) e `painel_equipe_mes.csv` (equipe × mês, features e alvo) |
+| `src/ml/` | Painel equipe × mês, treino e avaliação (`modelo.py`), comparação de modelos (`comparar_modelos.py`), KPI justo (`kpi_justo.py`), rastreio no MLflow |
+| `app_ml/dashboard.py` | **Dashboard de ML offline** (sem banco): previsões com capacidade ajustável, modelos e métricas, KPI justo e métricas do Projeto 3, com filtros |
+| `streamlit_app.py` (página **Risco**) | Dashboard do aplicativo completo (precisa de banco) |
+| `docker-compose.yml` | Sobe MLflow, dashboard de ML e notebooks com um comando |
+| `docs/relatorio/` | Relatório no formato SBC (PDF e DOCX) e como regenerar |
+
+```powershell
+python -m venv venv; venv\Scripts\activate
+pip install -r requirements.txt -r requirements-ml.txt -r requirements-notebooks.txt
+python -m src.ml.exportar_dataset          # regenera data/ml/ (sem banco, usa data/bronze)
+jupyter lab notebooks/                      # 01_eda e 02_modelagem, sem banco
+python -m src.ml.comparar_modelos --mlflow  # compara os modelos e grava 3 experimentos no MLflow (~1 min)
+python -m src.ml.kpi_justo                  # KPI justo por equipe
+python -m src.ml.semear_mlflow             # treina e registra no MLflow local (sem banco)
+mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db   # ver experimentos e Model Registry
+```
+**Experimentos no MLflow** (`semear_mlflow` grava todos): `equidados-ml-1-validacao-cruzada`, `equidados-ml-2-busca-hiperparametros`, `equidados-ml-3-avaliacao-holdout`, `equidados-ml-4-kpi-justo` e `equidados-risco-baixo-preenchimento` (o pipeline da página Risco). O Model Registry guarda `equidados-risco-melhor` (o escolhido pela validação cruzada), `equidados-risco-logit` e `equidados-risco-hgb`.
+
+**Com Docker (recomendado, sem instalar Python):**
+```powershell
+docker compose up --build     # MLflow http://localhost:5000 · dashboard http://localhost:8501 · notebooks http://localhost:8888
+```
+Só o servidor MLflow: `docker build -f Dockerfile.mlflow -t equidados-mlflow . && docker run --rm -p 5000:5000 equidados-mlflow` (servidor MLflow já com o experimento, em http://localhost:5000).
 
 ## Ideia central
 O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dados:
@@ -30,7 +71,7 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 - Database **`equidade_v2`**, papel dono `v2_owner`. Não acessa nenhuma tabela da v1 (`neondb`).
 - Schemas: `api`, `mock`, `pec` (contrato idêntico) e `app` (fontes, usuários, lotes de importação).
 - O app consulta apenas as views `v_atendimentos`, `v_equipes`, `vw_equidade_distrital` e `vw_completude_por_equipe`.
-- Importação: só administradores (`app.usuario_papel`); o app lê somente **lotes ativos**; formato em [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md).
+- Importação: só `admin` (gerente) e `super_admin` (`app.usuario_papel`); o app lê somente **lotes ativos**; formato em [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md).
 - Regras no banco: `trg_limpar_dados_lgbtqiapn_menor_10` (pessoa), auditoria em `log_auditoria` (sem leitura para os papéis do app), `fn_classificar_completude`, `sp_atualizar_atendimento`, `sp_planejar_capacitacao_com_cursor`.
 - "Completude" de orientação/gênero = **taxa de pergunta** (Sim ou Não). "Não" é resposta válida (aula 9).
 - Papéis de grupo: `v2_leitura` (SELECT) e `v2_importador` (escrita em lotes).
@@ -42,7 +83,9 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 | Dados públicos (CNES, IBGE, Dados Recife) com validação, registro e alerta de defasagem | feito; workflows mensal e semanal |
 | Mock sintético e parâmetros estatísticos | feito |
 | App Streamlit: visão geral, equidade, equipes, risco, consultas, importação, usuários, validação, conciliação | feito, no ar no Render |
+| Consultas avançadas da Etapa 04 (anti join, full outer join, 2 subconsultas) com parâmetros e o SQL à vista | feito (página *Consultas avançadas*) |
 | Mapas (por distrito e por unidade), filtros em cascata, download em Excel, exemplo de importação e Assistente de perguntas (sem IA generativa) | feito (migrações 014 e 015 criam `v_unidades_mapa`) |
+| Estatística descritiva das equipes (média, mediana, moda, variância, desvio padrão, distribuições, correlações e tendência, com filtros) | feito (Etapa 06) |
 | Gestão de dados (CRUD de 4 tabelas, procedimentos, funções, trigger e auditoria, só administrador) | feito (Etapa 06) |
 | ML: equipes com risco de baixo preenchimento, com baselines e controle negativo | feito, com rastreio no MLflow |
 | Importação do PEC pelo administrador (validação, trava, reversão) | feito, pela tela e pela API |
@@ -112,7 +155,8 @@ Sem `mock` o seletor, o selo de dado sintético e as páginas dependentes somem.
 
 **Perfis no app.** Em produção o login é OIDC (`st.login`, `[auth]` no `.streamlit/secrets.toml`) e o papel vem de `app.usuario_papel`.
 Para testar localmente, defina `EQUIDADOS_MODO_DEV=1`: a barra lateral deixa escolher um e-mail cadastrado (**não é autenticação**).
-Cadastrar um administrador: `INSERT INTO app.usuario_papel (email, papel) VALUES ('fulano@exemplo.org', 'admin');`
+Três papéis: **analista** (só as 5 telas do painel), **admin** (gerente: painel + importar dados, sem a parte técnica) e **super_admin** (tudo: Modo técnico, Gestão de dados e Usuários).
+Cadastrar: `INSERT INTO app.usuario_papel (email, papel) VALUES ('fulano@exemplo.org', 'analista');` (ou `admin`, `super_admin`); o super_admin também cadastra pela página Usuários.
 
 Cenários do mock: `base`, `base_territorial` (raça/cor por distrito, Censo 2022), `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `sem_efeito_equipe` (controle negativo do ML) e `completo`.
 

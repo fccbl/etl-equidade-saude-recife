@@ -23,17 +23,17 @@ PASTA = Path("mlflow")
 TIPOS_CONFIAVEIS = ["numpy.dtype", "sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor"]
 
 
-def configurar():
-    """Aponta o MLflow para o destino local (ou MLFLOW_TRACKING_URI) e devolve o modulo mlflow."""
+def configurar(experimento: str = EXPERIMENTO):
+    """Aponta o MLflow para o destino local (ou MLFLOW_TRACKING_URI), ativa o experimento e devolve o modulo mlflow."""
     import mlflow
     uri, artefatos = os.environ.get("MLFLOW_TRACKING_URI"), None
     if not uri:                                      # padrao: SQLite e artefatos juntos, em ./mlflow
         PASTA.mkdir(exist_ok=True)
         uri, artefatos = f"sqlite:///{(PASTA / 'mlflow.db').as_posix()}", (PASTA / "artefatos").resolve().as_uri()
     mlflow.set_tracking_uri(uri)
-    if mlflow.get_experiment_by_name(EXPERIMENTO) is None:
-        mlflow.create_experiment(EXPERIMENTO, artifact_location=artefatos)
-    mlflow.set_experiment(EXPERIMENTO)
+    if mlflow.get_experiment_by_name(experimento) is None:
+        mlflow.create_experiment(experimento, artifact_location=artefatos)
+    mlflow.set_experiment(experimento)
     return mlflow
 
 

@@ -9,6 +9,11 @@ pytestmark = pytest.mark.skipif(not os.getenv("NEON_DATABASE_URL"), reason="sem 
 PAGINA = Path(__file__).resolve().parents[1] / "src" / "app" / "paginas" / "risco.py"
 
 
+@pytest.fixture(autouse=True)
+def sem_rede_do_mlflow(monkeypatch):
+    monkeypatch.setenv("MLFLOW_PUBLIC_URL", "")                    # estes testes nao dependem do servidor MLflow do Render
+
+
 def abrir(fonte: str) -> AppTest:
     at = AppTest.from_file(str(PAGINA), default_timeout=120)
     at.session_state["fonte"] = fonte
@@ -29,3 +34,18 @@ def test_pagina_de_risco_mostra_modelo_e_controle():
 def test_pagina_de_risco_na_fonte_publica_para():
     at = abrir("api")
     assert not at.exception and at.info and not at.metric
+
+
+def test_pagina_de_risco_mostra_o_rastreio_no_mlflow(monkeypatch):
+    from src.app import mlflow_rastreio as M
+
+    def sem_servidor(*a, **k):
+        raise TimeoutError("servidor dormindo")
+    monkeypatch.setenv("MLFLOW_PUBLIC_URL", "http://mlflow.teste")
+    monkeypatch.setattr(M, "_post", sem_servidor)
+    M.buscar_run.clear()
+    at = abrir("mock")
+    assert not at.exception, [e.value for e in at.exception]
+    assert "Rastreio no MLflow" in [s.value for s in at.subheader]
+    assert any("MLflow sem resposta" in (i.proto.title or "") for i in at.info)          # degrada com aviso, sem quebrar a pagina
+    assert at.metric                                                                      # o resto da pagina segue funcionando

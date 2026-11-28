@@ -12,13 +12,17 @@ tem_atendimentos = dados.total_atendimentos(fonte) > 0
 st.caption("Onde estão as unidades e como cada território preenche os campos de equidade. Escolha um filtro e o mapa "
            "**apaga o resto e aproxima do que foi escolhido**. Passe o mouse sobre o mapa para ver os valores.")
 LEGENDA = {"Baixa": "red", "Moderada": "orange", "Alta": "green", "Sem atendimentos": "gray"}
-aba_distritos, aba_unidades = st.tabs(["Por distrito sanitário", "Unidades de saúde"])
+visao = st.segmented_control("Ver", ["Por distrito sanitário", "Unidades de saúde"], default="Por distrito sanitário", required=True,
+                             key="mapa_visao", label_visibility="collapsed")
+aba_distritos, aba_unidades = st.container(), st.container()
 
 # ---------------------------------------------------------------- por distrito
 with aba_distritos:
-    if not tem_atendimentos:
+    if visao != "Por distrito sanitário":
+        pass
+    elif not tem_atendimentos:
         st.info("A fonte pública não tem atendimentos. Escolha **Simulação** ou **PEC** na barra lateral para ver os indicadores "
-                "por distrito. O mapa das unidades (outra aba) funciona nesta fonte.", icon=":material/info:")
+                "por distrito. O mapa das unidades (outra visão) funciona nesta fonte.", icon=":material/info:")
     else:
         d = dados.equidade_distrital(fonte)
         indicadores = {
@@ -39,15 +43,20 @@ with aba_distritos:
         with col_mapa, st.container(border=True):
             st.pydeck_chart(mapa_distritos(dm, coluna, escolha, formato, altura=480, selecionados=escolhidos), height=480,
                             alt=f"Mapa dos distritos sanitários do Recife: {escolha}")
-            st.caption(dica + " Cinza = n insuficiente. Distritos fora do filtro ficam apagados.")
+            ui.legenda(f"o indicador **{escolha}** em cada distrito sanitário. {dica}",
+                       "quanto mais escuro, maior o valor; passe o mouse sobre o distrito para ver o número exato. A tabela ao lado traz os mesmos valores.",
+                       "cinza = menos de 30 atendimentos (n insuficiente); distritos fora do filtro ficam apagados.")
         with col_tab, st.container(border=True):
-            tabela = sel[["distrito_sanitario_codigo", coluna, "total_atendimentos"]].rename(
-                columns={"distrito_sanitario_codigo": "Distrito", coluna: escolha, "total_atendimentos": "Atendimentos"})
+            # Se o indicador escolhido ja e o volume, nao repete a coluna (nomes duplicados quebram o st.dataframe).
+            colunas = ["distrito_sanitario_codigo", coluna] + ([] if coluna == "total_atendimentos" else ["total_atendimentos"])
+            tabela = sel[colunas].rename(columns={"distrito_sanitario_codigo": "Distrito", coluna: escolha, "total_atendimentos": "Atendimentos"})
             st.dataframe(tabela, hide_index=True, alt=f"Valores de {escolha} por distrito")
             exportar.botao_excel("Baixar Excel", tabela, "mapa_distritos", fonte, chave="mapa_d_excel")
 
 # ---------------------------------------------------------------- por unidade
 with aba_unidades:
+    if visao != "Unidades de saúde":
+        st.stop()
     un = dados.unidades_mapa(fonte)
     if un.empty:
         st.info("Nenhuma unidade com coordenadas nesta fonte.", icon=":material/location_off:")
@@ -89,8 +98,10 @@ with aba_unidades:
             st.pydeck_chart(mapa_unidades(vista, aproximar=ativo), height=520,
                             alt="Mapa das unidades de saúde do Recife, coloridas pela faixa de preenchimento de raça/cor")
         st.markdown("  ".join(f":{cor}[●] {nome}" for nome, cor in LEGENDA.items()))
-        st.caption("Cor = faixa de preenchimento de raça/cor da unidade (média das equipes, ponderada por atendimentos). "
-                   "Tamanho = atendimentos.")
+        ui.legenda("cada ponto é uma unidade de saúde. A cor é a faixa de preenchimento de raça/cor (Baixa < 50%, Moderada < 80%, Alta ≥ 80%) "
+                   "e o tamanho é o volume de atendimentos.",
+                   "procure pontos vermelhos grandes: são unidades com muito atendimento e pouco preenchimento, as melhores candidatas a apoio.",
+                   "a faixa é a média das equipes da unidade, ponderada por atendimentos; é um critério ilustrativo, não meta oficial.")
     tabela_u = vista[["cnes", "unidade", "bairro", "distrito", "equipes_esf", "atendimentos", "completude", "faixa"]].rename(columns={
         "cnes": "CNES", "unidade": "Unidade", "bairro": "Bairro", "distrito": "Distrito", "equipes_esf": "Equipes ESF",
         "atendimentos": "Atendimentos", "completude": "Raça/cor (%)", "faixa": "Faixa"})

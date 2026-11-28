@@ -3,15 +3,16 @@ import streamlit as st
 
 from src.app import gestao_usuarios as G
 from src.core.datasource import obter_engine
-from src.core.papeis import ADMIN, ANALISTA, GERENCIAR_USUARIOS
+from src.core.papeis import ADMIN, ANALISTA, GERENCIAR_USUARIOS, SUPER_ADMIN
 
 usuario = st.session_state.get("usuario")
 if not usuario or not usuario.pode(GERENCIAR_USUARIOS):        # o banco reconfere a cada gravacao
-    st.error("Somente administradores podem gerenciar usuários.", icon=":material/lock:")
+    st.error("Somente super administradores podem gerenciar usuários.", icon=":material/lock:")
     st.stop()
 
 engine = obter_engine("pec", "v2_importador")
-ROTULO = {ANALISTA: "Analista (só consulta)", ADMIN: "Administrador (consulta, importa e gerencia usuários)"}
+ROTULO = {ANALISTA: "Analista (só consulta o painel)", ADMIN: "Admin (gerente: consulta e importa dados)",
+          SUPER_ADMIN: "Super Admin (tudo: parte técnica, gestão de dados e usuários)"}
 
 st.caption("Só quem está nesta lista, e ativo, entra no sistema. Cada alteração fica registrada com o nome de quem a fez.")
 
@@ -30,5 +31,5 @@ with st.form("novo_usuario", border=True, clear_on_submit=True):
 st.subheader("Usuários")
 dados = pd.DataFrame(G.listar(engine))
 st.dataframe(dados.rename(columns={"email": "E-mail", "papel": "Papel", "ativo": "Ativo", "criado_em": "Cadastrado em"}),
-             hide_index=True, column_config={"Cadastrado em": st.column_config.DatetimeColumn(format="DD/MM/YYYY HH:mm")},
+             hide_index=True, column_config={"Cadastrado em": st.column_config.DatetimeColumn(format="DD/MM/YYYY HH:mm", timezone="America/Recife")},
              alt="Usuários autorizados, com papel e situação")

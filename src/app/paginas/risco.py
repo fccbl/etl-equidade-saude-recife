@@ -2,7 +2,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from src.app import dados, exportar, filtros, ui
+from src.app import dados, exportar, filtros, mlflow_rastreio, ui
 from src.app.estatistica import formatar_dec, formatar_int
 
 fonte = ui.fonte_atual()
@@ -55,6 +55,9 @@ else:
             icon=":material/insights:", title="O que o modelo acrescenta")
 
 st.subheader("Quais equipes priorizar")
+st.caption(":material/info: **O que mostra:** as equipes de Saúde da Família ordenadas pela probabilidade de terem **baixo preenchimento** (índice < 50%) no mês previsto. "
+           "**Como ler:** a barra é a probabilidade estimada pelo modelo (quanto mais cheia, maior o risco); *Índice no último mês* é o preenchimento atual; "
+           "*Risco alto* marca as equipes que cabem na capacidade de apoio. **Cuidado:** é uma priorização, não um diagnóstico: o apoio vale para a equipe, não para pessoas.")
 vista = filtros.cascata(pred, [("Distrito", "distrito"), ("Unidade", "unidade"), ("Equipe", "nome_equipe")], "risco")
 somente_alto = st.toggle("Somente risco alto", value=True, key="risco_alto")
 if somente_alto:
@@ -75,6 +78,10 @@ with st.container(horizontal=True):
                          f"risco_{ex['mes_previsto']}", fonte, chave="risco_excel")
 
 st.subheader("Quão bem o modelo funciona")
+st.caption(":material/info: **O que mostra:** o modelo e três referências simples comparados no teste (meses depois do treino). "
+           "**Como ler:** *AUC* 1,0 = separa perfeitamente quem terá baixo preenchimento, 0,5 = acaso; *Revocação* = fração das equipes baixas captadas pelas sinalizadas; "
+           "*Precisão* = fração das sinalizadas que de fato ficam baixas; *Brier* menor = probabilidades mais bem calibradas. "
+           "**Cuidado:** se o modelo não supera a *Média histórica*, olhar o histórico da equipe já basta.")
 tabela = met.rename(columns={
     "modelo": "Modelo / referência", "auc": "AUC", "pr_auc": "AUC precisão-revocação", recall_col: f"Revocação (top {cap}%)",
     prec_col: f"Precisão (top {cap}%)", "brier": "Brier"})[["Modelo / referência", "AUC", "AUC precisão-revocação",
@@ -91,7 +98,43 @@ with st.container(border=True):
     st.altair_chart(alt.Chart(imp).mark_bar().encode(
         y=alt.Y("variavel:N", sort="-x", title=None), x=alt.X("queda_auc:Q", title="Queda de AUC"),
         tooltip=["variavel", alt.Tooltip("queda_auc:Q", format=".4f")]), alt="Importância das variáveis do modelo por permutação")
-    st.caption("`*_hist` = média da equipe até o mês; `acs_hist` = proporção de atendimentos de ACS. Importância não é causa.")
+    ui.legenda("quanto o AUC do modelo cai quando uma variável é embaralhada; as variáveis são as informações que o modelo usa.",
+               "barra mais longa = variável de que o modelo mais depende. `*_hist` = média da equipe até o mês; `acs_hist` = proporção de atendimentos de ACS.",
+               "importância não é causa.")
+
+st.subheader("Rastreio no MLflow")
+base_ml = mlflow_rastreio.url_base()
+if base_ml:
+    with st.spinner("Consultando o MLflow (se o servidor estiver dormindo, leva até 1 minuto para acordar)…"):
+        run_ml = mlflow_rastreio.buscar_run(base_ml, fonte, ex["mes_previsto"])
+    st.caption(":material/info: **O que mostra:** os mesmos números desta página, lidos do servidor MLflow, onde o treino fica registrado "
+               "(parâmetros, métricas, gráficos e o modelo no Model Registry). **Como ler:** a coluna *Confere* marca os valores iguais nos dois lugares. "
+               "**Cuidado:** o servidor gratuito dorme; se não responder, use os links abaixo e aguarde cerca de um minuto.")
+    if run_ml:
+        valores = {"AUC": principal["auc"], "AUC precisão-revocação": principal["pr_auc"], "Revocação (top da capacidade)": principal[recall_col],
+                   "Precisão (top da capacidade)": principal[prec_col], "Brier": principal["brier"],
+                   "Prevalência no teste": float(ex["prevalencia_teste"]), "AUC no controle negativo": ctrl["auc_media"] if ctrl else None}
+        comp = pd.DataFrame(mlflow_rastreio.comparar(valores, run_ml))
+        if comp.empty:
+            st.info("O run foi encontrado, mas sem métricas comparáveis.", icon=":material/help:")
+        else:
+            todos = bool(comp["Confere"].all())
+            (st.success if todos else st.warning)(
+                f"Run **{run_ml.nome}** encontrado no MLflow: {'todas as métricas conferem' if todos else 'há métricas diferentes (o treino foi refeito?)'}.",
+                icon=":material/check_circle:" if todos else ":material/difference:")
+            st.dataframe(comp, hide_index=True, alt="Métricas desta tela comparadas com as registradas no MLflow",
+                         column_config={"Nesta tela": st.column_config.NumberColumn(format="%.3f"), "No MLflow": st.column_config.NumberColumn(format="%.3f"),
+                                        "Confere": st.column_config.CheckboxColumn(disabled=True)})
+            versao_ml = run_ml.parametros.get("versao_parametros")
+            if versao_ml:
+                st.caption(f"Versão dos dados do treino registrado: {versao_ml}.")
+    else:
+        st.info("Não consegui ler o MLflow agora (o servidor pode estar acordando, ou ainda não tem este treino). Ele já foi chamado: "
+                "espere alguns segundos e tente de novo.", icon=":material/cloud_off:", title="MLflow sem resposta")
+        st.button("Tentar de novo", icon=":material/refresh:", key="mlflow_de_novo")
+    with st.container(horizontal=True):
+        for rotulo, destino in mlflow_rastreio.links(base_ml, run_ml).items():
+            st.link_button(rotulo, destino, icon=":material/open_in_new:")
 
 with st.expander("Como funciona e quais os limites"):
     st.markdown(

@@ -38,7 +38,7 @@ def ambiente():
     dono = obter_engine("api")
     _limpar(dono)
     with dono.begin() as c:
-        c.execute(text("INSERT INTO app.usuario_papel (email, papel) VALUES (:a, 'admin'), (:n, 'analista')"), {"a": ADM, "n": ANA})
+        c.execute(text("INSERT INTO app.usuario_papel (email, papel) VALUES (:a, 'super_admin'), (:n, 'analista')"), {"a": ADM, "n": ANA})
     yield dono
     _limpar(dono)
 

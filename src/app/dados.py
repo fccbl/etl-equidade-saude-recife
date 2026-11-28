@@ -187,6 +187,19 @@ def equipes_por_profissional(fonte: str) -> pd.DataFrame:
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
+def equipe_mes(fonte: str) -> pd.DataFrame:
+    """Contagens por equipe ESF ativa e mes (base da pagina Estatistica: medidas, distribuicoes e correlacoes)."""
+    return _ler(fonte, f"""
+        SELECT a.codigo_equipe, e.nome_equipe, a.distrito_sanitario_codigo AS distrito,
+               to_char(date_trunc('month', a.data_atendimento), 'YYYY-MM') AS mes, {_AGREGADOS},
+               count(*) FILTER (WHERE a.profissional_tipo = 'ACS') AS atend_acs,
+               count(*) FILTER (WHERE a.idade >= 60) AS atend_idosos
+        FROM v_atendimentos a JOIN v_equipes e ON e.codigo_equipe = a.codigo_equipe
+        WHERE e.tipo_equipe LIKE 'ESF%' AND a.distrito_sanitario_codigo IS NOT NULL
+        GROUP BY 1, 2, 3, 4 ORDER BY 1, 4""")
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
 def atendimentos_para_validacao(fonte: str) -> pd.DataFrame:
     """Colunas minimas de v_atendimentos para a validacao estatistica (nivel de pessoa/atendimento)."""
     return _ler(fonte, """

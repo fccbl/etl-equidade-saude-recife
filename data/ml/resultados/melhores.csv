@@ -1,0 +1,7 @@
+modelo,familia,busca,combinacoes,params,auc_cv,auc_cv_desvio,pr_auc_cv
+Regressão logística,extra,grid,5,"{""C"": 0.01}",0.9648639040667869,0.001063530270537838,0.9058396274073622
+Random Forest,lista,random,15,"{""n_estimators"": 100, ""min_samples_leaf"": 20, ""max_features"": 0.5, ""max_depth"": 3}",0.9645927451409403,0.00034857481756685025,0.9058915740413934
+AdaBoost,lista,random,10,"{""n_estimators"": 200, ""learning_rate"": 0.03, ""estimator__max_depth"": 2}",0.963540319126099,0.0005993889401108884,0.904870367072513
+KNN,lista,grid,20,"{""n_neighbors"": 81, ""p"": 1, ""weights"": ""distance""}",0.9633107912178218,0.0002537065783007722,0.9005000831980401
+Gradient boosting,extra,random,10,"{""min_samples_leaf"": 20, ""max_iter"": 100, ""max_depth"": 3, ""learning_rate"": 0.03}",0.963163540381649,0.0024933453938914625,0.9034238369864593
+Árvore de Decisão,lista,grid,15,"{""max_depth"": 3, ""min_samples_leaf"": 20}",0.9557432519873844,0.00025288923791605265,0.8619916847168044
