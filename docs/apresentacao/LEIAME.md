@@ -14,7 +14,7 @@ Seis apresentações de cerca de 10 minutos cada, no mesmo visual (logo oficial,
 `EquiDados_Apresentacao.pptx` é a versão antiga (menu em grupos); fica só como histórico.
 
 ## Pendências antes de apresentar
-- Integrantes: o texto `Integrantes: COMPLETAR` está na capa de cada deck (função `capa` em `base.py`).
+- Integrantes: lidos da página Equipe do Google Sites (https://sites.google.com/cesar.school/equidados/equipe). "Anna Clara F." está abreviada no site: completar o sobrenome em `capa` (`base.py`).
 - Conferir os números citados se os dados forem regerados (`data/ml/resultados`, `docs/VALIDACAO_LOCAL.md`).
 
 ## Regenerar

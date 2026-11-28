@@ -148,7 +148,7 @@ class Deck:
         s.notes_slide.notes_text_frame.text = notas
         return s
 
-    def capa(self, titulo, subtitulo, linha, notas, integrantes="Integrantes: COMPLETAR"):
+    def capa(self, titulo, subtitulo, linha, notas, integrantes="Anna Clara F. · Fabiana Lima · José Bruno · Felipe Saraiva · Rodrigo Aguiar"):
         s = self.novo(None, notas, capa=True)
         self.box(s, 9.8, -1.6, 5.2, 5.2, TEAL, MSO_SHAPE.OVAL)
         self.box(s, 11.0, 4.6, 3.4, 3.4, CORAL, MSO_SHAPE.OVAL)
