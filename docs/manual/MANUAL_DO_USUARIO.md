@@ -1,0 +1,170 @@
+# EquiDados: manual do usuário
+
+Equidade em saúde no Recife. Como usar o painel e os demais sites do projeto.
+
+## 1. Para que serve
+
+O EquiDados mostra **onde o cadastro de saúde está incompleto** nos campos de raça/cor, deficiência, orientação sexual e identidade de gênero, e quais equipes de Saúde da Família precisam de apoio. A ideia é priorizar capacitação de **equipes**, nunca avaliar pessoas.
+
+Importante: hoje o sistema usa **dados simulados**, calibrados com dados públicos (CNES, Censo 2022). Eles não são estatística do Recife. Quando o Sistema PEC enviar um lote real, os mesmos painéis passam a mostrar o dado real.
+
+## 2. Os sites e para que cada um serve
+
+| Site | Endereço | Para quem | O que faz |
+|---|---|---|---|
+| **Painel EquiDados** | https://equidados-app.onrender.com | Equipe da Secretaria (com login) | Painel completo: 5 telas, mapas, previsão de risco e importação do PEC |
+| **Site do cliente** | https://equidados-web.onrender.com | Qualquer pessoa, sem login | Versão simples, só de leitura, com os números principais |
+| **API** | https://equidados-api.onrender.com/docs | Quem integra sistemas (equipe técnica) | Entrega os dados em formato de máquina |
+| **MLflow** | https://equidados-mlflow.onrender.com | Equipe técnica e professores | Registro dos experimentos de Machine Learning |
+| **Site do projeto** | https://sites.google.com/cesar.school/equidados/sobre-o-projeto | Qualquer pessoa | Apresenta o projeto e a equipe |
+
+**Dica:** os serviços usam um plano gratuito e "dormem" quando ficam parados. Na primeira visita, a página pode levar **cerca de 1 minuto** para abrir. Espere e não clique de novo.
+
+## 3. Quem pode fazer o quê
+
+| | Analista | Administrador | Super administrador |
+|---|---|---|---|
+| Ver as 5 telas do painel | sim | sim | sim |
+| Importar dados do PEC | não | sim | sim |
+| Gerenciar usuários | não | não | sim |
+| Modo técnico (estatística, consultas, validação) | não | não | sim |
+
+O super administrador é a equipe responsável pelo sistema. Quem define quem entra e com qual perfil é ele.
+
+## 4. Painel EquiDados
+
+### 4.1 Como entrar
+1. Abra https://equidados-app.onrender.com.
+2. Clique em **Entrar** e escolha a sua conta Google institucional.
+3. Se a sua conta estiver cadastrada, o painel abre. Se aparecer "A conta ... não está autorizada", peça a um administrador do projeto para cadastrar o seu e-mail.
+
+Para sair, use o botão **Sair** na barra lateral, abaixo do seu e-mail.
+
+![Tela de entrada](img/app_login.png)
+
+### 4.2 A barra lateral
+- **Menu:** as telas do painel, listadas abaixo.
+- **Fonte de dados:** escolhe de onde vêm os números: **Pública** (CNES, IBGE: território e população, sem atendimentos), **Simulação** (dados sintéticos de atendimentos) ou **PEC** (dado real, quando houver). Quando o dado é simulado, um aviso **"Dados SINTÉTICOS"** aparece no topo de todas as telas.
+- **Modo técnico:** aparece só para o super administrador.
+- Seu e-mail e perfil, e o botão **Sair**.
+
+### 4.3 Como ler as telas
+Cada tela traz um texto curto de **"O que mostra"** e **"Como ler"**. Duas regras valem para todas:
+- Compare locais pela **taxa** (percentual), não pela contagem.
+- Taxas calculadas com **poucos atendimentos** (menos de 30) aparecem marcadas como instáveis ou em cinza. Não tire conclusões delas.
+
+As **faixas de preenchimento** são as mesmas em todo o painel: **Baixa** (abaixo de 50%), **Moderada** (de 50% a menos de 80%) e **Alta** (80% ou mais).
+
+### 4.4 Visão geral
+Mostra o resumo do preenchimento por **distrito sanitário**, com barras (barra mais cheia = melhor preenchimento) e a base do território: unidades de saúde, equipes, população por raça/cor (Censo 2022) e pessoas com deficiência. Comece por aqui.
+
+![Visão geral](../apresentacao/gerador/img/visao_geral.png)
+
+### 4.5 Equidade e qualidade
+Mostra a **taxa de pergunta** de cada campo (raça/cor, deficiência, orientação e gênero): quantos atendimentos tiveram o campo perguntado. Dá para ver por tipo de profissional (ACS, enfermeiro, médico), por distrito e mês a mês. Use o seletor **Indicador** para trocar o campo. No fim da tela, **Baixar Excel** salva todas as tabelas.
+
+![Equidade e qualidade](../apresentacao/gerador/img/equidade.png)
+
+### 4.6 Mapas
+Duas visões, no seletor **Ver**:
+- **Por distrito sanitário:** o Recife colorido pelo indicador que você escolher.
+- **Unidades de saúde:** cada unidade como um ponto, colorido pela faixa de preenchimento. Use os botões de faixa para mostrar só algumas.
+
+Passe o mouse sobre o mapa para ver os valores.
+
+![Mapas](../apresentacao/gerador/img/mapas.png)
+
+### 4.7 Equipes
+Lista as equipes de Saúde da Família com **menor preenchimento**, para decidir onde apoiar primeiro. Use os filtros em cascata no topo (Distrito, depois Unidade, depois Equipe: cada escolha reduz as opções seguintes) e **Limpar filtros** para voltar. Escolha uma equipe para ver a sua evolução mês a mês.
+
+![Equipes](../apresentacao/gerador/img/equipes.png)
+
+### 4.8 Risco de baixo preenchimento
+Aponta, para o **mês seguinte**, as equipes com maior chance de preencher pouco. Serve para **priorizar apoio**, não para avaliar profissionais.
+- **Quais equipes priorizar:** a barra é a probabilidade estimada (quanto mais cheia, maior o risco). O botão **Somente risco alto** filtra a lista, e **Baixar lista (CSV)** salva o resultado.
+- **Quão bem o modelo funciona:** mostra as métricas e os limites. Hoje o modelo praticamente empata com a média histórica da equipe, e a própria tela avisa isso. É uma demonstração.
+- **Rastreio no MLflow:** confere as métricas com o registro de experimentos. Se o servidor do MLflow estiver dormindo, a tela espera até 75 segundos. Se falhar, clique em **Tentar de novo**.
+
+A tela só **lê** o último resultado gravado. Nada é treinado ao abrir a página.
+
+![Risco de baixo preenchimento](../apresentacao/gerador/img/risco.png)
+
+## 5. Importar dados do PEC (administrador)
+
+Disponível para administrador e super administrador, no menu **Administração > Importar dados**.
+
+### Antes de enviar
+O arquivo é um **CSV em UTF-8**, uma linha por atendimento, **sem nenhum dado que identifique a pessoa** (nome, CPF, CNS, telefone, endereço). Use os botões **Baixar exemplo (CSV)** ou **Baixar exemplo (Excel, com instruções)** na própria tela para ver o formato. Campo vazio significa "não perguntado", o que é diferente de "Não". A lista completa de colunas está em `docs/FORMATO_IMPORTACAO_PEC.md`.
+
+### Passo a passo
+1. Na tela **Importar dados**, clique em **Arquivo CSV (UTF-8)** e escolha o arquivo.
+2. Clique em **Enviar e validar**. O sistema confere formato, campos e regras.
+3. Leia o resultado. Cada erro aponta a **linha** e a **coluna**. Erros **bloqueiam** a publicação. Avisos não bloqueiam.
+4. Corrija o arquivo e envie de novo, se houver erro.
+5. Estando tudo certo, aparece "linhas válidas. Nada foi publicado ainda". Clique em **Publicar lote** (ou em **Descartar**, se desistir). Ou tudo entra, ou nada muda. O painel passa a refletir o dado na fonte **PEC**.
+
+### Se publicou por engano
+Em **Lotes**, escolha o lote ativo e clique em **Reverter lote**. Nada é apagado: o lote só é desativado e fica registrado. Depois dá para reenviar o arquivo corrigido. O mesmo arquivo nunca entra duas vezes.
+
+## 6. Gerenciar usuários (super administrador)
+
+No menu **Administração > Usuários**:
+1. Digite o **e-mail da conta Google** da pessoa.
+2. Escolha o **Papel**: analista, administrador ou super administrador.
+3. Deixe **Ativo** ligado e salve.
+
+Para tirar o acesso de alguém, desligue **Ativo**: o histórico é mantido. O sistema não deixa remover o último super administrador ativo. Toda mudança de papel fica registrada (quem mudou, de quê para quê e quando).
+
+## 7. Site do cliente (sem login)
+
+Endereço: https://equidados-web.onrender.com
+
+É a versão leve do painel, só para **leitura**. O menu lateral tem quatro seções:
+- **Visão geral:** total de atendimentos, percentual de raça/cor e de deficiência preenchidos, equipes e unidades.
+- **Distritos:** preenchimento de cada distrito, com barras.
+- **Equipes:** equipes de Saúde da Família, com filtro por distrito.
+- **Risco de baixo preenchimento:** previsão do mês seguinte.
+
+O selo no topo avisa quando os dados são sintéticos. Contagens pequenas ficam ocultas, para proteger as pessoas atendidas (LGPD). Na primeira visita, espere o aviso "Carregando…" sumir.
+
+![Site do cliente](img/site_web.png)
+
+## 8. API (para quem integra sistemas)
+
+Endereço da documentação: https://equidados-api.onrender.com/docs
+
+A página `/docs` lista todos os endpoints e permite testá-los. A raiz do endereço (sem `/docs`) mostra "Not Found", e isso é normal.
+- **Teste de saúde:** `/v1/saude` é aberto e responde `{"status":"ok"}`.
+- **Dados:** os demais endereços (`/v1/resumo`, `/v1/distritos`, `/v1/equipes`, `/v1/risco`, entre outros) exigem uma **chave** no cabeçalho `X-API-Key`.
+- **Escopos da chave:** **leitura** (só consulta) ou **importar** (permite criar e publicar lotes, sempre em nome de um administrador identificado).
+- **Como obter uma chave:** peça à equipe técnica. As chaves são criadas por linha de comando e não ficam visíveis no site.
+
+![Documentação da API](img/api_docs.png)
+
+## 9. MLflow (equipe técnica)
+
+Endereço: https://equidados-mlflow.onrender.com. Não pede login.
+
+O MLflow guarda os **experimentos de Machine Learning**: parâmetros, métricas, gráficos e os modelos. Serve para mostrar que o trabalho é reproduzível.
+- **Experiments:** 5 experimentos (validação cruzada, busca de hiperparâmetros, avaliação no teste, KPI justo e o risco de baixo preenchimento).
+- **Compare:** marque dois ou mais runs e clique em **Compare** para comparar modelos.
+- **Models:** os modelos registrados.
+
+O servidor refaz os experimentos a cada nova versão do sistema. O roteiro completo de conferência está em `docs/COMO_USAR_MLFLOW.md`.
+
+![MLflow](img/mlflow.png)
+
+## 10. Problemas comuns
+
+| O que aconteceu | O que fazer |
+|---|---|
+| A página demora ou fica em "Carregando…" | O servidor gratuito estava dormindo. Espere até 1 minuto. |
+| "A conta ... não está autorizada" depois do login | O seu e-mail não está cadastrado. Peça a um administrador do projeto. |
+| O botão Importar dados não aparece | O seu perfil é analista. Só administrador e super administrador importam. |
+| O arquivo do PEC foi recusado | Leia a mensagem: ela indica linha e coluna. Corrija e envie de novo. |
+| A tela Risco avisa que o MLflow não respondeu | Clique em **Tentar de novo**. O servidor pode estar acordando. |
+| Aparece "Dados SINTÉTICOS" | É esperado hoje: os dados são simulados e não representam o Recife. |
+| Taxas em cinza ou marcadas como instáveis | Há poucos atendimentos (menos de 30). Não use essas taxas para decidir. |
+| A API devolve "Not Found" na raiz | Use `/docs` ou `/v1/saude`. |
+
+Para outros problemas, fale com a equipe do projeto pela página **Equipe** do site: https://sites.google.com/cesar.school/equidados/equipe
