@@ -1,5 +1,5 @@
 """Apresentacao 4: a solucao na parte de banco de dados e a integracao com o Neon. ~10 min.
-Uso (raiz do repositorio):  python -m docs.apresentacao.gerar_04_banco [saida.pptx]
+Uso (raiz do repositorio):  python -m docs.apresentacao.gerador.gerar_04_banco [saida.pptx]
 """
 import sys
 from pathlib import Path
@@ -7,9 +7,9 @@ from pathlib import Path
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 
-from docs.apresentacao.base import CORAL, DARK, GOLD, GREY, INK, MIST, ROXO, SAGE, TEAL, WHITE, Deck, lines
+from docs.apresentacao.gerador.base import CORAL, DARK, GOLD, GREY, INK, MIST, ROXO, SAGE, TEAL, WHITE, Deck, lines
 
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "04_Banco_Neon.pptx"
+SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "slides" / "04_Banco_Neon.pptx"
 d = Deck()
 
 # 1 ---------------------------------------------------------------- capa

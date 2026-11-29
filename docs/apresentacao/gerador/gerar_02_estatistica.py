@@ -1,15 +1,15 @@
 """Apresentacao 2: a solucao na parte estatistica (descritiva, incerteza e validacao do dado sintetico). ~10 min.
 Numeros do relatorio SBC (scripts/relatorio_sbc/conteudo.py) e de docs/VALIDACAO_LOCAL.md.
-Uso (raiz do repositorio):  python -m docs.apresentacao.gerar_02_estatistica [saida.pptx]
+Uso (raiz do repositorio):  python -m docs.apresentacao.gerador.gerar_02_estatistica [saida.pptx]
 """
 import sys
 from pathlib import Path
 
 from pptx.enum.text import PP_ALIGN
 
-from docs.apresentacao.base import CORAL, DARK, GOLD, GREY, INK, MIST, ROXO, SAGE, TEAL, WHITE, Deck, lines
+from docs.apresentacao.gerador.base import CORAL, DARK, GOLD, GREY, INK, MIST, ROXO, SAGE, TEAL, WHITE, Deck, lines
 
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "02_Estatistica.pptx"
+SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "slides" / "02_Estatistica.pptx"
 d = Deck()
 
 # 1 ---------------------------------------------------------------- capa

@@ -1,7 +1,7 @@
 """Base comum das apresentacoes do EquiDados (paleta, helpers, logo, rodape, prints das telas, verificacao de texto).
 
 Cada deck (gerar_00_geral.py, gerar_01_solucao.py, ...) importa este modulo, monta os slides e chama fechar().
-Uso:  pip install python-pptx;  python -m docs.apresentacao.gerar_01_solucao   (a partir da raiz do repositorio)
+Uso:  pip install python-pptx;  python -m docs.apresentacao.gerador.gerar_01_solucao   (a partir da raiz do repositorio)
 """
 from pathlib import Path
 
@@ -11,7 +11,7 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
-RAIZ = Path(__file__).resolve().parents[2]
+RAIZ = Path(__file__).resolve().parents[3]
 IMG = Path(__file__).resolve().parent / "img"
 LOGO = RAIZ / "src" / "app" / "assets" / "logo.png"
 FIG = RAIZ / "docs" / "relatorio" / "figuras"
