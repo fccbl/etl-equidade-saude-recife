@@ -1,5 +1,6 @@
-"""Apresentacao 2: a solucao na parte estatistica (descritiva, incerteza e validacao do dado sintetico). ~10 min.
-Numeros do relatorio SBC (scripts/relatorio_sbc/conteudo.py) e de docs/VALIDACAO_LOCAL.md.
+"""Apresentacao 2: a estrutura de dados do projeto, no roteiro pedido pelo professor de Inferencia Estatistica. ~10 min.
+Blocos: geracao dos dados (e a demonstracao de que seguem a metodologia), pipeline, bancos de dados, algoritmos de ML, outras solucoes.
+Numeros do relatorio SBC (scripts/relatorio_sbc/conteudo.py), de params/modelo_aula09.py e de docs/VALIDACAO_LOCAL.md.
 Uso (raiz do repositorio):  python -m docs.apresentacao.gerador.gerar_02_estatistica [saida.pptx]
 """
 import sys
@@ -13,80 +14,87 @@ SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().par
 d = Deck()
 
 # 1 ---------------------------------------------------------------- capa
-d.capa("A parte estatística", "Descrever o preenchimento, medir a incerteza e validar o dado simulado",
-       "Apresentação 2 de 5 · Banco de Dados e Machine Learning I · CESAR School",
-       "Apresentação 2 de 5 (10 min). A estatística responde três perguntas: como está o preenchimento, quão confiável é cada número e se o dado simulado se parece com as referências.")
+d.capa("Estrutura de dados", "Do projeto: geração dos dados, pipeline, bancos, algoritmos de ML e outras soluções",
+       "Apresentação 2 de 5 · Inferência Estatística · Machine Learning I · CESAR School",
+       "Apresentação 2 de 5 (10 min), no roteiro pedido pelo professor: geração dos dados e demonstração de que seguem a metodologia de Inferência Estatística; pipeline; bancos de dados; algoritmos de ML; outras soluções.")
 
-# 2 ---------------------------------------------------------------- pergunta
-s = d.novo("A pergunta e a unidade de análise",
-           "Cada ponto das análises é uma equipe de Saúde da Família no período escolhido. O indicador é a taxa de pergunta: dos atendimentos, quantos tiveram o campo perguntado (Sim ou Não). Orientação sexual e identidade de gênero contam só pessoas com 10 anos ou mais. Tudo é calculado na hora a partir da view v_atendimentos.")
-d.fluxo(s, 1.8, [("Unidade", "Equipe de Saúde da Família: 415 equipes ESF em 8 distritos."), ("Indicador", "Taxa de pergunta: o campo foi perguntado (Sim ou Não)."),
-                 ("Índice composto", "Média das taxas de raça/cor, deficiência, orientação e gênero."), ("Faixas", "Baixa (< 50%), Moderada (< 80%) e Alta (80% ou mais).")], h=2.7, escuro_ultimo=True, tam=14)
-d.text(s, 0.7, 4.9, 11.9, 1.5, lines(["54.406 atendimentos simulados, de 1º de janeiro a 28 de agosto de 2026.", "Em média 16,4 atendimentos por equipe e mês (de 8 a 25).",
-                                      "Orientação e gênero: só 10 anos ou mais."]), size=15, bullets=True, space=8)
+# 2 ---------------------------------------------------------------- roteiro
+s = d.novo("Roteiro: cinco blocos, da origem do dado ao consumo",
+           "O projeto ajuda a Secretaria a ver onde o cadastro de raça/cor, deficiência, orientação e gênero falha. Sem o PEC real, o dado é gerado a partir de resultados empíricos públicos. A apresentação segue os cinco itens pedidos pelo professor.")
+d.fluxo(s, 1.8, [("Geração", "Dos resultados empíricos (PNS, Censo) ao mock, e a demonstração estatística."), ("Pipeline", "Fluxo do dado, da origem ao consumo."),
+                 ("Bancos de dados", "Quais escolhemos e por quê."), ("Algoritmos", "Seis modelos e a justificativa da escolha."),
+                 ("Outras soluções", "Painel, API, site, MLflow e assistente.")], h=2.9, escuro_ultimo=True, tam=14)
+d.text(s, 0.7, 5.1, 11.9, 1.3, lines(["Problema: onde o cadastro de equidade em saúde falha, e quais equipes precisam de apoio.", "Os 54.406 atendimentos usados são simulados, calibrados com dados públicos: não são estatística do Recife."]),
+       size=15, bullets=True, space=8)
 
-# 3 ---------------------------------------------------------------- posicao e dispersao
-s = d.novo("Posição e dispersão: o que a equipe típica preenche",
-           "O índice composto da equipe-mês tem média 0,62, desvio padrão 0,17, mediana 0,63, de 0,10 a 1,00; 24,3% das equipes-mês estão na faixa Baixa. Raça/cor (74,5%) e deficiência (76,3%) são perguntadas em cerca de três quartos dos atendimentos; orientação (47,6%) e gênero (47,8%) ficam abaixo da metade e são os que mais puxam o índice para baixo. A página Estatística traz média, mediana, moda, variância e desvio padrão amostral (n − 1) e coeficiente de variação.")
-d.figura(s, "eda_campos.png", 0.7, 1.75, 6.6, "Taxa de pergunta por campo da ficha", max_h=3.4)
-d.lista(s, 7.7, 1.7, 4.9, 4.7, "Índice composto da equipe-mês", ["Média 0,62 e mediana 0,63.", "Desvio padrão 0,17, de 0,10 a 1,00.", "24,3% na faixa Baixa.",
-                                                            "Orientação e gênero puxam o índice para baixo."], TEAL, tam=14)
-d.text(s, 0.7, 5.5, 6.6, 0.9, "Medidas no app: média, mediana, moda, variância e desvio padrão amostral (n − 1), coeficiente de variação.", size=13, color=GREY, italic=True)
+# 3 ---------------------------------------------------------------- geracao 1: parametros
+s = d.novo("Geração dos dados (1/3): dos resultados empíricos aos parâmetros",
+           "Nenhuma probabilidade é escrita à mão no gerador: todas vivem em params/modelo_aula09.py, que importa os resultados empíricos (PNS 2019, Censo 2022 e Spizzirri et al. 2021). Onde a fonte não cobre, a suposição é uma hipótese nomeada, de H1 a H9, e fica visível. Os dados imitam proporções, não pessoas. A versão atual é aula09-2026.2: a deficiência passou a ser sorteada pela taxa da faixa etária do Censo.")
+d.lista(s, 0.7, 1.7, 6.3, 4.75, "Fontes empíricas", ["Raça/cor: Censo 2022 do Recife (Preta, Parda, Branca, Amarela, Indígena).",
+                                                    "Deficiência: Censo 2022 (SIDRA 10125), taxa por 17 faixas etárias; tipos pelo SIDRA 10127.",
+                                                    "Orientação sexual: PNS 2019, com fator Recife/Brasil (2,5% de LGB no Recife).",
+                                                    "Gênero: razão de sexo do Censo e Spizzirri et al. 2021 (trans 0,69%; não-binário 1,19%)."], TEAL, tam=16)
+d.lista(s, 7.3, 1.7, 5.3, 4.75, "Um único lugar, com hipóteses nomeadas", ["Módulo único: params/modelo_aula09.py (versão aula09-2026.2).", "9 hipóteses nomeadas, H1 a H9.",
+                                                                          "Ex.: H1 recusa de gênero = recusa de orientação (3,4%).", "Ex.: H9 proporções de adultos aplicadas a 10 anos ou mais.",
+                                                                          "Teste automático: toda distribuição soma 1."], CORAL, tam=16)
 
-# 4 ---------------------------------------------------------------- distrito
-s = d.novo("Distribuição por distrito: o distrito explica pouco",
-           "As médias vão de 0,53 (distrito 06) a 0,68 (distrito 07), com 05 e 07 liderando, mas a dispersão dentro de cada distrito é grande e as caixas se sobrepõem. Um KPI por distrito esconde o que acontece por equipe: a priorização deve ser na equipe. No app: boxplot por distrito e média ± desvio padrão.")
-d.figura(s, "eda_distrito.png", 0.7, 1.75, 7.0, "Índice composto por distrito sanitário, ordenado pela mediana", max_h=3.8)
-d.lista(s, 8.1, 1.7, 4.5, 4.7, "Leitura", ["Médias de 0,53 (distrito 06) a 0,68 (distrito 07).", "Dentro de cada distrito a dispersão é grande.", "As caixas se sobrepõem.", "Conclusão: priorizar por equipe, não por distrito."], CORAL, tam=14)
+# 4 ---------------------------------------------------------------- geracao 2: sorteio
+s = d.novo("Geração dos dados (2/3): como o mock é sorteado",
+           "O conteúdo (raça, gênero, orientação, deficiência) é sorteado com os parâmetros da aula 9. A orientação é condicionada ao perfil do gênero. O preenchimento, isto é, quem pergunta cada campo, é um modelo logístico com efeitos latentes por equipe e distrito, efeito do tipo de profissional e tendência no tempo; assim um classificador não apenas redescobre uma taxa fixa por equipe. É reprodutível: mesma semente e mesmas equipes dão o mesmo resultado. Orientação e gênero só de 10 anos ou mais.")
+d.fluxo(s, 1.8, [("Território real", "415 equipes ESF do CNES, em 8 distritos."), ("Conteúdo", "Raça, gênero, orientação e deficiência sorteados com os parâmetros da aula 9."),
+                 ("Preenchimento", "Modelo logístico: efeito de equipe, distrito, profissional e mês."), ("Atendimentos", "54.406, de 1º/jan a 28/ago de 2026, com semente fixa.")],
+        h=2.9, escuro_ultimo=True, tam=14)
+d.text(s, 0.7, 5.1, 11.9, 1.4, lines(["Por que separar conteúdo e preenchimento: o que a pessoa é (Censo, PNS) é diferente de quem pergunta (equipe e profissional).",
+                                      "Reprodutível: mesma semente e mesmas equipes, mesmo resultado."]), size=15, bullets=True, space=10)
 
-# 5 ---------------------------------------------------------------- profissional
-s = d.novo("O tipo de profissional pesa bastante",
-           "Os ACS fazem 60,2% dos atendimentos e perguntam menos em todos os campos: raça/cor 68,5% contra 82,8% do enfermeiro e 85,2% do médico; orientação sexual 39,7% contra 58,3% e 61,6%. Uma equipe com mais ACS tende a ter índice menor sem que isso seja desempenho pior: é o que justifica o ajuste de contexto do KPI justo.")
-d.figura(s, "eda_profissional.png", 0.7, 1.75, 7.0, "Taxa de pergunta por campo e tipo de profissional", max_h=3.8)
-d.lista(s, 8.1, 1.7, 4.5, 4.7, "Em números", ["ACS: 60,2% dos atendimentos.", "Raça/cor: ACS 68,5%, enfermeiro 82,8%, médico 85,2%.", "Orientação: ACS 39,7%, enfermeiro 58,3%, médico 61,6%.",
-                                           "Por isso o KPI justo ajusta pelo contexto."], TEAL, tam=14)
+# 5 ---------------------------------------------------------------- geracao 3: demonstracao inferencia
+s = d.novo("Geração dos dados (3/3): demonstração com Inferência Estatística",
+           "Para provar que o dado sintético reproduz as proporções de referência usamos a metodologia da disciplina: por categoria, estimativa, intervalo de confiança de Wilson, teste z bilateral e tolerância (referência de 5% ou mais: diferença de até 1 ponto percentual; abaixo de 5%: a referência dentro do IC); por variável, qui-quadrado de aderência. Resultado: 26 testes, 1 fora da tolerância (Deficiência, Auditiva, p ≈ 0,04), o que se espera por acaso (26 testes a 5% rejeitam cerca de 1,3 por sorte); os 4 testes globais não rejeitam. Mostramos sempre a diferença em pontos percentuais junto do p-valor: com n grande, significativo não é importante.")
+d.fluxo(s, 1.8, [("Referência", "Censo 2022 e PNS 2019, por categoria."), ("Por categoria", "Estimativa, IC de Wilson e teste z bilateral, com tolerância."),
+                 ("Por variável", "Qui-quadrado de aderência."), ("Leitura", "Diferença em p.p. junto do p-valor.")], h=2.5, escuro_ultimo=True, tam=14)
+d.lista(s, 0.7, 4.5, 5.8, 2.0, "Resultado", ["26 testes, 1 fora da tolerância (p ≈ 0,04).", "Os 4 testes globais (qui-quadrado) não rejeitam."], TEAL, tam=14)
+d.lista(s, 6.8, 4.5, 5.8, 2.0, "Como ler", ["26 testes a 5% rejeitam cerca de 1,3 por sorte.", "Com n grande, significativo não é o mesmo que importante."], CORAL, tam=14)
 
-# 6 ---------------------------------------------------------------- correlacao
-s = d.novo("Correlação: o passado da equipe prevê o futuro",
-           "A correlação entre o índice de um mês e o do seguinte é 0,87: equipes que preenchem mal continuam preenchendo mal. Isso torna o histórico um previsor muito forte e exige comparar qualquer modelo com baselines de persistência e média histórica. A matriz de correlação mostra também que o volume e a proporção de idosos quase não se correlacionam com o alvo no nível da equipe. No app: Pearson e Spearman, com dispersão e reta de regressão. Correlação não é causalidade.")
-d.figura(s, "eda_correlacao.png", 0.7, 1.75, 4.3, "Correlação de Pearson (variáveis do painel e alvo)", max_h=4.2)
-d.figura(s, "eda_persistencia.png", 5.5, 1.75, 3.9, "Índice no mês t contra t+1 (r = 0,87)", max_h=3.6)
-d.lista(s, 9.8, 1.7, 2.8, 4.7, "Leitura", ["r = 0,87 entre meses.", "Histórico prevê muito.", "Correlação não é causa."], CORAL, tam=13)
+# 6 ---------------------------------------------------------------- pipeline
+s = d.novo("Pipeline: do dado de origem ao consumo",
+           "As fontes públicas e o mock entram por ETL, e o PEC por importação validada, em um Postgres (Neon) com três esquemas de mesmo contrato. Views alimentam o painel, a API e o ML. O ML grava previsões no banco e rastreia experimentos no MLflow. GitHub Actions testa a cada mudança e o Render publica.")
+d.fluxo(s, 1.8, [("Origem", "CNES, IBGE, Dados Recife, simulação e, no futuro, o PEC."), ("ETL", "Carga das fontes públicas e do mock; PEC em lotes validados."),
+                 ("Banco (Neon)", "Esquemas api, mock e pec, com o mesmo contrato de views."), ("Consumo", "Painel, API, site e ML leem as views."),
+                 ("Decisão", "Apoio e capacitação das equipes certas.")], h=2.9, escuro_ultimo=True, tam=13)
+d.lista(s, 0.7, 5.0, 5.8, 1.5, "Qualidade", ["344 testes automáticos a cada mudança (GitHub Actions)."], TEAL, tam=13)
+d.lista(s, 6.8, 5.0, 5.8, 1.5, "Publicação", ["Render reconstrói painel, API, site e MLflow em 3 a 5 min."], CORAL, tam=13)
 
-# 7 ---------------------------------------------------------------- tendencia
-s = d.novo("Tendência mensal: o preenchimento melhora",
-           "O índice médio sobe de 59,3% em fevereiro para 65,5% em agosto e a parcela de equipes na faixa Baixa cai de 29,2% para 19,0%. Consequência metodológica direta: a validação não pode misturar meses ao acaso, deve respeitar o tempo.")
-d.figura(s, "eda_evolucao.png", 0.7, 1.75, 7.2, "Índice médio (eixo esquerdo) e equipes abaixo de 50% (eixo direito)", max_h=3.8)
-d.box(s, 8.3, 1.7, 4.3, 4.7, DARK)
-d.text(s, 8.6, 1.9, 3.7, 0.4, "Fevereiro para agosto", size=16, bold=True, color=GOLD)
-for i, (a, b) in enumerate([("Índice médio", "59,3% para 65,5%"), ("Equipes na faixa Baixa", "29,2% para 19,0%")]):
-    y = 2.6 + i * 1.3
-    d.text(s, 8.6, y, 3.7, 0.4, a, size=14, color=MIST)
-    d.text(s, 8.6, y + 0.4, 3.7, 0.6, b, size=22, bold=True, color=WHITE, font="Cambria")
-d.text(s, 8.6, 5.3, 3.7, 1.0, "Por isso a validação respeita o tempo: treino no passado, teste no futuro.", size=13, color=MIST, italic=True)
+# 7 ---------------------------------------------------------------- bancos
+s = d.novo("Bancos de dados: o que escolhemos e por quê",
+           "Postgres porque o problema é relacional (território, equipe, pessoa, atendimento) e a disciplina pede views, funções, procedures e triggers; o SQL é escrito à mão, sem ORM. Neon porque é Postgres serverless e gratuito, com branches (cópias instantâneas a partir da produção) e logins separados por papel. Três esquemas com o mesmo contrato para as três fontes. O MLflow guarda experimentos e modelos, e o resultado oficial vai para o Postgres.")
+d.lista(s, 0.7, 1.7, 5.8, 4.75, "Postgres no Neon", ["Modelo relacional: território, equipe, pessoa, atendimento.", "Views, funções, procedures e triggers; SQL escrito à mão, sem ORM.",
+                                                     "Branches: cópia da produção para testar sem risco.", "Logins separados: leitura e importador.",
+                                                     "Plano gratuito (limite de 10 branches)."], TEAL, tam=16)
+d.lista(s, 6.8, 1.7, 5.8, 4.75, "Um contrato, três fontes", ["api: dados públicos (CNES, IBGE, Dados Recife).", "mock: simulação calibrada.", "pec: dado real, sensível, em lotes validados.",
+                                                          "app: usuários, importações, execuções de ML e chaves.", "MLflow: experimentos e modelos; a tela lê o Postgres."], CORAL, tam=16)
 
-# 8 ---------------------------------------------------------------- incerteza
-s = d.novo("Incerteza: nenhuma taxa vai sozinha",
-           "Toda taxa vem com intervalo de confiança de Wilson, que se comporta bem com amostras pequenas e taxas perto de 0% ou 100%. Abaixo de 30 atendimentos a taxa é marcada como n insuficiente e aparece em cinza nos mapas. Comparar distritos pela taxa, não pela contagem. No app, cada tela diz o que mostra, como ler e quando o número é instável.")
-d.fluxo(s, 1.8, [("Contar", "k atendimentos com o campo perguntado, de n no total."), ("Taxa", "k dividido por n, em pontos percentuais."),
-                 ("Intervalo", "Intervalo de confiança de Wilson, a 95%."), ("Marcar", "n abaixo de 30: n insuficiente, em cinza no mapa.")], h=2.6, escuro_ultimo=True, tam=14)
-d.lista(s, 0.7, 4.7, 5.8, 1.8, "Por que Wilson", ["Funciona com amostras pequenas.", "Funciona com taxas perto de 0% ou 100%."], TEAL, tam=13)
-d.lista(s, 6.8, 4.7, 5.8, 1.8, "Regra de leitura", ["Comparar pela taxa, não pela contagem.", "Taxa com poucos atendimentos é marcada como instável."], CORAL, tam=13)
+# 8 ---------------------------------------------------------------- ML algoritmos
+s = d.novo("Algoritmos de Machine Learning: seis modelos e a escolha",
+           "O problema é uma classificação binária por equipe e mês: quais equipes terão índice abaixo de 50% no mês seguinte. Testamos seis modelos: regressão logística, árvore, KNN, Random Forest, AdaBoost e gradient boosting, com validação cruzada temporal (janela expansível, 3 dobras, sem embaralhar meses). A logística fica com 0,964 ± 0,003; com busca de hiperparâmetros todos chegam a 0,956–0,965. Escolhemos a logística por simplicidade e interpretabilidade, antes de olhar o teste.")
+d.figura(s, "mod_cv_busca.png", 0.7, 1.75, 6.4, "AUC em validação cruzada temporal, padrão e com busca", max_h=3.7)
+d.lista(s, 7.5, 1.7, 5.1, 4.75, "Por que a logística", ["Logística 0,964 ± 0,003; Random Forest 0,961; AdaBoost 0,957; gradient boosting 0,954.", "KNN 0,936 e árvore 0,806 ficam atrás.",
+                                                       "Com busca, todos empatam (0,956 a 0,965).", "Escolhida por simplicidade e interpretabilidade, antes de ver o teste."], TEAL, tam=13)
 
-# 9 ---------------------------------------------------------------- validacao
-s = d.novo("Validar o dado simulado contra as referências",
-           "O dado é sintético e calibrado com Censo 2022 e PNS 2019. Para saber se reproduz as proporções de referência usamos teste z por categoria, intervalo de Wilson com tolerância e qui-quadrado de aderência por variável. Resultado: 26 testes, 1 fora da tolerância (Deficiência · Auditiva, p ≈ 0,04), o que se espera por acaso (26 testes a 5% rejeitam cerca de 1,3 por sorte); os 4 testes globais de qui-quadrado não rejeitam. A referência de deficiência respeita a idade (Censo 2022 por faixa etária).")
-d.fluxo(s, 1.7, [("Referência", "Censo 2022 e PNS 2019 por categoria."), ("Teste", "Teste z e intervalo de Wilson, com tolerância."),
-                 ("Global", "Qui-quadrado de aderência por variável."), ("Leitura", "26 testes: 1 fora, o esperado por acaso.")], h=2.5, escuro_ultimo=True, tam=14)
-d.lista(s, 0.7, 4.4, 5.8, 2.05, "Resultado", ["26 testes, 1 fora da tolerância (p ≈ 0,04).", "Os 4 testes globais (qui-quadrado) não rejeitam."], TEAL, tam=13)
-d.lista(s, 6.8, 4.4, 5.8, 2.05, "Como ler", ["26 testes a 5% rejeitam cerca de 1,3 por sorte.", "Deficiência é comparada com o Censo por faixa etária."], CORAL, tam=13)
+# 9 ---------------------------------------------------------------- ML resultado
+s = d.novo("Machine Learning: o resultado honesto, o KPI justo e o MLflow",
+           "No teste de julho e agosto: média histórica da equipe AUC 0,966, logística 0,964, persistência 0,943. O modelo não supera a média histórica, porque no mock a desigualdade entre equipes é persistente por construção. O controle negativo dá AUC 0,51, então o pipeline não vaza informação. O KPI justo compara cada equipe com o esperado para o seu contexto, com intervalo de confiança; no mock o ranking quase não muda (Spearman 0,999). O MLflow guarda experimentos, runs e modelos, e a tela Risco lê o Postgres.")
+d.cartao(s, 0.7, 1.75, 3.85, 3.6, "Resultado honesto", lines(["Média histórica: AUC 0,966.", "Logística: AUC 0,964.", "Persistência: AUC 0,943.", "Controle negativo: 0,51, sem vazamento."]), num=1, tam_corpo=16)
+d.cartao(s, 4.75, 1.75, 3.85, 3.6, "KPI justo", lines(["Compara a equipe com o esperado para o seu contexto (ACS, idosos, crianças, volume), com IC de 95%.", "No mock o ranking quase não muda (Spearman 0,999)."]), num=2, cor=CORAL, tam_corpo=16)
+d.cartao(s, 8.8, 1.75, 3.85, 3.6, "MLflow", lines(["5 experimentos e 3 modelos no registro.", "O treino grava a execução e as previsões no Postgres, com o run id; a tela Risco lê o banco."]), num=3, cor=SAGE, tam_corpo=16)
 
-# 10 --------------------------------------------------------------- app e limites
-s = d.novo("Onde isso está no app e quais são os limites",
-           "A página Estatística (Modo técnico) traz sete análises: distribuição, dispersão por distrito, média e desvio padrão, faixas de preenchimento, correlação entre duas variáveis, matriz de correlação e tendência mensal. As páginas Validação e Conciliação mostram os testes e cada número do relatório ao lado do obtido dos órgãos. Limites: dado sintético, poucas observações por equipe e correlação não é causa.")
-d.lista(s, 0.7, 1.7, 5.8, 4.7, "No app (Modo técnico)", ["Estatística: 7 análises (distribuição, dispersão, média ± desvio, faixas, correlação, matriz e tendência).", "Validação: os testes contra as referências.",
-                                                       "Conciliação: cada número do relatório ao lado do obtido dos órgãos."], TEAL, tam=14)
-d.lista(s, 6.8, 1.7, 5.8, 4.7, "Limites", ["Dado sintético: não é estatística do Recife.", "8 a 25 atendimentos por equipe e mês: poucos.", "Correlação não é causalidade.",
-                                          "7 meses de painel."], CORAL, tam=14)
+d.text(s, 0.7, 5.6, 11.9, 0.8, "Conclusão: o modelo demonstra a técnica, mas não supera um método simples nos dados simulados. Com o PEC real o resultado pode ser outro.", size=16, color=DARK, bold=True)
+
+# 10 --------------------------------------------------------------- outras solucoes e limites
+s = d.novo("Outras soluções e limites",
+           "Além do modelo: o painel com cinco telas e Modo técnico, a API /v1 com chave e escopos, um site estático que lê só a API, o MLflow no Render, o Docker Compose para rodar o ML localmente e o assistente de perguntas, que não usa IA generativa: reconhece a pergunta por palavras-chave e roda uma consulta pronta sobre as views agregadas. Não desenvolvemos servidor MCP. Limites: dado sintético, poucas observações por equipe e mês, correlação não é causalidade.")
+d.tela(s, "risco.png", 0.8, 1.9, 4.6, "Tela Risco do painel")
+d.lista(s, 5.9, 1.7, 3.3, 4.75, "Soluções", ["Painel: 5 telas e Modo técnico.", "API /v1 com chave e escopos.", "Site que lê só a API.", "MLflow no Render.", "Docker Compose para o ML.",
+                                          "Assistente por consultas prontas, sem IA generativa."], TEAL, tam=12)
+d.lista(s, 9.4, 1.7, 3.2, 4.75, "Limites", ["Dado sintético.", "8 a 25 atendimentos por equipe e mês.", "Correlação não é causalidade.", "Sem servidor MCP."], CORAL, tam=13)
 
 d.fechar(SAIDA)

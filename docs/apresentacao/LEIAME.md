@@ -16,7 +16,7 @@ docs/apresentacao/
 |---|---|---|---|---|---|
 | 00 | `slides/00_Apresentacao_Geral_Cliente.pptx` | `roteiros/00_Geral_Cliente` | Cliente (Secretaria de Saúde) | 11 | Visão geral com pouco jargão: velocidade e segurança |
 | 01 | `slides/01_Solucao_Cliente.pptx` | `roteiros/01_Solucao_Cliente` | Secretaria e professora | 10 | Problema, solução, fontes, papéis, as 5 telas e importação |
-| 02 | `slides/02_Estatistica.pptx` | `roteiros/02_Estatistica` | Professora | 10 | Estatística descritiva, incerteza e validação do dado simulado |
+| 02 | `slides/02_Estatistica.pptx` | `roteiros/02_Estatistica` | Professor de Inferência Estatística | 10 | Estrutura de dados: geração dos dados e demonstração estatística, pipeline, bancos, algoritmos de ML e outras soluções |
 | 03 | `slides/03_ML_MLflow.pptx` | `roteiros/03_ML_MLflow` | Professora | 10 | Modelo de risco, KPI justo e como o MLflow guarda e se integra |
 | 04 | `slides/04_Banco_Neon.pptx` | `roteiros/04_Banco_Neon` | Professora | 10 | Esquemas, views, regras, segurança, migrações e Neon |
 | 05 | `slides/05_Render_API_Aplicacao.pptx` | `roteiros/05_Render_API_Aplicacao` | Professora | 10 | Serviços no Render, API, login, CI/CD e plano gratuito |
