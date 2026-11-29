@@ -1,5 +1,5 @@
 """Apresentacao geral para o CLIENTE (Secretaria de Saude do Recife): pouco jargao, foco em velocidade e seguranca.
-Uso (raiz do repositorio):  python -m docs.apresentacao.gerar_00_geral [saida.pptx]
+Uso (raiz do repositorio):  python -m docs.apresentacao.gerador.gerar_00_geral [saida.pptx]
 """
 import sys
 from pathlib import Path
@@ -7,9 +7,9 @@ from pathlib import Path
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN
 
-from docs.apresentacao.base import lines, CORAL, DARK, GOLD, GREY, INK, MIST, ROXO, SAGE, TEAL, WHITE, Deck
+from docs.apresentacao.gerador.base import lines, CORAL, DARK, GOLD, GREY, INK, MIST, ROXO, SAGE, TEAL, WHITE, Deck
 
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "00_Apresentacao_Geral_Cliente.pptx"
+SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "slides" / "00_Apresentacao_Geral_Cliente.pptx"
 d = Deck()
 
 # 1 ---------------------------------------------------------------- capa

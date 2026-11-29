@@ -1,5 +1,5 @@
 """Apresentacao 5: a solucao no Render, a API e a integracao com as demais ferramentas. ~10 min.
-Uso (raiz do repositorio):  python -m docs.apresentacao.gerar_05_render [saida.pptx]
+Uso (raiz do repositorio):  python -m docs.apresentacao.gerador.gerar_05_render [saida.pptx]
 """
 import sys
 from pathlib import Path
@@ -7,9 +7,9 @@ from pathlib import Path
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 
-from docs.apresentacao.base import CORAL, DARK, GOLD, GREY, INK, MIST, ROXO, SAGE, TEAL, WHITE, Deck, lines
+from docs.apresentacao.gerador.base import CORAL, DARK, GOLD, GREY, INK, MIST, ROXO, SAGE, TEAL, WHITE, Deck, lines
 
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "05_Render_API_Aplicacao.pptx"
+SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "slides" / "05_Render_API_Aplicacao.pptx"
 d = Deck()
 
 # 1 ---------------------------------------------------------------- capa
