@@ -82,7 +82,7 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 ## Estado do projeto
 | Parte | Situação |
 |---|---|
-| Banco (schemas `api`/`mock`/`pec`/`app`, views comuns, regras da Etapa 04: trigger, funções, procedimentos, auditoria) | feito (migrações 001–017) |
+| Banco (schemas `api`/`mock`/`pec`/`app`, views comuns, regras da Etapa 04: trigger, funções, procedimentos, auditoria) | feito (migrações 001–018) |
 | Dados públicos (CNES, IBGE, Dados Recife) com validação, registro e alerta de defasagem | feito; workflows mensal e semanal |
 | Mock sintético e parâmetros estatísticos | feito |
 | App Streamlit: visão geral, equidade, equipes, risco, consultas, importação, usuários, validação, conciliação | feito, no ar no Render |
@@ -106,7 +106,7 @@ equidade-saude-recife-v2/
 │   ├── app/              app Streamlit: paginas/, dados.py (consultas), gestao_dados.py (CRUD), mapas.py, acesso.py (perfis), ui.py
 │   ├── api/              API /v1 (FastAPI): app.py, consultas.py, chaves.py, cli.py
 │   ├── core/             config.py (fontes), datasource.py (engine por fonte), papeis.py, frescor.py, conciliacao.py
-│   ├── db/               migrar.py, usuarios.py e migracoes/ (001 a 017, em ordem)
+│   ├── db/               migrar.py, usuarios.py e migracoes/ (001 a 018, em ordem)
 │   ├── extract/          extratores das APIs públicas (CNES, IBGE, Dados Recife)
 │   ├── etl/              atualizar_api.py (extrai, valida, registra e carrega), catalogo.py, carregar_api.py
 │   ├── importer/         importação do administrador: contrato, validador, serviço (lotes, trava, reversão)

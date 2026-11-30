@@ -104,7 +104,7 @@ Produção: OIDC do Google via `st.login`. O Dockerfile roda `scripts/gerar_secr
 - Variáveis de modo: `EQUIDADOS_FONTES` (padrão `api,mock,pec`; a versão final usa `api,pec`), `EQUIDADOS_FONTE_PADRAO`, `EQUIDADOS_MODULO_ACADEMICO` (`0` esconde Validação e Conciliação). `tests/test_modularidade_mock.py` garante que o app não depende do mock.
 
 ### 3.6 Banco (`src/db/`)
-- **Migrações** em `src/db/migracoes/` (hoje 001 a 017). `NNN_nome.sql` roda **uma vez no banco**; `NNN_nome.por_fonte.sql` roda **uma vez em cada schema de fonte** com o `search_path` apontado, e `migrar.py` reaplica os `GRANT` de leitura ao final. O controle fica em `app.schema_migracoes (versao, escopo)`. **Nunca edite uma migração já aplicada**; crie a seguinte. 016 e 017 convivem.
+- **Migrações** em `src/db/migracoes/` (hoje 001 a 018). `NNN_nome.sql` roda **uma vez no banco**; `NNN_nome.por_fonte.sql` roda **uma vez em cada schema de fonte** com o `search_path` apontado, e `migrar.py` reaplica os `GRANT` de leitura ao final. O controle fica em `app.schema_migracoes (versao, escopo)`. **Nunca edite uma migração já aplicada**; crie a seguinte. 016 e 017 convivem.
 - **Regras no banco:** trigger que limpa orientação e gênero de menores de 10 anos; auditoria em `log_auditoria` (sem leitura para os papéis do app); `log_usuario` para mudança de papel; `fn_classificar_completude`; `sp_atualizar_atendimento`; `sp_planejar_capacitacao_com_cursor`. O último super admin ativo não pode ser removido.
 - **Cuidado:** não regere o mock de produção sem refazer os ajustes de idade (016/017).
 
@@ -178,7 +178,7 @@ Neon gratuito: **10 branches e 1 GB**. Apagar uma branch não afeta a produção
 - **Windows:** arquivos com CRLF (o git avisa "LF will be replaced by CRLF"; é esperado). Saída de scripts com acento pede `PYTHONIOENCODING=utf-8`. `grep -r` na raiz percorre o `venv` e trava: restrinja o caminho.
 - **PowerPoint** mantém o `.pptx` aberto travado e cria `~$nome.pptx`; isso bloqueia `git checkout/pull`. Feche o PowerPoint antes de sincronizar. Não versione o arquivo `~$`.
 - **Plano gratuito do Render:** a primeira requisição pode levar ~1 minuto. Não é erro.
-- **Renomear só o rótulo** de uma fonte (como "Simulação" → "Dados estatísticos") não exige migração; o nome técnico não muda. O painel mostra o rótulo de `FONTES` em `config.py`. **Pendência:** a tabela `app.fonte_metadados` (carregada pela migração 001, que não deve ser editada) ainda guarda "Simulacao (dados SINTETICOS)", e a API devolve esse texto em `rotulo` nas rotas `/v1/fontes` e `/v1/territorio`. O site do cliente não o exibe para fonte sintética. Para alinhar, crie uma migração nova com `UPDATE app.fonte_metadados SET rotulo = ... WHERE fonte = 'mock'`.
+- **Renomear só o rótulo** de uma fonte (como "Simulação" → "Dados estatísticos") não exige migração; o nome técnico não muda. O painel mostra o rótulo de `FONTES` em `config.py`, e a API devolve o de `app.fonte_metadados`; a migração 018 alinhou os dois (a 001 guarda o texto antigo e não deve ser editada). Para mudar o rótulo de novo, crie outra migração com `UPDATE app.fonte_metadados`.
 - **Segredos:** nunca em arquivo versionado, issue, PR ou chat. Vazou? Revogue e crie outro.
 
 ## 7. Apresentações, manual e relatório

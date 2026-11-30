@@ -38,7 +38,7 @@ Papéis do app (`analista`, `admin`, `super_admin`) ficam em `app.usuario_papel`
 ## Onde está o código
 | Caminho | O que faz |
 |---|---|
-| `src/db/migracoes/` | 17 migrações SQL numeradas (`NNN_nome.sql`; `.por_fonte.sql` roda em cada schema de fonte) |
+| `src/db/migracoes/` | 18 migrações SQL numeradas (`NNN_nome.sql`; `.por_fonte.sql` roda em cada schema de fonte) |
 | `src/db/migrar.py` | Aplica o que falta (idempotente) |
 | `src/db/usuarios.py` | Linha de comando de usuários |
 | `src/core/datasource.py`, `config.py` | Engine por fonte, fontes habilitadas |
