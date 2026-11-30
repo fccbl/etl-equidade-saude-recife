@@ -38,4 +38,4 @@ python -m docs.apresentacao.gerador.gerar_04_banco
 python -m docs.apresentacao.gerador.gerar_05_render
 python -m docs.apresentacao.gerador.gerar_roteiros_pdf   # PDFs dos roteiros (fonte Calibri do Windows)
 ```
-`gerador/base.py` tem a paleta e os blocos comuns. Os prints do painel estão em `gerador/img/` (tirados com o app local, fonte Simulação); as figuras de estatística e ML vêm de `docs/relatorio/figuras/`.
+`gerador/base.py` tem a paleta e os blocos comuns. Os prints do painel estão em `gerador/img/` (tirados com o app local, fonte Dados estatísticos); as figuras de estatística e ML vêm de `docs/relatorio/figuras/`.

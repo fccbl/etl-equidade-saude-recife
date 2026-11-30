@@ -59,7 +59,7 @@ for i, (a, b) in enumerate([("GitHub Actions", "testes automáticos a cada mudan
 s = d.novo("Três fontes de dados, sempre identificadas na tela",
            "O seletor Fonte de dados fica na barra lateral. O selo no topo avisa quando o dado é sintético. Nada do mock deve ser lido como estatística do Recife.")
 for i, (a, b, c, col) in enumerate([("Pública", "CNES, IBGE e Dados Recife", "Território e linha de base reais. Sem atendimentos.", TEAL),
-                                    ("Simulação", "Dados sintéticos", "54 mil atendimentos gerados, calibrados com PNS 2019 e Censo 2022. Alimentam estatística e ML.", GOLD),
+                                    ("Dados estatísticos", "Dados sintéticos", "54 mil atendimentos gerados, calibrados com PNS 2019 e Censo 2022. Alimentam estatística e ML.", GOLD),
                                     ("PEC", "Dado real", "Importado pelo administrador em lotes validados. Ainda sem lote: é o próximo passo.", SAGE)]):
     x = 0.7 + i * 4.05
     d.box(s, x, 1.7, 3.85, 3.9, MIST)

@@ -36,7 +36,7 @@ streamlit run streamlit_app.py        # abre em http://localhost:8501
 ```
 Na barra lateral, escolha o usuário em "Entrar como". Como **analista** a página *Importar dados* não aparece; como **administrador** aparece.
 
-## 4. O que você deve ver em cada página (fonte *Simulação*, cenário `base`)
+## 4. O que você deve ver em cada página (fonte *Dados estatísticos*, cenário `base`)
 | Página | Valores de hoje |
 |---|---|
 | **Visão geral** | 525 unidades · 830 equipes · 415 equipes ESF ativas · 8 distritos. Tabela "Atualização dos dados públicos" toda *Em dia*. |

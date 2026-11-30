@@ -30,7 +30,7 @@ d.text(s, 0.7, 6.3, 11.9, 0.5, "Um só banco, três fontes, um contrato único."
 s = d.novo("Organização: um esquema por fonte, o mesmo contrato",
            "Os esquemas api (público), mock (simulado) e pec (real) têm as mesmas tabelas e views. Trocar a fonte no app é trocar o search_path. O esquema app guarda o que é da aplicação: usuários, lotes de importação, execuções de ML, chaves da API e logs.")
 for i, (a, b, cor) in enumerate([("api", "Dados públicos: CNES, IBGE, Dados Recife. Sem atendimentos.", TEAL),
-                                 ("mock", "Simulação: atendimentos sintéticos calibrados com PNS e Censo.", GOLD),
+                                 ("mock", "Dados estatísticos: atendimentos sintéticos calibrados com PNS e Censo.", GOLD),
                                  ("pec", "Dado real importado em lotes validados. Sensível (LGPD).", SAGE)]):
     x = 0.7 + i * 2.55
     d.box(s, x, 1.7, 2.35, 2.5, MIST)

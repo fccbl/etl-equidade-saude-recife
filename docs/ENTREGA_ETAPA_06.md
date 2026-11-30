@@ -101,7 +101,7 @@ streamlit run streamlit_app.py               # http://localhost:8501
 python -m pytest -q tests                    # testes (os de banco exigem o .env)
 ```
 
-Roteiro rápido de conferência (entrar como **admin**, fonte **Simulação**):
+Roteiro rápido de conferência (entrar como **admin**, fonte **Dados estatísticos**):
 
 1. **Visão geral** e **Equidade e qualidade**: indicadores, gráficos e filtros.
    Em **Estatística**, troque o indicador, o período e o distrito e veja média, mediana, moda, desvio padrão e os 7 gráficos mudarem.
