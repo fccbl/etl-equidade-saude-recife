@@ -9,7 +9,7 @@ O projeto está organizado em **quatro áreas**. Cada uma tem uma pasta de docum
 | **Inferência estatística** | Os números são confiáveis? O dado simulado reproduz as referências? | [inferencia/](inferencia/README.md) | `params/`, `src/mock_service/`, `validacao/`, `src/app/estatistica.py` |
 | **Cloud** | Onde cada peça roda e como o código chega ao ar? | [cloud/](cloud/README.md) | `Dockerfile*`, `render.yaml`, `.github/workflows/`, `src/api/`, `web/` |
 
-Quem vai **alterar o código** deve ler primeiro o [guia de contribuição](CONTRIBUINDO.md).
+Quem vai **alterar o código** deve ler primeiro o [guia de contribuição](CONTRIBUINDO.md) e o [CLAUDE.md](../CLAUDE.md), que explica em detalhe como cada peça funciona.
 
 ## Outras pastas
 
