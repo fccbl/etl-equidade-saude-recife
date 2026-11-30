@@ -1,5 +1,5 @@
 """Apresentacao 2: a solucao na parte estatistica (descritiva, incerteza e validacao do dado sintetico). ~10 min.
-Numeros do relatorio SBC (scripts/relatorio_sbc/conteudo.py) e de docs/VALIDACAO_LOCAL.md.
+Numeros do relatorio SBC (scripts/relatorio_sbc/conteudo.py) e de docs/projeto/VALIDACAO_LOCAL.md.
 Uso (raiz do repositorio):  python -m docs.apresentacao.gerador.gerar_02_estatistica [saida.pptx]
 """
 import sys

@@ -15,13 +15,16 @@ Esta é a **versão 2**, separada da v1: pasta, repositório git e banco própri
 
 | Quero... | Abra |
 |---|---|
-| Entender como está construído e conferir os requisitos da Etapa 06 | [docs/ENTREGA_ETAPA_06.md](docs/ENTREGA_ETAPA_06.md) |
-| Rodar no meu computador | [Como rodar](#como-rodar) e [docs/VALIDACAO_LOCAL.md](docs/VALIDACAO_LOCAL.md) |
-| Publicar (Render, Neon, login Google) | [docs/PUBLICACAO.md](docs/PUBLICACAO.md) |
-| Conferir os números com o relatório do professor | [docs/PARA_O_PROFESSOR.md](docs/PARA_O_PROFESSOR.md) |
-| Importar dados reais do PEC | [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md) |
+| Ver a documentação por área (ML, banco, inferência, cloud) | [docs/README.md](docs/README.md) |
+| Contribuir com código | [docs/CONTRIBUINDO.md](docs/CONTRIBUINDO.md) |
+| Usar os sites (usuário final) | [docs/manual/MANUAL_DO_USUARIO.pdf](docs/manual/MANUAL_DO_USUARIO.pdf) |
+| Entender como está construído e conferir os requisitos da Etapa 06 | [docs/projeto/ENTREGA_ETAPA_06.md](docs/projeto/ENTREGA_ETAPA_06.md) |
+| Rodar no meu computador | [Como rodar](#como-rodar) e [docs/projeto/VALIDACAO_LOCAL.md](docs/projeto/VALIDACAO_LOCAL.md) |
+| Publicar (Render, Neon, login Google) | [docs/cloud/PUBLICACAO.md](docs/cloud/PUBLICACAO.md) |
+| Conferir os números com o relatório do professor | [docs/inferencia/PARA_O_PROFESSOR.md](docs/inferencia/PARA_O_PROFESSOR.md) |
+| Importar dados reais do PEC | [docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md](docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md) |
 | Usar a API de leitura e importação | [API de leitura (/v1)](#api-de-leitura-v1) |
-| Ver o plano original e as decisões | [docs/PLANO_V2.md](docs/PLANO_V2.md) |
+| Ver o plano original e as decisões | [docs/projeto/PLANO_V2.md](docs/projeto/PLANO_V2.md) |
 | Ver a análise exploratória (EDA) de ML | [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb) e [Machine Learning: como reproduzir](#machine-learning-como-reproduzir) |
 
 **Pontos de entrada do código:** `streamlit_app.py` (o app), `src/api/app.py` (a API), `src/db/migracoes/` (o banco, em ordem numérica), `src/etl/atualizar_api.py` (atualização dos dados públicos) e `src/ml/executar.py` (modelo de risco).
@@ -71,7 +74,7 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 - Database **`equidade_v2`**, papel dono `v2_owner`. Não acessa nenhuma tabela da v1 (`neondb`).
 - Schemas: `api`, `mock`, `pec` (contrato idêntico) e `app` (fontes, usuários, lotes de importação).
 - O app consulta apenas as views `v_atendimentos`, `v_equipes`, `vw_equidade_distrital` e `vw_completude_por_equipe`.
-- Importação: só `admin` (gerente) e `super_admin` (`app.usuario_papel`); o app lê somente **lotes ativos**; formato em [docs/FORMATO_IMPORTACAO_PEC.md](docs/FORMATO_IMPORTACAO_PEC.md).
+- Importação: só `admin` (gerente) e `super_admin` (`app.usuario_papel`); o app lê somente **lotes ativos**; formato em [docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md](docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md).
 - Regras no banco: `trg_limpar_dados_lgbtqiapn_menor_10` (pessoa), auditoria em `log_auditoria` (sem leitura para os papéis do app), `fn_classificar_completude`, `sp_atualizar_atendimento`, `sp_planejar_capacitacao_com_cursor`.
 - "Completude" de orientação/gênero = **taxa de pergunta** (Sim ou Não). "Não" é resposta válida (aula 9).
 - Papéis de grupo: `v2_leitura` (SELECT) e `v2_importador` (escrita em lotes).
@@ -79,7 +82,7 @@ O dashboard lê de **três fontes selecionáveis**, com o mesmo contrato de dado
 ## Estado do projeto
 | Parte | Situação |
 |---|---|
-| Banco (schemas `api`/`mock`/`pec`/`app`, views comuns, regras da Etapa 04: trigger, funções, procedimentos, auditoria) | feito (migrações 001–016) |
+| Banco (schemas `api`/`mock`/`pec`/`app`, views comuns, regras da Etapa 04: trigger, funções, procedimentos, auditoria) | feito (migrações 001–017) |
 | Dados públicos (CNES, IBGE, Dados Recife) com validação, registro e alerta de defasagem | feito; workflows mensal e semanal |
 | Mock sintético e parâmetros estatísticos | feito |
 | App Streamlit: visão geral, equidade, equipes, risco, consultas, importação, usuários, validação, conciliação | feito, no ar no Render |
@@ -103,7 +106,7 @@ equidade-saude-recife-v2/
 │   ├── app/              app Streamlit: paginas/, dados.py (consultas), gestao_dados.py (CRUD), mapas.py, acesso.py (perfis), ui.py
 │   ├── api/              API /v1 (FastAPI): app.py, consultas.py, chaves.py, cli.py
 │   ├── core/             config.py (fontes), datasource.py (engine por fonte), papeis.py, frescor.py, conciliacao.py
-│   ├── db/               migrar.py, usuarios.py e migracoes/ (001 a 015, em ordem)
+│   ├── db/               migrar.py, usuarios.py e migracoes/ (001 a 017, em ordem)
 │   ├── extract/          extratores das APIs públicas (CNES, IBGE, Dados Recife)
 │   ├── etl/              atualizar_api.py (extrai, valida, registra e carrega), catalogo.py, carregar_api.py
 │   ├── importer/         importação do administrador: contrato, validador, serviço (lotes, trava, reversão)
@@ -111,7 +114,7 @@ equidade-saude-recife-v2/
 │   └── mock_service/     gerador de dados sintéticos, cenários, carga no schema mock e API HTTP do mock
 ├── web/                  tela web do cliente (HTML, CSS e JS puros; lê só a API /v1)
 ├── tests/                pytest (parâmetros, gerador, banco, importador, API, ML, páginas, atualização, LGPD, acesso)
-├── docs/                 documentos (índice em "Por onde começar")
+├── docs/                 documentação por área: ml/, banco-de-dados/, inferencia/, cloud/ (+ projeto/, manual/, relatorio/, apresentacao/); índice em docs/README.md
 ├── validacao/            scripts 01–04 do professor (cópia fiel) e LEIA-ME_original.md
 ├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)
 ├── scripts/              checar_antes_do_push.py (verificador de pré-push), gerar_secrets.py

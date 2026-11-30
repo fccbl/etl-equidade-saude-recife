@@ -94,7 +94,7 @@ A tela só **lê** o último resultado gravado. Nada é treinado ao abrir a pág
 Disponível para administrador e super administrador, no menu **Administração > Importar dados**.
 
 ### Antes de enviar
-O arquivo é um **CSV em UTF-8**, uma linha por atendimento, **sem nenhum dado que identifique a pessoa** (nome, CPF, CNS, telefone, endereço). Use os botões **Baixar exemplo (CSV)** ou **Baixar exemplo (Excel, com instruções)** na própria tela para ver o formato. Campo vazio significa "não perguntado", o que é diferente de "Não". A lista completa de colunas está em `docs/FORMATO_IMPORTACAO_PEC.md`.
+O arquivo é um **CSV em UTF-8**, uma linha por atendimento, **sem nenhum dado que identifique a pessoa** (nome, CPF, CNS, telefone, endereço). Use os botões **Baixar exemplo (CSV)** ou **Baixar exemplo (Excel, com instruções)** na própria tela para ver o formato. Campo vazio significa "não perguntado", o que é diferente de "Não". A lista completa de colunas está em `docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md`.
 
 ### Passo a passo
 1. Na tela **Importar dados**, clique em **Arquivo CSV (UTF-8)** e escolha o arquivo.
@@ -150,7 +150,7 @@ O MLflow guarda os **experimentos de Machine Learning**: parâmetros, métricas,
 - **Compare:** marque dois ou mais runs e clique em **Compare** para comparar modelos.
 - **Models:** os modelos registrados.
 
-O servidor refaz os experimentos a cada nova versão do sistema. O roteiro completo de conferência está em `docs/COMO_USAR_MLFLOW.md`.
+O servidor refaz os experimentos a cada nova versão do sistema. O roteiro completo de conferência está em `docs/ml/COMO_USAR_MLFLOW.md`.
 
 ![MLflow](img/mlflow.png)
 

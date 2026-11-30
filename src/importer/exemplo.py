@@ -2,7 +2,7 @@
 
 As linhas de exemplo sao FICTICIAS e passam no validador (ha teste automatico). Os codigos de equipe vem do cadastro
 (CNES) para o exemplo ser valido de verdade; os ids comecam com EX- para ficarem facil de reconhecer.
-Documento completo: docs/FORMATO_IMPORTACAO_PEC.md
+Documento completo: docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md
 """
 from io import BytesIO
 

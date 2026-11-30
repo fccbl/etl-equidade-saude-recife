@@ -1,5 +1,5 @@
 """Apresentacao 3: a solucao na parte de Machine Learning, como o MLflow guarda e se integra. ~10 min.
-Numeros de data/ml/resultados e docs/ML_GUIA_PROFESSOR.md.
+Numeros de data/ml/resultados e docs/ml/ML_GUIA_PROFESSOR.md.
 Uso (raiz do repositorio):  python -m docs.apresentacao.gerador.gerar_03_ml [saida.pptx]
 """
 import sys
