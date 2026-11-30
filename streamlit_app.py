@@ -8,7 +8,7 @@ st.set_page_config(page_title="EquiDados · Equidade em saúde", page_icon=":mat
 
 from pathlib import Path  # noqa: E402
 
-from src.app import acesso, ui  # noqa: E402  (depois do set_page_config)
+from src.app import acesso, dados, ui  # noqa: E402  (depois do set_page_config)
 from src.core import papeis  # noqa: E402
 from src.core.config import fonte_padrao, fontes_habilitadas, modulo_academico, validar_ambiente  # noqa: E402
 
@@ -27,13 +27,13 @@ usuario = acesso.usuario_atual()
 acesso.exigir_login(usuario)        # em producao: nada aparece antes do login e da autorizacao
 
 AJUDA_FONTE = {"api": "Pública: CNES, IBGE e Dados Recife (sem atendimentos).",
-               "mock": "Simulação: dados sintéticos.",
+               "mock": "Dados estatísticos: dados sintéticos.",
                "pec": "PEC: dado real importado pelo administrador."}
 
 with st.sidebar:
     st.segmented_control(
         "Fonte de dados", options=fontes_habilitadas(), default=fonte_padrao(), required=True, key="fonte",
-        bind="query-params", format_func=lambda f: {"api": "Pública", "mock": "Simulação", "pec": "PEC"}[f],
+        bind="query-params", format_func=lambda f: {"api": "Pública", "mock": "Dados estatísticos", "pec": "PEC"}[f],
         help=" ".join(AJUDA_FONTE[f] for f in fontes_habilitadas()))
     if usuario and usuario.pode(papeis.VER_TECNICO):                   # so o Super Admin ve a parte tecnica
         st.toggle("Modo técnico", key="tecnico", bind="query-params",
@@ -56,6 +56,11 @@ principal: list[st.Page] = [
     pg("equipes", "Equipes", "groups", "Equipes de Saúde da Família com menor taxa de preenchimento, para priorizar apoio e capacitação."),
     pg("risco", "Risco de baixo preenchimento", "warning", "Equipes com maior probabilidade de baixo preenchimento no próximo mês, com as métricas e os limites do modelo."),
 ]
+# Ao escolher a fonte, so aparecem as telas que carregam dados dela: sem atendimentos (fonte publica, ou PEC sem lote ativo),
+# ficam so as telas de territorio (Visao geral e Mapas das unidades).
+PRECISAM_DE_ATENDIMENTOS = {"Equidade e qualidade", "Equipes", "Risco de baixo preenchimento"}
+if dados.total_atendimentos(ui.fonte_atual()) == 0:
+    principal = [p for p in principal if p.title not in PRECISAM_DE_ATENDIMENTOS]
 tecnicas: list[st.Page] = [
     pg("metodologia", "Metodologia", "menu_book", "Definições, fontes, regras de qualidade e limites dos dados."),
     pg("estatistica", "Estatística", "query_stats", "Média, mediana, moda, variância, desvio padrão, distribuições, correlações e tendência das equipes, com filtros."),

@@ -95,10 +95,10 @@ if territorial:
     st.dataframe(
         por_distrito.assign(referencia=100 * por_distrito["referencia"], estimativa=100 * por_distrito["estimativa"])
         [["categoria", "referencia", "estimativa", "dif_pp", "n", "p_valor", "dentro_tolerancia"]]
-        .rename(columns={"categoria": "Distrito", "referencia": "Censo (%)", "estimativa": "Simulação (%)", "dif_pp": "Diferença (p.p.)",
+        .rename(columns={"categoria": "Distrito", "referencia": "Censo (%)", "estimativa": "Dados estatísticos (%)", "dif_pp": "Diferença (p.p.)",
                          "p_valor": "p-valor", "dentro_tolerancia": "Dentro do IC"}),
         hide_index=True, alt="Pretos e pardos por distrito: proporção do Censo 2022 e da simulação, com diferença e p-valor",
-        column_config={"Censo (%)": st.column_config.NumberColumn(format="%.1f"), "Simulação (%)": st.column_config.NumberColumn(format="%.1f"),
+        column_config={"Censo (%)": st.column_config.NumberColumn(format="%.1f"), "Dados estatísticos (%)": st.column_config.NumberColumn(format="%.1f"),
                        "Diferença (p.p.)": st.column_config.NumberColumn(format="%+.2f"), "p-valor": st.column_config.NumberColumn(format="%.3f")})
     st.caption("Por distrito o n é de alguns milhares: a tolerância de 1 p.p. do relatório vale para o município. Para subgrupos o critério "
                "é a referência estar dentro do intervalo de confiança.")
