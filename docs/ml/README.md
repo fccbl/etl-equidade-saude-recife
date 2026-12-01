@@ -1,62 +1,29 @@
-# Área: Machine Learning
+# Machine Learning no EquiDados
 
-## O problema
-**Prever quais equipes de Saúde da Família terão baixo preenchimento (índice composto abaixo de 50%) no mês seguinte**, para priorizar apoio. A unidade é a **equipe**, nunca a pessoa ou o profissional.
+## O contexto e o problema
 
-Os dados são **sintéticos** (o dado real do PEC é sigiloso), gerados sobre as 415 equipes reais do CNES. É demonstração da técnica, não achado sobre o Recife.
+A Secretaria de Saúde do Recife quer saber se as equipes de Saúde da Família estão perguntando, em cada atendimento, a raça/cor, a deficiência, a orientação sexual e a identidade de gênero das pessoas. Sem esse registro não há como medir equidade, e capacitar todas as 415 equipes de uma vez não cabe no orçamento nem no tempo. Precisamos saber por onde começar.
 
-## Resultado atual (resumo)
-- Modelo escolhido: **regressão logística** (entre 6 modelos comparados, com validação cruzada temporal).
-- AUC 0,964, praticamente empatado com a baseline "média histórica da equipe" (0,966). O índice de um mês explica quase tudo do mês seguinte (correlação 0,87), então a tela Risco avisa que é uma demonstração.
-- Controle negativo (cenário sem efeito de equipe): AUC 0,51, como esperado.
-- **KPI justo:** índice ajustado pelo contexto da equipe (por exemplo, o percentual de ACS), para não punir equipes só por terem mais ACS.
+O dado real do prontuário (PEC) é sigiloso e ainda não chegou até nós. Por isso trabalhamos com atendimentos sintéticos, gerados com as proporções do Censo 2022 e da PNS 2019 sobre as equipes reais do CNES. Isso quer dizer que o que mostramos aqui prova a técnica, mas não diz nada sobre o Recife de verdade.
 
-## Onde está o código
-| Caminho | O que faz |
-|---|---|
-| `src/ml/painel.py` | Monta o painel equipe × mês (features e alvo) |
-| `src/ml/modelo.py` | Treino e avaliação, com validação temporal (treina no passado, testa no futuro) |
-| `src/ml/comparar_modelos.py` | Compara os modelos, com busca de hiperparâmetros, e grava 3 experimentos no MLflow |
-| `src/ml/kpi_justo.py` | KPI justo por equipe (inclui o cenário de simulação controlada) |
-| `src/ml/executar.py` | Pipeline completo: treina, grava no banco (`app.ml_execucao`, `app.ml_predicao_equipe`) e registra no MLflow |
-| `src/ml/rastreio.py`, `src/app/mlflow_rastreio.py` | Rastreio no MLflow; a tela Risco confere as métricas por REST |
-| `src/ml/semear_mlflow.py` | Treina e registra tudo no MLflow **sem banco** (usado na imagem do MLflow) |
-| `src/ml/exportar_dataset.py`, `exportar_resultados.py` | Geram `data/ml/` e os resultados de `data/ml/resultados` |
-| `src/app/paginas/risco.py` | Tela Risco: **só lê** o último resultado gravado, nada treina ao abrir |
-| `app_ml/dashboard.py` | Dashboard de ML offline, sem banco |
-| `notebooks/01_eda.ipynb`, `02_modelagem.ipynb` | Análise exploratória e modelagem, sem banco |
-| `data/ml/` | Dataset: `atendimentos_mock.csv.gz` e `painel_equipe_mes.csv` |
-| `mlflow/` | Banco local do MLflow (SQLite) e artefatos |
+## A abordagem
 
-## Como rodar
-```powershell
-pip install -r requirements.txt -r requirements-ml.txt -r requirements-notebooks.txt
-python -m src.ml.exportar_dataset           # regenera data/ml/ (sem banco)
-python -m src.ml.comparar_modelos --mlflow  # compara modelos e grava 3 experimentos (~1 min)
-python -m src.ml.kpi_justo                  # KPI justo por equipe
-python -m src.ml.semear_mlflow              # treina e registra no MLflow local (sem banco)
-python -m src.ml.executar --fonte mock      # treina, GRAVA NO BANCO e registra (exige o mock carregado)
-mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db
-docker compose up --build                   # MLflow :5000, dashboard :8501, notebooks :8888
-```
-O treino **não é agendado**: quem quiser atualizar a previsão na tela Risco roda `executar` manualmente.
+Transformamos a pergunta numa previsão: com o que cada equipe fez até o mês atual, quais delas terão um índice de preenchimento abaixo de 50% no mês seguinte? Montamos uma tabela com uma linha por equipe e por mês, em que as características usam só o passado e a resposta é o mês que vem. A unidade é sempre a equipe. Nunca avaliamos pessoas nem profissionais.
 
-## MLflow
-- 5 experimentos: `equidados-ml-1-validacao-cruzada`, `equidados-ml-2-busca-hiperparametros`, `equidados-ml-3-avaliacao-holdout`, `equidados-ml-4-kpi-justo` e `equidados-risco-baixo-preenchimento`.
-- Model Registry: `equidados-risco-melhor`, `equidados-risco-logit` e `equidados-risco-hgb`.
-- No Render, o `equidados-mlflow` **treina na construção da imagem** (`Dockerfile.mlflow`), sem banco e sem segredos. Cada deploy refaz os experimentos.
-- O app lê do Postgres, não do MLflow: se o MLflow estiver dormindo (plano gratuito), a tela avisa e oferece "Tentar de novo".
+Comparamos seis tipos de modelo (KNN, árvore, Random Forest, AdaBoost, regressão logística e gradient boosting), com busca de hiperparâmetros. A validação respeita o tempo: treinamos no passado e testamos no futuro, porque o preenchimento melhora ao longo dos meses e misturar os meses ao acaso daria uma nota falsa. Todos os experimentos ficam registrados no MLflow.
 
-## Documentos desta pasta
-- [COMO_USAR_MLFLOW.md](COMO_USAR_MLFLOW.md): roteiro de conferência no MLflow.
-- [ML_GUIA_PROFESSOR.md](ML_GUIA_PROFESSOR.md): guia dos modelos para a avaliação.
-- [GUIA_MODELOS_ML.pdf](GUIA_MODELOS_ML.pdf): guia de estudo dos dois modelos (gerado por `scripts/guia_modelos_ml.py`).
+## O ponto central
 
-## Testes
-`tests/test_ml.py`, `test_ml_comparacao.py`, `test_ml_rastreio.py`, `test_mlflow_rastreio.py`, `test_kpi_justo.py`, `test_dataset_ml.py`, `test_dashboard_ml.py`, `test_app_risco.py`.
+O modelo funciona, mas quase não ganha de uma regra simples. A regressão logística, que foi a escolhida, tem AUC de 0,964. A regra "a equipe continua como foi em média até aqui" tem 0,966. Isso acontece porque o índice de um mês explica quase tudo do mês seguinte (correlação de 0,87). Como teste de sanidade, geramos dados em que a equipe não influencia nada, e o modelo caiu para 0,51, ou seja, não inventa padrão onde não existe.
 
-## Antes de mexer
-- **Não misture meses ao acaso na validação:** o índice sobe ao longo do tempo; use sempre validação temporal.
-- **Compare com as baselines** (persistência e média histórica) antes de dizer que o modelo "funciona".
-- Se alterar features ou modelo, regenere `data/ml/` e confira os números citados em `docs/apresentacao/roteiros/03_ML_MLflow.md` e no relatório.
-- O ML lê pela view `vw_completude_por_equipe` e grava só no schema `app` (migração 007).
+Dizemos isso abertamente, inclusive na tela Risco do painel, porque o que importa para a Secretaria não é a nota do modelo, e sim a lista de equipes para priorizar.
+
+## A nossa solução
+
+Entregamos três coisas. A primeira é a lista de equipes com maior chance de baixo preenchimento no próximo mês, na tela Risco, que apenas lê o último resultado gravado no banco e nunca treina ao abrir. A segunda é um indicador que chamamos de KPI justo: ele ajusta o índice pelo contexto da equipe, como a proporção de agentes comunitários, para não penalizar uma equipe só pela situação em que trabalha. A terceira é o registro completo no MLflow, com os cinco experimentos e os modelos guardados, para qualquer pessoa conferir como chegamos aos números.
+
+Tudo roda sem banco de dados para quem só quer avaliar o trabalho, porque o conjunto de dados de ML está versionado junto do código. Quando o dado real do PEC for importado, o mesmo pipeline passa a rodar sobre ele.
+
+## Onde está cada coisa
+
+Os módulos Python ficam nesta pasta, o dashboard offline e os cadernos de análise em subpastas, e os dados e resultados em `data`. Os comandos para rodar tudo estão em [COMANDOS.md](COMANDOS.md). Os guias de apoio à avaliação estão listados no mesmo arquivo.
