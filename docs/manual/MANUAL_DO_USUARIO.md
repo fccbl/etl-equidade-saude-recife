@@ -63,6 +63,9 @@ Mostra o resumo do preenchimento por **distrito sanitário**, com barras (barra 
 ### 4.5 Equidade e qualidade
 Mostra a **taxa de pergunta** de cada campo (raça/cor, deficiência, orientação e gênero): quantos atendimentos tiveram o campo perguntado. Dá para ver por tipo de profissional (ACS, enfermeiro, médico), por distrito e mês a mês. Use o seletor **Indicador** para trocar o campo. No fim da tela, **Baixar Excel** salva todas as tabelas.
 
+- **Raça/cor por distrito:** cada distrito tem uma coluna para cada raça/cor, lado a lado, com a mesma escala de 0 a 100%. O primeiro grupo, **Censo 2022** (mais claro), mostra a população do Recife para comparar.
+- **Evolução mensal:** em **Todos os campos**, escolha um profissional e veja as 4 linhas (raça/cor, deficiência, orientação, gênero). Em **Comparar profissionais**, escolha **um campo** e veja uma linha para ACS, enfermeiro e médico, com uma tabelinha da taxa no período inteiro.
+
 ![Equidade e qualidade](../apresentacao/gerador/img/equidade.png)
 
 ### 4.6 Mapas
@@ -152,6 +155,8 @@ O MLflow guarda os **experimentos de Machine Learning**: parâmetros, métricas,
 - **Compare:** marque dois ou mais runs e clique em **Compare** para comparar modelos.
 - **Models:** os modelos registrados.
 
+Na tela **Risco**, os botões **Experimentos** e **Modelos registrados** abrem esta página. Ela tem tema escuro e é só de consulta: nada que você fizer aqui altera o painel. Se aparecer *Request error*, o servidor gratuito ainda está acordando: espere cerca de um minuto e recarregue.
+
 O servidor refaz os experimentos a cada nova versão do sistema. O roteiro completo de conferência está em `ml/docs/COMO_USAR_MLFLOW.md`.
 
 ![MLflow](img/mlflow.png)
@@ -165,6 +170,7 @@ O servidor refaz os experimentos a cada nova versão do sistema. O roteiro compl
 | O botão Importar dados não aparece | O seu perfil é analista. Só administrador e super administrador importam. |
 | O arquivo do PEC foi recusado | Leia a mensagem: ela indica linha e coluna. Corrija e envie de novo. |
 | A tela Risco avisa que o MLflow não respondeu | Clique em **Tentar de novo**. O servidor pode estar acordando. |
+| O MLflow mostra *Request error* | Espere cerca de um minuto e recarregue a página. |
 | Aparece "Dados SINTÉTICOS" | É esperado hoje: os dados são estatísticos (sintéticos) e não representam o Recife. |
 | Taxas em cinza ou marcadas como instáveis | Há poucos atendimentos (menos de 30). Não use essas taxas para decidir. |
 | A API devolve "Not Found" na raiz | Use `/docs` ou `/v1/saude`. |

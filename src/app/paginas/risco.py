@@ -135,6 +135,10 @@ if base_ml:
     with st.container(horizontal=True):
         for rotulo, destino in mlflow_rastreio.links(base_ml, run_ml).items():
             st.link_button(rotulo, destino, icon=":material/open_in_new:")
+    st.caption("Os botões abrem o **MLflow** numa página nova, com tema escuro. Em **Experimentos**, a aba *Runs* lista cada treino com suas métricas "
+               "(escolha um para ver parâmetros e gráficos); em **Modelos registrados** ficam as versões do modelo. É uma ferramenta de consulta: "
+               "nada que você fizer lá altera este painel. Se a página abrir vazia ou com erro, o servidor gratuito ainda está acordando: "
+               "espere cerca de um minuto e recarregue.")
 
 with st.expander("Como funciona e quais os limites"):
     st.markdown(

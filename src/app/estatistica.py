@@ -56,3 +56,45 @@ def formatar_numero(valor: float | None, casas: int = 2) -> str:
 
 def formatar_int(valor: int | float) -> str:
     return f"{int(valor):,}".replace(",", ".")
+
+
+# ---------------------------------------------------------------- apoio aos graficos das paginas Equidade e Estatistica
+def proporcao_por_grupo(df: pd.DataFrame, grupo: str, categoria: str, valor: str, nome: str = "pct") -> pd.DataFrame:
+    """Acrescenta `nome` = % de `valor` de cada `categoria` dentro do seu `grupo` (cada grupo soma 100).
+
+    Calcule ANTES de filtrar categorias: filtrar depois mudaria o denominador e a barra restante viraria 100%.
+    """
+    total = df.groupby(grupo)[valor].transform("sum")
+    return df.assign(**{nome: 100 * df[valor] / total.where(total > 0)})
+
+
+def outliers_iqr(df: pd.DataFrame, grupo: str, coluna: str, fator: float = 1.5) -> pd.DataFrame:
+    """Linhas fora de [Q1 - fator*IQR, Q3 + fator*IQR] dentro de cada grupo: os mesmos pontos que o boxplot desenha fora das hastes."""
+    q1 = df.groupby(grupo)[coluna].transform(lambda s: s.quantile(0.25))
+    q3 = df.groupby(grupo)[coluna].transform(lambda s: s.quantile(0.75))
+    iqr = q3 - q1
+    return df[(df[coluna] < q1 - fator * iqr) | (df[coluna] > q3 + fator * iqr)]
+
+
+def opcoes_sem(opcoes: list[str], escolhida: str | None) -> list[str]:
+    """Opcoes de um seletor sem o valor ja escolhido no outro (dois eixos nao podem ter a mesma variavel)."""
+    return [o for o in opcoes if o != escolhida]
+
+
+def comparar_profissionais(evolucoes: dict[str, pd.DataFrame], k: str, n: str, inicio: str, fim: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Compara um campo entre profissionais. `evolucoes`: profissional -> evolucao mensal (colunas `mes`, `k`, `n`).
+
+    Devolve (serie mensal longa com taxa e IC, resumo do periodo por profissional com a taxa de todos os meses somados).
+    """
+    serie, resumo = [], []
+    for prof, ev in evolucoes.items():
+        e = ev[(ev["mes"] >= inicio) & (ev["mes"] <= fim)]
+        if e.empty:
+            continue
+        serie.append(adicionar_taxa(e.assign(_k=e[k], _n=e[n]), "_k", "_n").assign(profissional=prof)[["mes", "profissional", "taxa_pct", "_n", "taxa_ok"]]
+                     .rename(columns={"_n": "n"}))
+        soma = pd.DataFrame({"_k": [int(e[k].sum())], "_n": [int(e[n].sum())]})
+        resumo.append(adicionar_taxa(soma, "_k", "_n").assign(profissional=prof))
+    if not serie:
+        return pd.DataFrame(), pd.DataFrame()
+    return pd.concat(serie, ignore_index=True), pd.concat(resumo, ignore_index=True).rename(columns={"_k": "k", "_n": "n"})

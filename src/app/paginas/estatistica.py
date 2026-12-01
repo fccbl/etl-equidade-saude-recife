@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from src.app import dados, descritiva as d, exportar, filtros, ui
-from src.app.estatistica import N_MINIMO, formatar_dec, formatar_int
+from src.app.estatistica import N_MINIMO, formatar_dec, formatar_int, opcoes_sem, outliers_iqr
 
 fonte = ui.fonte_atual()
 ui.exigir_atendimentos(fonte)
@@ -80,15 +80,25 @@ with c1, st.container(border=True):
 
 with c2, st.container(border=True):
     st.markdown("**2. Dispersão por distrito** (boxplot)")
-    st.altair_chart(
-        alt.Chart(eq).mark_boxplot(extent=1.5, size=28).encode(
-            x=alt.X("distrito:N", title="Distrito"), y=alt.Y(f"{col}:Q", title="Taxa de pergunta (%)", scale=alt.Scale(zero=False)),
-            color=alt.Color("distrito:N", legend=None)),
-        alt=f"Boxplot da taxa de {rotulo} por distrito")
+    atipicas = outliers_iqr(eq, "distrito", col)
+    caixa = alt.Chart(eq).mark_boxplot(extent=1.5, size=28, outliers=False).encode(
+        x=alt.X("distrito:N", title="Distrito"), y=alt.Y(f"{col}:Q", title="Taxa de pergunta (%)", scale=alt.Scale(zero=False)),
+        color=alt.Color("distrito:N", legend=None))
+    # Os pontos fora das hastes sao desenhados por nós (e nao pelo boxplot), para ter o nome da equipe ao passar o mouse.
+    pontos_fora = alt.Chart(atipicas).mark_point(filled=False, size=70, strokeWidth=2).encode(
+        x="distrito:N", y=f"{col}:Q", color=alt.Color("distrito:N", legend=None),
+        tooltip=["nome_equipe", "distrito", alt.Tooltip(f"{col}:Q", title="Taxa (%)", format=".1f"), alt.Tooltip("atendimentos:Q", title="Atendimentos")])
+    st.altair_chart(caixa + pontos_fora, alt=f"Boxplot da taxa de {rotulo} por distrito, com as equipes atípicas como círculos")
     ui.legenda("a variação da taxa entre as equipes de cada distrito (um boxplot por distrito).",
-               "a caixa cobre a metade central das equipes (do 1º ao 3º quartil) e o traço é a mediana. Caixa baixa = distrito com taxas menores; "
-               "caixa alta e larga = equipes muito diferentes entre si.",
-               "pontos fora das hastes (1,5 × IQR) são equipes atípicas, candidatas a checagem.")
+               "a caixa cobre a metade central das equipes (do 1º ao 3º quartil) e o traço dentro dela é a mediana. Caixa baixa = distrito com taxas menores; "
+               "caixa alta e larga = equipes muito diferentes entre si. As hastes (linhas finas) vão até as equipes mais extremas que ainda são normais.",
+               "cada **círculo vazado** é uma **equipe atípica (outlier)**: sua taxa está muito acima ou muito abaixo das demais do distrito "
+               "(a mais de 1,5 vez a altura da caixa, contada a partir dela). Não é erro: é uma equipe para checar. Passe o mouse no círculo para ver qual é.")
+    if len(atipicas):
+        with st.expander(f"Ver as {len(atipicas)} equipes atípicas"):
+            st.dataframe(atipicas[["nome_equipe", "distrito", col, "atendimentos"]].sort_values(col).rename(columns={
+                "nome_equipe": "Equipe", "distrito": "Distrito", col: "Taxa (%)", "atendimentos": "Atendimentos"}), hide_index=True,
+                column_config={"Taxa (%)": st.column_config.NumberColumn(format="%.1f")}, alt="Equipes atípicas (outliers) por distrito")
 
 # ---------------------------------------------------------------- 3 e 4: comparativos
 c3, c4 = st.columns(2)
@@ -108,27 +118,57 @@ with c3, st.container(border=True):
 
 with c4, st.container(border=True):
     st.markdown("**4. Equipes por faixa de preenchimento**")
-    faixa = pd.cut(eq[col], [-0.1, 49.999, 79.999, 100.1], labels=["Baixa (< 50%)", "Moderada (50–80%)", "Alta (≥ 80%)"])
+    FAIXAS = ["Baixa (< 50%)", "Moderada (50–80%)", "Alta (≥ 80%)"]
+    faixa = pd.cut(eq[col], [-0.1, 49.999, 79.999, 100.1], labels=FAIXAS)
     freq = faixa.value_counts().reindex(faixa.cat.categories, fill_value=0).rename_axis("faixa").reset_index(name="equipes")
     freq["percentual"] = 100 * freq["equipes"] / freq["equipes"].sum()
-    st.altair_chart(
-        alt.Chart(freq).mark_arc(innerRadius=50).encode(
+    escolhida = st.session_state.get("est_faixa")
+    if escolhida in FAIXAS:                                  # modo tabela: as equipes da fatia clicada
+        da_faixa = eq[faixa == escolhida].sort_values(col)
+        st.markdown(f"**{escolhida}**: {formatar_int(len(da_faixa))} equipes")
+        tabela_faixa = da_faixa[["nome_equipe", col, "distrito", "atendimentos"]].rename(columns={
+            "nome_equipe": "Equipe", "distrito": "Distrito", col: "Taxa (%)", "atendimentos": "Atendimentos"})
+        st.dataframe(tabela_faixa, hide_index=True, height=300, column_config={"Taxa (%)": st.column_config.NumberColumn(format="%.1f")},
+                     alt=f"Equipes na faixa {escolhida}")
+        with st.container(horizontal=True):
+            if st.button("Voltar ao gráfico", icon=":material/arrow_back:", key="est_faixa_voltar"):
+                st.session_state.pop("est_faixa", None)
+                st.rerun()
+            exportar.botao_excel("Baixar Excel", tabela_faixa, "equipes_faixa", fonte, chave="est_faixa_excel")
+        st.caption(f"Ordenadas da menor para a maior taxa de {rotulo.lower()}. Use para escolher onde apoiar primeiro.")
+    else:
+        selecao = alt.selection_point(name="faixa_sel", fields=["faixa"])
+        rosca = alt.Chart(freq).mark_arc(innerRadius=50, cursor="pointer").encode(
             theta="equipes:Q", color=alt.Color("faixa:N", title="Faixa", sort=list(freq["faixa"]), legend=alt.Legend(orient="bottom", columns=1),
                                                  scale=alt.Scale(range=["#d62728", "#ff7f0e", "#2ca02c"])),
-            tooltip=["faixa", "equipes", alt.Tooltip("percentual:Q", format=".1f", title="%")]),
-        alt=f"Gráfico de rosca com a frequência de equipes por faixa de {rotulo}")
-    ui.legenda("a divisão das equipes em três faixas de preenchimento (Baixa < 50%, Moderada 50–80%, Alta ≥ 80%); cada fatia é a fração de equipes.",
-               "fatia vermelha grande = muitas equipes precisando de apoio.",
-               "mesmas faixas da função `fn_classificar_completude` do banco; é critério ilustrativo, não meta oficial.")
+            tooltip=["faixa", "equipes", alt.Tooltip("percentual:Q", format=".1f", title="%")]).add_params(selecao)
+        evento = st.altair_chart(rosca, on_select="rerun", key="est_rosca", alt=f"Gráfico de rosca com a frequência de equipes por faixa de {rotulo}")
+        clicada = (evento.selection.get("faixa_sel") or []) if evento and evento.selection else []
+        if clicada and clicada[0].get("faixa") in FAIXAS:
+            st.session_state["est_faixa"] = clicada[0]["faixa"]
+            st.rerun()
+        ui.legenda("a divisão das equipes em três faixas de preenchimento (Baixa < 50%, Moderada 50–80%, Alta ≥ 80%); cada fatia é a fração de equipes. "
+                   "**Clique numa fatia** para ver quais são as equipes.",
+                   "fatia vermelha grande = muitas equipes precisando de apoio.",
+                   "mesmas faixas da função `fn_classificar_completude` do banco; é critério ilustrativo, não meta oficial.")
 
 # ---------------------------------------------------------------- 5 e 6: correlacoes
 c5, c6 = st.columns(2)
 with c5, st.container(border=True):
     st.markdown("**5. Correlação entre duas variáveis**")
     opcoes = list(d.VARIAVEIS)
+    # Os dois eixos nunca podem ser a mesma variavel: cada seletor nao oferece a que o outro ja usa.
+    atual_y = st.session_state.get("est_y", col)
+    if atual_y not in opcoes:
+        atual_y = col
+    atual_x = st.session_state.get("est_x", "acs_pct")
+    if atual_x not in opcoes or atual_x == atual_y:
+        atual_x = opcoes_sem(opcoes, atual_y)[0] if atual_y == "acs_pct" else "acs_pct"
+        st.session_state["est_x"] = atual_x
+    st.session_state["est_x"], st.session_state["est_y"] = atual_x, atual_y
     with st.container(horizontal=True):
-        vx = st.selectbox("Eixo X", opcoes, index=opcoes.index("acs_pct"), format_func=d.VARIAVEIS.get, key="est_x")
-        vy = st.selectbox("Eixo Y", opcoes, index=opcoes.index(col), format_func=d.VARIAVEIS.get, key="est_y")
+        vx = st.selectbox("Eixo X", opcoes_sem(opcoes, atual_y), format_func=d.VARIAVEIS.get, key="est_x")
+        vy = st.selectbox("Eixo Y", opcoes_sem(opcoes, vx), format_func=d.VARIAVEIS.get, key="est_y")
     r = d.correlacao(eq, vx, vy)
     pontos = alt.Chart(eq).mark_circle(size=40, opacity=0.6).encode(
         x=alt.X(f"{vx}:Q", title=d.VARIAVEIS[vx], scale=alt.Scale(zero=False)),
