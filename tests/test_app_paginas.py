@@ -224,3 +224,31 @@ def test_datas_mostradas_no_fuso_de_recife():
     for f in (Path(__file__).resolve().parents[1] / "src" / "app" / "paginas").glob("*.py"):
         for trecho in re.findall(r"DatetimeColumn\([^()]*\)", f.read_text(encoding="utf-8")):
             assert 'timezone="America/Recife"' in trecho, f"{f.name}: {trecho}"
+
+
+# ---------------------------------------------------------------- melhorias de Estatistica e Equidade (dezembro/2026)
+def test_estatistica_eixos_da_correlacao_nunca_sao_iguais():
+    at = abrir("estatistica.py", est_x="acs_pct", est_y="acs_pct")          # estado invalido guardado: tem de se corrigir
+    assert not at.exception, [e.value for e in at.exception]
+    x, y = at.selectbox(key="est_x"), at.selectbox(key="est_y")
+    assert x.value != y.value
+    assert y.value not in x.options and x.value not in y.options              # cada eixo nao oferece o que o outro usa
+
+
+def test_estatistica_rosca_mostra_tabela_da_faixa_e_volta():
+    at = abrir("estatistica.py", est_faixa="Baixa (< 50%)")
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("Voltar ao gráfico" in b.label for b in at.button)
+    voltar = next(b for b in at.button if "Voltar ao gráfico" in b.label)
+    at = voltar.click().run()
+    assert not at.exception and "est_faixa" not in at.session_state
+    assert not any("Voltar ao gráfico" in b.label for b in at.button)
+
+
+def test_equidade_comparar_profissionais_roda_para_cada_campo():
+    at = abrir("equidade.py", eq_modo="Comparar profissionais")
+    assert not at.exception, [e.value for e in at.exception]
+    for campo in ("Deficiência", "Orientação sexual (10+)"):
+        at.session_state["eq_campo_cmp"] = campo
+        at = at.run()
+        assert not at.exception, [e.value for e in at.exception]

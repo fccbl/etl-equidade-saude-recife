@@ -21,9 +21,12 @@ RUN python -m ml.semear_mlflow 2>&1 | grep -v -i "warn\|Pandas4" && \
 USER app
 
 # Sem a execucao de jobs (recurso de LLM do MLflow): sobe 3 processos de ~100 MB e o plano free tem 512 MB.
-ENV PORT=5000 MLFLOW_ALLOWED_HOSTS="*" MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false GIT_PYTHON_REFRESH=quiet
+# MLFLOW_CORS_ORIGENS: o MLflow 3 recusa (403 "Cross-origin request blocked") as chamadas da propria tela quando a origem nao esta na lista;
+# sem isto a pagina Runs mostra "Request error / INTERNAL_ERROR". Inclui o endereco do Render e o acesso local (docker compose).
+ENV PORT=5000 MLFLOW_ALLOWED_HOSTS="*" MLFLOW_CORS_ORIGENS="https://equidados-mlflow.onrender.com,http://localhost:5000,http://127.0.0.1:5000" MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false GIT_PYTHON_REFRESH=quiet
 EXPOSE 5000
 # --workers 1: cada processo do servidor ocupa ~240 MB e o plano free do Render tem 512 MB.
 # --allowed-hosts: o MLflow 3 recusa Host desconhecido; "*" libera o dominio onde a imagem for hospedada.
 CMD mlflow server --host 0.0.0.0 --port ${PORT} --workers 1 --backend-store-uri sqlite:///mlflow/mlflow.db \
-    --default-artifact-root file:///app/mlflow/artefatos --allowed-hosts "${MLFLOW_ALLOWED_HOSTS}"
+    --default-artifact-root file:///app/mlflow/artefatos --allowed-hosts "${MLFLOW_ALLOWED_HOSTS}" \
+    --cors-allowed-origins "${MLFLOW_CORS_ORIGENS}"
