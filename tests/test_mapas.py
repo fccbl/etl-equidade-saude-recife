@@ -73,3 +73,31 @@ def test_geojson_dos_distritos_esta_dentro_do_recife():
     lon, lat = zip(*pontos)
     assert -35.1 < min(lon) and max(lon) < -34.8 and -8.25 < min(lat) and max(lat) < -7.9
     assert len(geo["features"]) == 8
+
+
+# ---------------------------------------------------------------- nomes dos bairros no mapa
+def test_nome_do_bairro_corrige_acento_e_capitalizacao():
+    assert M.nome_do_bairro("POCO DA PANELA") == "Poço da Panela"
+    assert M.nome_do_bairro("SAO JOSE") == "São José"
+    assert M.nome_do_bairro("ALTO DO MANDU") == "Alto do Mandu"            # "do" fica minusculo
+    assert M.nome_do_bairro("  casa   amarela ") == "Casa Amarela"
+    assert M.nome_do_bairro(None) is None and M.nome_do_bairro(float("nan")) is None and M.nome_do_bairro("  ") is None
+
+
+def test_rotulos_de_bairro_nao_se_sobrepoem():
+    # tres bairros praticamente no mesmo ponto: so o mais importante (maior peso) aparece no zoom da cidade
+    juntos = pd.DataFrame({"bairro": ["Boa Vista", "Santo Amaro", "Recife"], "latitude": [-8.0600, -8.0601, -8.0602],
+                           "longitude": [-34.8800, -34.8801, -34.8802], "peso": [10, 500, 50]})
+    assert M._sem_sobreposicao(juntos, "bairro", 10.2)["bairro"].tolist() == ["Santo Amaro"]
+    # muito longe um do outro: cabem todos
+    longe = juntos.assign(latitude=[-8.00, -8.10, -8.20])
+    assert len(M._sem_sobreposicao(longe, "bairro", 10.2)) == 3
+
+
+def test_mapas_tem_camada_de_nomes():
+    assert [c.type for c in M.mapa_distritos(_distritos(), "valor", "Indicador").layers][-1] == "TextLayer"
+    un = pd.DataFrame({"cnes": ["1"], "unidade": ["USF A"], "bairro": ["POCO DA PANELA"], "distrito": ["03"], "latitude": [-8.04],
+                       "longitude": [-34.91], "equipes_esf": [2], "atendimentos": [100], "completude": [70.0], "faixa": ["Moderada"]})
+    deck = M.mapa_unidades(un)
+    assert [c.type for c in deck.layers] == ["GeoJsonLayer", "ScatterplotLayer", "TextLayer"]
+    assert "Poço da Panela" in json.dumps(deck.layers[1].data, ensure_ascii=False, default=str)
