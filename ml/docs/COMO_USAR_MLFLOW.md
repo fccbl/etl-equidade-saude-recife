@@ -51,12 +51,12 @@ docker run --rm -p 5000:5000 equidados-mlflow
 Sem Docker (Python):
 
 ```bash
-pip install -r requirements-ml.txt
-python -m src.ml.semear_mlflow                                   # treina e registra no MLflow local
+pip install -r ml/requirements-ml.txt
+python -m ml.semear_mlflow                                   # treina e registra no MLflow local
 mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db         # abre http://127.0.0.1:5000
 ```
 
-Para registrar de novo só a comparação de modelos: `python -m src.ml.comparar_modelos --mlflow`. O KPI justo é registrado pelo `semear_mlflow`; `python -m src.ml.kpi_justo` só imprime os resultados no terminal.
+Para registrar de novo só a comparação de modelos: `python -m ml.comparar_modelos --mlflow`. O KPI justo é registrado pelo `semear_mlflow`; `python -m ml.kpi_justo` só imprime os resultados no terminal.
 
 ## 4. O que dizer ao professor sobre o MLflow
 

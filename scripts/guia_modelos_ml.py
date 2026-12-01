@@ -1,7 +1,7 @@
-"""Gera docs/ml/GUIA_MODELOS_ML.pdf: guia (para estudo e validacao) dos dois modelos de ML do EquiDados.
+"""Gera ml/docs/GUIA_MODELOS_ML.pdf: guia (para estudo e validacao) dos dois modelos de ML do EquiDados.
 
 Uso:  pip install reportlab ; python -m scripts.guia_modelos_ml
-Os numeros vem de data/ml/resultados (holdout.csv, calibracao.csv, meta.json, kpi_*.csv): se o ML for refeito, rode de novo.
+Os numeros vem de ml/data/resultados (holdout.csv, calibracao.csv, meta.json, kpi_*.csv): se o ML for refeito, rode de novo.
 """
 import json
 from pathlib import Path
@@ -17,9 +17,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (BaseDocTemplate, Frame, Image, KeepTogether, PageBreak, PageTemplate, Paragraph, Spacer, Table, TableStyle)
 
 RAIZ = Path(__file__).resolve().parents[1]
-RES = RAIZ / "data" / "ml" / "resultados"
+RES = RAIZ / "ml" / "data" / "resultados"
 FIG = RAIZ / "docs" / "relatorio" / "figuras"
-SAIDA = RAIZ / "docs" / "ml" / "GUIA_MODELOS_ML.pdf"
+SAIDA = RAIZ / "ml" / "docs" / "GUIA_MODELOS_ML.pdf"
 
 FONTES = Path("C:/Windows/Fonts")
 if (FONTES / "arial.ttf").exists():
@@ -98,7 +98,7 @@ def montar():
     S += [Paragraph("Guia dos dois modelos de Machine Learning", ParagraphStyle("T", parent=H1, fontSize=26, leading=30, spaceAfter=4)),
           Paragraph("EquiDados · Equidade em saúde no Recife", ParagraphStyle("S", parent=P, fontSize=13, textColor=TEAL, alignment=0)),
           Paragraph("Documento de estudo e de validação: o que cada modelo pergunta, como foi construído, o que deu, o que não dá para afirmar e como conferir. "
-                    "Todos os números vêm dos resultados versionados em <font name='%s'>data/ml/resultados</font> e os atendimentos são <b>sintéticos</b>." % F, P), Spacer(1, 8)]
+                    "Todos os números vêm dos resultados versionados em <font name='%s'>ml/data/resultados</font> e os atendimentos são <b>sintéticos</b>." % F, P), Spacer(1, 8)]
     S += [Paragraph("1. Os dois modelos em um minuto", H1)]
     S += [tabela(["", "Modelo A · Risco", "Modelo B · KPI justo"], [
         ["Pergunta", "Quais equipes terão <b>baixo preenchimento</b> (índice &lt; 50%) <b>no mês seguinte</b>?", "Quanto cada equipe está <b>acima ou abaixo do esperado para o seu contexto</b>?"],
@@ -169,7 +169,7 @@ def montar():
                     "Há também um teste automático garantindo que o mês previsto nunca entra nas variáveis.", P),
           Paragraph("3.6 Como a tela Risco usa o modelo", H2)]
     S += bullets([
-        "O comando <font name='%s'>python -m src.ml.executar --fonte mock</font> treina a regressão logística e grava <b>métricas, importâncias e uma previsão por equipe</b> nas tabelas "
+        "O comando <font name='%s'>python -m ml.executar --fonte mock</font> treina a regressão logística e grava <b>métricas, importâncias e uma previsão por equipe</b> nas tabelas "
         "<font name='%s'>app.ml_execucao</font> e <font name='%s'>app.ml_predicao_equipe</font> (a execução também é registrada no MLflow)." % (F, F, F),
         "A página <b>Risco (ML)</b> só <b>lê</b> essa última execução (<font name='%s'>dados.ml_execucao</font> e <font name='%s'>dados.ml_predicoes</font>); nada é calculado na tela." % (F, F),
         "Conferido no banco de produção: execução de 22/11/2026, modelo <i>logit-1.0</i>, 415 equipes, 83 em risco alto, AUC 0,963, mesmas equipes e mesmo mês previsto (2026-09) dos resultados do notebook.",
@@ -269,8 +269,8 @@ def montar():
         "Abrir o MLflow (equidados-mlflow.onrender.com): 5 experimentos e 3 modelos registrados (<i>equidados-risco-logit</i>, <i>-hgb</i>, <i>-melhor</i>).",
         "Rodar <font name='%s'>docker compose up --build</font> e abrir o dashboard de ML (porta 8501): abas Previsões, Modelos e métricas, KPI justo, Métricas do Projeto 3, Sobre." % F,
         "Abrir os notebooks <i>01_eda</i> e <i>02_modelagem</i> e conferir que os gráficos e o texto batem com este guia.",
-        "Depois do merge da migração 016: regenerar com <font name='%s'>python -m src.ml.executar --fonte mock</font>, <font name='%s'>python -m src.ml.exportar_dataset</font>, "
-        "<font name='%s'>python -m src.ml.exportar_resultados</font>, reexecutar os notebooks, o relatório e este guia (<font name='%s'>python -m scripts.guia_modelos_ml</font>)." % (F, F, F, F)])
+        "Depois do merge da migração 016: regenerar com <font name='%s'>python -m ml.executar --fonte mock</font>, <font name='%s'>python -m ml.exportar_dataset</font>, "
+        "<font name='%s'>python -m ml.exportar_resultados</font>, reexecutar os notebooks, o relatório e este guia (<font name='%s'>python -m scripts.guia_modelos_ml</font>)." % (F, F, F, F)])
     # ------------------------------------------------------------ parte 2: MLflow
     mono = lambda t: "<font name='%s'>%s</font>" % (F, t)
     S += [PageBreak(), Paragraph("Parte 2 · Como usar e validar o MLflow", ParagraphStyle("T2", parent=H1, fontSize=22, leading=26)),
@@ -304,7 +304,7 @@ def montar():
     S += [Paragraph("13. Rodar localmente (sem internet e sem banco)", H2),
           Paragraph("Com Docker: " + mono("docker compose up --build") + " (MLflow em http://localhost:5000, dashboard em http://localhost:8501).", P),
           Paragraph("Só o servidor MLflow: " + mono("docker build -f Dockerfile.mlflow -t equidados-mlflow .") + " e depois " + mono("docker run --rm -p 5000:5000 equidados-mlflow") + ".", P),
-          Paragraph("Sem Docker: " + mono("pip install -r requirements-ml.txt") + "; " + mono("python -m src.ml.semear_mlflow") + "; " + mono("mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db") + " (abre http://127.0.0.1:5000).", P)]
+          Paragraph("Sem Docker: " + mono("pip install -r ml/requirements-ml.txt") + "; " + mono("python -m ml.semear_mlflow") + "; " + mono("mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db") + " (abre http://127.0.0.1:5000).", P)]
     return S
 
 

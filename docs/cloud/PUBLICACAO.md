@@ -17,7 +17,7 @@ Os logins dedicados foram testados: nenhum consegue apagar dados, ler `log_audit
 
 ## 2. Antes de publicar
 1. Banco migrado: `python -m src.db.migrar`.
-2. Dados carregados: `python -m src.etl.carregar_api`, `python -m src.mock_service.carregar_mock`, `python -m src.ml.executar --fonte mock`.
+2. Dados carregados: `python -m src.etl.carregar_api`, `python -m src.mock_service.carregar_mock`, `python -m ml.executar --fonte mock`.
 3. Logins de banco criados (uma vez, com a conta administradora do projeto Neon):
    ```sql
    CREATE ROLE v2_app_leitura    LOGIN PASSWORD '...' CONNECTION LIMIT 25 IN ROLE v2_leitura;

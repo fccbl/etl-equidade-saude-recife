@@ -1,10 +1,10 @@
-"""Pre-calcula os resultados de ML que o dashboard offline (app_ml/) mostra, e grava em data/ml/resultados/.
+"""Pre-calcula os resultados de ML que o dashboard offline (ml/dashboard/) mostra, e grava em ml/data/resultados/.
 
 O dashboard nao treina nada ao abrir: le estes CSVs (comparacao de modelos, KPI justo e previsao do proximo mes). Assim abre em
 segundos, com qualquer maquina, sem banco e sem MLflow. Para refazer depois de mudar dados ou parametros:
 
-    python -m src.ml.exportar_dataset        (se o gerador mudou)
-    python -m src.ml.exportar_resultados     (~1,5 min)
+    python -m ml.exportar_dataset        (se o gerador mudou)
+    python -m ml.exportar_resultados     (~1,5 min)
 """
 import json
 from pathlib import Path
@@ -12,11 +12,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.ml import comparar_modelos as CM
-from src.ml import kpi_justo as K
-from src.ml.modelo import CAPACIDADE
+from ml import comparar_modelos as CM
+from ml import kpi_justo as K
+from ml.modelo import CAPACIDADE
 
-PASTA = Path(__file__).resolve().parents[2] / "data" / "ml" / "resultados"
+PASTA = Path(__file__).resolve().parents[1] / "ml" / "data" / "resultados"
 MESES_TESTE_KPI = ["2026-07", "2026-08"]
 
 

@@ -1,6 +1,6 @@
 """Treina, avalia e grava o classificador de equipes com risco de baixo preenchimento.
 
-Uso (raiz do projeto):  python -m src.ml.executar --fonte mock
+Uso (raiz do projeto):  python -m ml.executar --fonte mock
 
 Em fonte SINTETICA isto demonstra a tecnica e o pipeline; nao e achado sobre o Recife.
 Junto do modelo roda um CONTROLE NEGATIVO: o mesmo pipeline num cenario sem desigualdade persistente entre
@@ -17,8 +17,8 @@ from sqlalchemy import text
 from params import modelo_aula09 as P
 from src.core.config import FONTES
 from src.core.datasource import metadados, obter_engine
-from src.ml.modelo import CAPACIDADE, SEMENTE, VERSAO_MODELO, avaliar, prever_proximo_mes
-from src.ml.painel import construir_painel, de_gerador, de_view
+from ml.modelo import CAPACIDADE, SEMENTE, VERSAO_MODELO, avaliar, prever_proximo_mes
+from ml.painel import construir_painel, de_gerador, de_view
 from src.mock_service.gerador import gerar
 
 SEMENTES_CONTROLE = (2026, 7, 99)
@@ -82,7 +82,7 @@ def executar(fonte: str, persistir: bool = True, com_controle: bool = True, com_
                   "alvo": "indice composto do mes seguinte < 0,50"}
     run_mlflow = None
     if com_mlflow:                                   # rastreio dos experimentos e dos modelos (Model Registry)
-        from src.ml import rastreio
+        from ml import rastreio
         run_mlflow = rastreio.registrar_execucao(saida, VERSAO_MODELO, parametros,
                                                  {"sintetico": bool(meta["sintetico"]), "referencia": meta.get("referencia") or ""})
     metricas = {"modelos": _registros(res.metricas), "controle_negativo": controle,

@@ -82,8 +82,8 @@ d.lista(s, 6.8, 4.6, 5.8, 1.9, "O MLflow é consultado, não é dependência", [
 
 # 8 ---------------------------------------------------------------- mlflow
 s = d.novo("O MLflow no Render",
-           "A imagem do MLflow treina na construção, com os dados de data/ml e as equipes do CNES guardadas no repositório (sem banco e sem segredos). Cada deploy refaz os experimentos do zero. Serve só leitura de demonstração. Limite: carregar o modelo de fora exige proxy de artefatos, ainda não feito.")
-d.fluxo(s, 1.7, [("Construir a imagem", "Treina com data/ml e as equipes do CNES do repositório."), ("Registrar", "Grava os experimentos e o Model Registry."),
+           "A imagem do MLflow treina na construção, com os dados de ml/data e as equipes do CNES guardadas no repositório (sem banco e sem segredos). Cada deploy refaz os experimentos do zero. Serve só leitura de demonstração. Limite: carregar o modelo de fora exige proxy de artefatos, ainda não feito.")
+d.fluxo(s, 1.7, [("Construir a imagem", "Treina com ml/data e as equipes do CNES do repositório."), ("Registrar", "Grava os experimentos e o Model Registry."),
                  ("Servir", "Interface web e API REST, somente leitura."), ("Consultar", "A página Risco confere 7 métricas por REST e abre o run.")], h=2.6, tam=14)
 d.lista(s, 0.7, 4.6, 5.8, 1.9, "Por que assim", ["Sem banco e sem segredo dentro da imagem.", "Reprodutível: construir de novo refaz tudo."], TEAL, tam=13)
 d.lista(s, 6.8, 4.6, 5.8, 1.9, "Limite conhecido", ["Carregar o modelo de fora do servidor ainda não funciona (proxy de artefatos)."], CORAL, tam=13)

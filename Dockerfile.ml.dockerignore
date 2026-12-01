@@ -1,4 +1,4 @@
-# Usado so por Dockerfile.ml (precisa de data/ml, notebooks e data/bronze/cnes, que o .dockerignore do app exclui).
+# Usado so por Dockerfile.ml (precisa de ml/data, notebooks e data/bronze/cnes, que o .dockerignore do app exclui).
 .git
 .github
 .env
@@ -10,7 +10,7 @@ __pycache__
 .pytest_cache
 tests
 docs
-validacao
+inferencia
 mlflow
 mlruns
 web

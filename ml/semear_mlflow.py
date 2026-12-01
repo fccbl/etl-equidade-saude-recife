@@ -4,21 +4,21 @@ E o que a imagem Docker do MLflow roda ao ser construida (Dockerfile.mlflow), pa
 as metricas e os modelos no Model Registry. Reproduz o mesmo pipeline da fonte "mock" (cenario base, semente 2026, equipes
 ESF ativas do CNES), entao os numeros batem com os do app.
 
-Uso:  MLFLOW_TRACKING_URI=sqlite:///mlflow.db python -m src.ml.semear_mlflow
+Uso:  MLFLOW_TRACKING_URI=sqlite:///mlflow.db python -m ml.semear_mlflow
 """
 import json
 from pathlib import Path
 
 import pandas as pd
 
-from src.ml.executar import controle_negativo
-from src.ml.modelo import CAPACIDADE, SEMENTE, VERSAO_MODELO, avaliar, prever_proximo_mes
-from src.ml.painel import construir_painel, de_gerador
-from src.ml import rastreio
+from ml.executar import controle_negativo
+from ml.modelo import CAPACIDADE, SEMENTE, VERSAO_MODELO, avaliar, prever_proximo_mes
+from ml.painel import construir_painel, de_gerador
+from ml import rastreio
 from src.mock_service.gerador import gerar
 from params import modelo_aula09 as P
 
-BRONZE_CNES = Path(__file__).resolve().parents[2] / "data" / "bronze" / "cnes"
+BRONZE_CNES = Path(__file__).resolve().parents[1] / "data" / "bronze" / "cnes"
 
 
 def _mais_recente(prefixo: str) -> list[dict]:
@@ -37,8 +37,8 @@ def equipes_esf_ativas() -> pd.DataFrame:
 
 
 def semear_comparacao() -> None:
-    """Experimentos da Entrega 2: validacao cruzada, busca de hiperparametros, holdout e KPI justo (dataset em data/ml, sem banco)."""
-    from src.ml import comparar_modelos, kpi_justo
+    """Experimentos da Entrega 2: validacao cruzada, busca de hiperparametros, holdout e KPI justo (dataset em ml/data, sem banco)."""
+    from ml import comparar_modelos, kpi_justo
     comparar_modelos.registrar_mlflow(comparar_modelos.comparar())
     kpi_justo.registrar_mlflow(kpi_justo.contexto_mensal(), ["2026-07", "2026-08"])
 

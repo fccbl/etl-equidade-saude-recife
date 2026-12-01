@@ -11,7 +11,7 @@ from scripts.relatorio_sbc import conteudo as C
 from scripts.relatorio_sbc import gerar as G
 
 RAIZ = Path(__file__).resolve().parents[1]
-RES = RAIZ / "data" / "ml" / "resultados"
+RES = RAIZ / "ml" / "data" / "resultados"
 TEXTO = " ".join(re.sub(r"</?[bic]>", "", b[1]) for b in C.BLOCOS if b[0] in ("p", "h1", "h2"))
 
 

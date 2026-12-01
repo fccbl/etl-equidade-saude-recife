@@ -26,4 +26,4 @@ Tudo roda sem banco de dados para quem só quer avaliar o trabalho, porque o con
 
 ## Onde está cada coisa
 
-Os módulos Python ficam nesta pasta, o dashboard offline e os cadernos de análise em subpastas, e os dados e resultados em `data`. Os comandos para rodar tudo estão em [COMANDOS.md](COMANDOS.md). Os guias de apoio à avaliação estão listados no mesmo arquivo.
+Todo o ML está nesta pasta. Os módulos Python (painel, modelo, execução, comparação de modelos, KPI justo) ficam na raiz dela; o dashboard offline está em `dashboard`, as análises em `notebooks`, o conjunto de dados e os resultados em `data`, e os guias de apoio à avaliação em `docs`. A tela Risco do painel (`src/app/paginas/risco.py`) só lê o que este código grava. Os comandos para rodar tudo, e a lista arquivo por arquivo, estão em [COMANDOS.md](COMANDOS.md).

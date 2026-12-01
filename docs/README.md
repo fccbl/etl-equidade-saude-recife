@@ -4,7 +4,7 @@ O projeto está organizado em **quatro áreas**. Cada uma tem uma pasta de docum
 
 | Área | Pergunta que responde | Documentação | Código principal |
 |---|---|---|---|
-| **Machine Learning** | Quais equipes têm risco de baixo preenchimento no mês seguinte? | [ml/](ml/README.md) | `src/ml/`, `app_ml/`, `notebooks/`, `data/ml/`, `mlflow/` |
+| **Machine Learning** | Quais equipes têm risco de baixo preenchimento no mês seguinte? | [ml/](../ml/README.md) | `ml/` (módulos, `dashboard/`, `notebooks/`, `data/`, `docs/`) |
 | **Banco de dados** | Como os dados são organizados, protegidos e carregados? | [banco-de-dados/](banco-de-dados/README.md) | `src/db/`, `src/importer/`, `src/etl/`, `src/extract/`, `src/core/datasource.py` |
 | **Inferência estatística** | Os números são confiáveis? O dado estatístico reproduz as referências? | [inferencia/](../inferencia/README.md) | `inferencia/`, `params/`, `src/mock_service/`, `src/app/estatistica.py` |
 | **Cloud** | Onde cada peça roda e como o código chega ao ar? | [cloud/](cloud/README.md) | `Dockerfile*`, `render.yaml`, `.github/workflows/`, `src/api/`, `web/` |
@@ -32,7 +32,7 @@ Importação do PEC (admin, lotes validados) ─► src/importer ─────
                                                    │
                        ┌───────────────────────────┼─────────────────────────┐
                        ▼                           ▼                         ▼
-              src/ml (treina e grava     src/app (painel Streamlit)   src/api (FastAPI /v1)
+              ml (treina e grava     src/app (painel Streamlit)   src/api (FastAPI /v1)
               em app.ml_*, rastreia                                          │
               no MLflow)                                                     ▼
                                                                        web/ (site do cliente)

@@ -1,10 +1,10 @@
 """KPI justo: o ajuste de contexto tira o efeito do mix de profissionais, o encolhimento respeita o volume e a faixa respeita o IC.
-Sem banco: usa data/ml/atendimentos_mock.csv.gz e um contexto sintetico construido de proposito."""
+Sem banco: usa ml/data/atendimentos_mock.csv.gz e um contexto sintetico construido de proposito."""
 import numpy as np
 import pandas as pd
 import pytest
 
-from src.ml import kpi_justo as K
+from ml import kpi_justo as K
 
 
 @pytest.fixture(scope="module")
