@@ -72,7 +72,7 @@ Duas visões, no seletor **Ver**:
 
 Passe o mouse sobre o mapa para ver os valores.
 
-Os nomes aparecem no próprio mapa. No mapa por distrito, cada distrito mostra o seu nome (DS I a DS VIII) e, ao passar o mouse, a lista dos seus bairros. No mapa de unidades, aparece o **nome do bairro** de cada grupo de unidades; só entram os nomes que cabem sem se sobrepor, então **filtre por distrito** para ver mais bairros. O nome do bairro também está no balão de cada unidade e na tabela abaixo do mapa.
+Os nomes aparecem no próprio mapa. No mapa por distrito, cada distrito mostra o seu nome (Distrito 1 a Distrito 8) e, ao passar o mouse, a lista dos seus bairros. No mapa de unidades, aparece o **nome do bairro** de cada grupo de unidades; só entram os nomes que cabem sem se sobrepor, então **filtre por distrito** para ver mais bairros. O nome do bairro também está no balão de cada unidade e na tabela abaixo do mapa.
 
 ![Mapas](../apresentacao/gerador/img/mapas.png)
 
