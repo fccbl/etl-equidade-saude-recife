@@ -101,3 +101,23 @@ def test_mapas_tem_camada_de_nomes():
     deck = M.mapa_unidades(un)
     assert [c.type for c in deck.layers] == ["GeoJsonLayer", "ScatterplotLayer", "TextLayer"]
     assert "Poço da Panela" in json.dumps(deck.layers[1].data, ensure_ascii=False, default=str)
+
+
+def test_mapas_funcionam_sem_o_arquivo_de_bairros(monkeypatch):
+    """O arquivo da lista de bairros ficou de fora da imagem do Docker e derrubou a pagina em producao: nao pode mais derrubar."""
+    monkeypatch.setattr(M, "BAIRROS", None)
+    M._nomes_oficiais.cache_clear()
+    try:
+        assert M.nome_do_bairro("SAO JOSE") == "São José"                    # a tabela de acentos continua valendo
+        assert M.nome_do_bairro("ALTO DO MANDU") == "Alto do Mandu"
+        deck = M.mapa_distritos(_distritos(), "valor", "Indicador")
+        assert [c.type for c in deck.layers][-1] == "TextLayer"              # os nomes DS I..VIII vem do mesmo arquivo: caem no rotulo padrao
+    finally:
+        M._nomes_oficiais.cache_clear()
+
+
+def test_o_arquivo_de_bairros_vai_na_imagem_do_docker():
+    """Regra do .dockerignore: o que os mapas leem em execucao nao pode estar excluido."""
+    from pathlib import Path
+    ignorado = (Path(__file__).resolve().parents[1] / ".dockerignore").read_text(encoding="utf-8")
+    assert "distritos_bairros" not in ignorado and "distritos_sanitarios" not in ignorado

@@ -11,8 +11,7 @@ __pycache__
 tests
 docs
 validacao
-# so a geometria dos distritos e necessaria em tempo de execucao (mapas); o resto do bronze e dos jobs
+# em tempo de execucao os mapas usam a geometria dos distritos e a lista de bairros (nomes no mapa); o resto do bronze e dos jobs
 data/bronze/cnes
 data/bronze/ibge
-data/bronze/dados_recife/distritos_bairros_*.json
 data/bronze/mock_pec
