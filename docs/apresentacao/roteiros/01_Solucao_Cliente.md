@@ -14,7 +14,7 @@ Um detalhe: orientação e gênero só são perguntados a partir de 10 anos. E n
 Embaixo, o que sustenta: GitHub Actions testa a cada mudança, o Render publica painel, API, site e MLflow, e o Docker sobe todo o ML com um comando."
 
 ## Slide 4: Três fontes (4:00)
-"Pública: CNES, IBGE e Dados Recife, que dão território e linha de base reais, mas não têm atendimentos. Simulação: 54 mil atendimentos sintéticos calibrados com PNS 2019 e Censo 2022, que alimentam estatística e ML. PEC: o dado real, importado em lotes validados. Ainda não há lote, é o próximo passo.
+"Pública: CNES, IBGE e Dados Recife, que dão território e linha de base reais, mas não têm atendimentos. Dados estatísticos: 54 mil atendimentos sintéticos calibrados com PNS 2019 e Censo 2022, que alimentam estatística e ML. PEC: o dado real, importado em lotes validados. Ainda não há lote, é o próximo passo.
 O seletor fica na barra lateral e há um aviso 'Dados SINTÉTICOS' em todas as telas da simulação. Nada do mock deve ser lido como estatística do Recife."
 
 ## Slide 5: Quem usa o quê (5:00)

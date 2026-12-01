@@ -1,4 +1,4 @@
-"""Gera docs/GUIA_MODELOS_ML.pdf: guia (para estudo e validacao) dos dois modelos de ML do EquiDados.
+"""Gera docs/ml/GUIA_MODELOS_ML.pdf: guia (para estudo e validacao) dos dois modelos de ML do EquiDados.
 
 Uso:  pip install reportlab ; python -m scripts.guia_modelos_ml
 Os numeros vem de data/ml/resultados (holdout.csv, calibracao.csv, meta.json, kpi_*.csv): se o ML for refeito, rode de novo.
@@ -19,7 +19,7 @@ from reportlab.platypus import (BaseDocTemplate, Frame, Image, KeepTogether, Pag
 RAIZ = Path(__file__).resolve().parents[1]
 RES = RAIZ / "data" / "ml" / "resultados"
 FIG = RAIZ / "docs" / "relatorio" / "figuras"
-SAIDA = RAIZ / "docs" / "GUIA_MODELOS_ML.pdf"
+SAIDA = RAIZ / "docs" / "ml" / "GUIA_MODELOS_ML.pdf"
 
 FONTES = Path("C:/Windows/Fonts")
 if (FONTES / "arial.ttf").exists():

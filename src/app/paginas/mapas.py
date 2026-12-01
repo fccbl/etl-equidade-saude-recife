@@ -21,7 +21,7 @@ with aba_distritos:
     if visao != "Por distrito sanitário":
         pass
     elif not tem_atendimentos:
-        st.info("A fonte pública não tem atendimentos. Escolha **Simulação** ou **PEC** na barra lateral para ver os indicadores "
+        st.info("A fonte pública não tem atendimentos. Escolha **Dados estatísticos** ou **PEC** na barra lateral para ver os indicadores "
                 "por distrito. O mapa das unidades (outra visão) funciona nesta fonte.", icon=":material/info:")
     else:
         d = dados.equidade_distrital(fonte)

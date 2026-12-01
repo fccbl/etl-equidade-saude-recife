@@ -1,0 +1,41 @@
+# Documentação do EquiDados v2
+
+O projeto está organizado em **quatro áreas**. Cada uma tem uma pasta de documentação com um `README.md` que diz o que é a área, onde está o código, como rodar, como testar e o que cuidar antes de mexer.
+
+| Área | Pergunta que responde | Documentação | Código principal |
+|---|---|---|---|
+| **Machine Learning** | Quais equipes têm risco de baixo preenchimento no mês seguinte? | [ml/](ml/README.md) | `src/ml/`, `app_ml/`, `notebooks/`, `data/ml/`, `mlflow/` |
+| **Banco de dados** | Como os dados são organizados, protegidos e carregados? | [banco-de-dados/](banco-de-dados/README.md) | `src/db/`, `src/importer/`, `src/etl/`, `src/extract/`, `src/core/datasource.py` |
+| **Inferência estatística** | Os números são confiáveis? O dado simulado reproduz as referências? | [inferencia/](inferencia/README.md) | `params/`, `src/mock_service/`, `validacao/`, `src/app/estatistica.py` |
+| **Cloud** | Onde cada peça roda e como o código chega ao ar? | [cloud/](cloud/README.md) | `Dockerfile*`, `render.yaml`, `.github/workflows/`, `src/api/`, `web/` |
+
+Quem vai **alterar o código** deve ler primeiro o [guia de contribuição](CONTRIBUINDO.md) e o [CLAUDE.md](../CLAUDE.md), que explica em detalhe como cada peça funciona.
+
+## Outras pastas
+
+| Pasta | O que tem |
+|---|---|
+| [projeto/](projeto/) | Documentos gerais: plano original ([PLANO_V2](projeto/PLANO_V2.md)), checagem da Etapa 06 ([ENTREGA_ETAPA_06](projeto/ENTREGA_ETAPA_06.md)) e roteiro de conferência local ([VALIDACAO_LOCAL](projeto/VALIDACAO_LOCAL.md)) |
+| [manual/](manual/) | Manual do usuário final dos sites (md e PDF) |
+| [relatorio/](relatorio/LEIAME.md) | Relatório no formato SBC (PDF e DOCX) e como regenerar |
+| [apresentacao/](apresentacao/LEIAME.md) | 6 apresentações (PPTX), roteiros de fala e o gerador |
+
+## Como o sistema se encaixa
+
+```
+Fontes públicas (CNES, IBGE, Dados Recife) ─► src/extract ─► src/etl ─┐
+Gerador sintético (params + mock_service) ───────────────────────────┤
+Importação do PEC (admin, lotes validados) ─► src/importer ───────────┤
+                                                                      ▼
+                                          Neon Postgres: schemas api | mock | pec | app
+                                          (mesmo contrato de views nos três primeiros)
+                                                   │
+                       ┌───────────────────────────┼─────────────────────────┐
+                       ▼                           ▼                         ▼
+              src/ml (treina e grava     src/app (painel Streamlit)   src/api (FastAPI /v1)
+              em app.ml_*, rastreia                                          │
+              no MLflow)                                                     ▼
+                                                                       web/ (site do cliente)
+```
+
+Tudo roda no Render (app, API, site, MLflow) e no Neon (banco). O GitHub Actions testa cada push e atualiza as fontes públicas todo mês.

@@ -30,7 +30,7 @@ d.text(s, 0.7, 6.3, 11.9, 0.5, "Um só banco, três fontes, um contrato único."
 s = d.novo("Organização: um esquema por fonte, o mesmo contrato",
            "Os esquemas api (público), mock (simulado) e pec (real) têm as mesmas tabelas e views. Trocar a fonte no app é trocar o search_path. O esquema app guarda o que é da aplicação: usuários, lotes de importação, execuções de ML, chaves da API e logs.")
 for i, (a, b, cor) in enumerate([("api", "Dados públicos: CNES, IBGE, Dados Recife. Sem atendimentos.", TEAL),
-                                 ("mock", "Simulação: atendimentos sintéticos calibrados com PNS e Censo.", GOLD),
+                                 ("mock", "Dados estatísticos: atendimentos sintéticos calibrados com PNS e Censo.", GOLD),
                                  ("pec", "Dado real importado em lotes validados. Sensível (LGPD).", SAGE)]):
     x = 0.7 + i * 2.55
     d.box(s, x, 1.7, 2.35, 2.5, MIST)
@@ -94,7 +94,7 @@ d.text(s, 0.7, 4.85, 11.9, 1.4, lines(["Papéis da aplicação com restrição n
 
 # 8 ---------------------------------------------------------------- migracoes
 s = d.novo("Migrações: o banco evolui por arquivos numerados",
-           "17 migrações em src/db/migracoes. python -m src.db.migrar é idempotente: só aplica o que falta. Arquivos .por_fonte rodam em cada esquema (api, mock, pec). O CI migra o banco de teste antes dos testes.")
+           "18 migrações em src/db/migracoes. python -m src.db.migrar é idempotente: só aplica o que falta. Arquivos .por_fonte rodam em cada esquema (api, mock, pec). O CI migra o banco de teste antes dos testes.")
 d.fluxo(s, 1.7, [("Escrever", "Arquivo SQL numerado (ex.: 016 pessoa-ficha, 017 super-admin)."), ("Migrar", "python -m src.db.migrar aplica só o que falta."),
                  ("Testar", "O CI migra o banco de teste e roda os testes."), ("Produção", "Mesma migração aplicada na produção, com cuidado.")], h=2.4, tam=14)
 d.lista(s, 0.7, 4.4, 5.8, 2.0, "O que a numeração garante", ["Ordem e reprodutibilidade.", "Cada ambiente sabe em que versão está."], TEAL, tam=14)

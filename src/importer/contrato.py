@@ -2,7 +2,7 @@
 
 Somente as colunas abaixo sao aceitas. Qualquer outra coluna rejeita o arquivo inteiro: isso e a
 barreira de LGPD (orientacao sexual e deficiencia sao dados pessoais sensiveis).
-Documentacao para quem exporta o arquivo: docs/FORMATO_IMPORTACAO_PEC.md
+Documentacao para quem exporta o arquivo: docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md
 """
 import re
 import unicodedata

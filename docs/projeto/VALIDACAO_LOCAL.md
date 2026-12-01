@@ -36,7 +36,7 @@ streamlit run streamlit_app.py        # abre em http://localhost:8501
 ```
 Na barra lateral, escolha o usuário em "Entrar como". Como **analista** a página *Importar dados* não aparece; como **administrador** aparece.
 
-## 4. O que você deve ver em cada página (fonte *Simulação*, cenário `base`)
+## 4. O que você deve ver em cada página (fonte *Dados estatísticos*, cenário `base`)
 | Página | Valores de hoje |
 |---|---|
 | **Visão geral** | 525 unidades · 830 equipes · 415 equipes ESF ativas · 8 distritos. Tabela "Atualização dos dados públicos" toda *Em dia*. |
@@ -101,7 +101,7 @@ Deve mostrar **só a tela "Acesso restrito"** (sem páginas), ou recusar iniciar
 5. No repositório → *Settings → Secrets and variables → Actions*: `NEON_DATABASE_URL_V2` (conexão do dono do banco da v2) e, se quiser,
    `NEON_DATABASE_URL_CI` (de uma **branch de teste** do Neon, porque os testes criam e removem dados).
 6. *Actions → Atualizar fontes públicas → Run workflow*, para ver o primeiro ciclo funcionando.
-7. Para colocar no ar, siga `docs/PUBLICACAO.md`.
+7. Para colocar no ar, siga `docs/cloud/PUBLICACAO.md`.
 
 ## 9. O que só você consegue validar
 Já validado por mim em 20/11/2026: o app num navegador (todas as páginas), o `docker build` e a execução do contêiner em produção.

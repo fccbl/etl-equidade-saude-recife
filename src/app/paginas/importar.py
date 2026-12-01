@@ -37,7 +37,7 @@ with st.expander("Como preencher a planilha (exemplo e guia das colunas)", expan
                  column_config={"O que é": st.column_config.TextColumn(width="large"),
                                 "Valores aceitos": st.column_config.TextColumn(width="large")})
     st.markdown("\n".join(f"- {linha[3:]}" for linha in exemplo.COMO_PREENCHER))
-    st.caption("Formato completo e lista de erros possíveis: docs/FORMATO_IMPORTACAO_PEC.md")
+    st.caption("Formato completo e lista de erros possíveis: docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md")
 
 arquivo = st.file_uploader("Arquivo CSV (UTF-8)", type=["csv"], key="imp_arquivo")
 if st.button("Enviar e validar", type="primary", disabled=arquivo is None, icon=":material/fact_check:"):

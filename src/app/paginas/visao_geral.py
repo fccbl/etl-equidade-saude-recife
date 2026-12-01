@@ -39,7 +39,7 @@ else:
         st.metric("Equipes ESF ativas", formatar_int(t["esf_ativas"]), border=True,
                   help="Equipes de Saúde da Família sem data de desativação e com unidade em um Distrito Sanitário.")
         st.metric("Distritos sanitários", t["distritos"], border=True)
-    st.info("A fonte pública traz o território e a linha de base, sem atendimentos. Escolha **Simulação** ou **PEC** na barra lateral "
+    st.info("A fonte pública traz o território e a linha de base, sem atendimentos. Escolha **Dados estatísticos** ou **PEC** na barra lateral "
             "para ver o preenchimento por distrito.", icon=":material/info:")
 
 st.subheader("Território e linha de base do Recife")

@@ -1,6 +1,6 @@
 """Apresentacao 2: a estrutura de dados do projeto, no roteiro pedido pelo professor de Inferencia Estatistica. ~10 min.
 Blocos: geracao dos dados (e a demonstracao de que seguem a metodologia), pipeline, bancos de dados, algoritmos de ML, outras solucoes.
-Numeros do relatorio SBC (scripts/relatorio_sbc/conteudo.py), de params/modelo_aula09.py e de docs/VALIDACAO_LOCAL.md.
+Numeros do relatorio SBC (scripts/relatorio_sbc/conteudo.py), de params/modelo_aula09.py e de docs/projeto/VALIDACAO_LOCAL.md.
 Uso (raiz do repositorio):  python -m docs.apresentacao.gerador.gerar_02_estatistica [saida.pptx]
 """
 import sys

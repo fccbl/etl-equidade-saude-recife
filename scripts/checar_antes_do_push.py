@@ -61,7 +61,7 @@ def dados_pessoais_no_historico() -> None:
         commits += [l for l in saida.splitlines() if l]
     commits = sorted(set(commits))
     registrar("OK" if not commits else "FALHA", "Nenhum CPF, e-mail ou telefone (dado pessoal) no historico",
-              "" if not commits else "Commits com dado pessoal (reescreva o historico antes do push, veja docs/VALIDACAO_LOCAL.md):\n    "
+              "" if not commits else "Commits com dado pessoal (reescreva o historico antes do push, veja docs/projeto/VALIDACAO_LOCAL.md):\n    "
               + "\n    ".join(commits))
 
 

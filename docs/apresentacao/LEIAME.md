@@ -25,7 +25,7 @@ Os roteiros não indicam quem fala em cada slide: marque a divisão entre os int
 
 ## Pendências antes de apresentar
 - Integrantes lidos da página Equipe do Google Sites (https://sites.google.com/cesar.school/equidados/equipe). "Anna Clara F." fica abreviada, como no site (capa em `gerador/base.py`).
-- Conferir os números citados se os dados forem regerados (`data/ml/resultados`, `docs/VALIDACAO_LOCAL.md`) e atualizar os roteiros.
+- Conferir os números citados se os dados forem regerados (`data/ml/resultados`, `docs/projeto/VALIDACAO_LOCAL.md`) e atualizar os roteiros.
 
 ## Regenerar (rode da raiz do repositório)
 ```powershell
@@ -38,4 +38,4 @@ python -m docs.apresentacao.gerador.gerar_04_banco
 python -m docs.apresentacao.gerador.gerar_05_render
 python -m docs.apresentacao.gerador.gerar_roteiros_pdf   # PDFs dos roteiros (fonte Calibri do Windows)
 ```
-`gerador/base.py` tem a paleta e os blocos comuns. Os prints do painel estão em `gerador/img/` (tirados com o app local, fonte Simulação); as figuras de estatística e ML vêm de `docs/relatorio/figuras/`.
+`gerador/base.py` tem a paleta e os blocos comuns. Os prints do painel estão em `gerador/img/` (tirados com o app local, fonte Dados estatísticos); as figuras de estatística e ML vêm de `docs/relatorio/figuras/`.

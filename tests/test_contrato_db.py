@@ -58,3 +58,9 @@ def test_view_pessoa_ficha_nao_expoe_identificadores_e_leitura_so_le(con, fonte)
         "SELECT privilege_type FROM information_schema.role_table_grants "
         "WHERE table_schema = :s AND table_name = 'v_pessoa_ficha' AND grantee = 'v2_leitura'"), {"s": fonte})}
     assert privilegios == {"SELECT"}
+
+
+def test_rotulo_da_fonte_mock_e_dados_estatisticos(con):
+    # Migracao 018: o rotulo exibido pela API deixou de ser "Simulacao".
+    rotulo = con.execute(text("SELECT rotulo FROM app.fonte_metadados WHERE fonte = 'mock'")).scalar()
+    assert rotulo == "Dados estatísticos (SINTÉTICOS)"

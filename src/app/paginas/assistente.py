@@ -38,7 +38,7 @@ if st.session_state.get("ass_id"):
     pergunta = A.POR_ID[st.session_state["ass_id"]]
     st.subheader(pergunta.titulo)
     if pergunta.exige_atendimentos and not tem_atendimentos:
-        st.info("Esta pergunta precisa de atendimentos, e a fonte pública não os tem. Escolha **Simulação** ou **PEC** na barra lateral.",
+        st.info("Esta pergunta precisa de atendimentos, e a fonte pública não os tem. Escolha **Dados estatísticos** ou **PEC** na barra lateral.",
                 icon=":material/info:")
         st.stop()
     try:

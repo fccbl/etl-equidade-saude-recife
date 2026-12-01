@@ -28,7 +28,7 @@ class Fonte:
 FONTES: dict[str, Fonte] = {
     "api": Fonte("api", "Dados públicos (CNES, IBGE, Dados Recife)", False,
                  "Território e linha de base. Não contém atendimentos."),
-    "mock": Fonte("mock", "Simulação (dados SINTÉTICOS)", True,
+    "mock": Fonte("mock", "Dados estatísticos (SINTÉTICOS)", True,
                   "Atendimentos simulados com proporções do Censo/PNS. Não representa pessoas reais."),
     "pec": Fonte("pec", "PEC/e-SUS (importado)", False,
                  "Dado real importado pelo administrador. Sensível (LGPD)."),

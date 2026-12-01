@@ -75,7 +75,7 @@ def exigir_atendimentos(fonte: str) -> int:
     if n == 0:
         if fonte == "api":
             st.info("A fonte pública (CNES, IBGE, Dados Recife) traz território e linha de base, **sem atendimentos**. "
-                    "Escolha *Simulação* ou *PEC* na barra lateral para ver equidade e qualidade do cadastro.",
+                    "Escolha *Dados estatísticos* ou *PEC* na barra lateral para ver equidade e qualidade do cadastro.",
                     icon=":material/info:", title="Sem atendimentos nesta fonte")
         else:
             st.info("Ainda não há lote de importação ativo. O administrador pode importar o arquivo na página *Importar dados*.",
