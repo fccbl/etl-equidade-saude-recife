@@ -27,25 +27,6 @@ jobs:
       # Sem o segredo, os testes de banco são pulados e rodam os demais (parâmetros, gerador, validador, ML, runner).
       # Com o segredo, use uma BRANCH de teste do Neon: os testes criam e removem dados de importação.
       # A branch de teste recebe as migracoes novas antes dos testes (idempotente: so aplica o que falta).
-      - name: Diagnostico da conexao do banco de teste (temporario)
-        env:
-          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_CI }}
-        run: |
-          python - <<'PY'
-          import os
-          from sqlalchemy import create_engine, text
-          from sqlalchemy.engine import make_url
-          u = make_url(os.environ["NEON_DATABASE_URL"])
-          print("usuario na string:", u.username, "| host:", u.host, "| banco:", u.database)
-          with create_engine(u).connect() as c:
-              print(c.execute(text("select current_user, current_database(), "
-                                   "has_database_privilege(current_user, current_database(), 'CREATE')")).one())
-              print("session_user:", c.execute(text("select session_user")).scalar())
-              print("config do role v2_owner:", c.execute(text("select rolconfig from pg_roles where rolname = 'v2_owner'")).scalar())
-              print("config por banco:", c.execute(text("select setconfig from pg_db_role_setting")).all())
-              print("opcoes da string (sem senha):", dict(u.query))
-              print("dono do banco:", c.execute(text("select pg_get_userbyid(datdba) from pg_database where datname = current_database()")).scalar())
-          PY
       - name: Migrar o banco de teste
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL_CI }}

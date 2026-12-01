@@ -60,9 +60,11 @@ Os testes criam e removem dados, então **nunca** rodam na produção. O segredo
 
 Se a branch for apagada ou recriada:
 1. Neon: crie a branch `ci-testes` a partir da `production`.
-2. **Connect** > role `v2_owner` > copie a string (sem *pooled connection*).
+2. **Connect** > role `v2_owner` > **desligue "Connection pooling"** e copie a string. O host **não pode ter `-pooler`** (ex.: `ep-xxxx.sa-east-1.aws.neon.tech`, não `ep-xxxx-pooler.sa-east-1...`).
 3. GitHub > Settings > Secrets and variables > Actions > atualize `NEON_DATABASE_URL_CI`.
 4. Reexecute o CI.
+
+**Por que sem pool:** os testes usam `SET ROLE` por sessão e, com o pool do Neon (PgBouncer), o papel vaza entre conexões: a migração entra como `v2_owner` mas roda como `v2_leitura`. Para conferir, veja o host da string: com `-pooler`, está errada.
 
 Sintomas: `password authentication failed` (segredo antigo), `permission denied for database` na migração (o `v2_owner` sem privilégio na cópia), `permission denied for table` nos testes (role errado no segredo). A branch de teste desatualizada também faz a validação ter mais testes fora da tolerância.
 

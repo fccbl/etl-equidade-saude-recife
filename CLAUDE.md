@@ -158,7 +158,7 @@ Tudo declarado em `render.yaml`; valores `sync: false` são digitados no painel 
 O CI usa o segredo `NEON_DATABASE_URL_CI`, que **deve apontar para uma branch do Neon chamada `ci-testes`**, criada a partir da `production`, com o role `v2_owner` e **sem expiração**. Os testes criam e removem dados, então **nunca** apontam para a produção. Os testes de banco rodam **um por vez** (`concurrency: testes-banco` no `ci.yml`).
 Sintomas e causas:
 - `password authentication failed for user 'v2_owner'`: a branch foi apagada ou o segredo está velho.
-- `permission denied for database` em `CREATE SCHEMA` (passo "Migrar o banco de teste"): a branch recriada não herdou o privilégio de criar schema para o `v2_owner`.
+- `permission denied for database` em `CREATE SCHEMA` (passo "Migrar o banco de teste"): o segredo usa a **conexão com pool** (host com `-pooler`). Os testes fazem `SET ROLE` por sessão e o PgBouncer deixa o papel vazar, então a migração roda como `v2_leitura` mesmo logando como `v2_owner`. Use a string **direta** (Connect > desligar "Connection pooling"). Resolvido assim em 01/12/2026 (345 testes passando).
 - `permission denied for table ...` nos testes: o segredo usa o role errado (precisa ser o dono).
 - Validação com testes fora da tolerância: a branch de teste está desatualizada em relação à produção. O reparo que funcionou foi apagar e recriar a branch a partir da `production`.
 Neon gratuito: **10 branches e 1 GB**. Apagar uma branch não afeta a produção.
