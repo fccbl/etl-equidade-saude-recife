@@ -111,7 +111,7 @@ def test_mapas_funcionam_sem_o_arquivo_de_bairros(monkeypatch):
         assert M.nome_do_bairro("SAO JOSE") == "São José"                    # a tabela de acentos continua valendo
         assert M.nome_do_bairro("ALTO DO MANDU") == "Alto do Mandu"
         deck = M.mapa_distritos(_distritos(), "valor", "Indicador")
-        assert [c.type for c in deck.layers][-1] == "TextLayer"              # os nomes DS I..VIII vem do mesmo arquivo: caem no rotulo padrao
+        assert [c.type for c in deck.layers][-1] == "TextLayer"              # os rotulos dos distritos sao "Distrito N"
     finally:
         M._nomes_oficiais.cache_clear()
 

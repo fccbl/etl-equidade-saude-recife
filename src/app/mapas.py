@@ -172,7 +172,7 @@ def mapa_distritos(df: pd.DataFrame, valor: str, rotulo: str, formato: str = "{:
     """df: colunas `distrito` ('01'..'08'), `valor`, e opcional `ok` (n suficiente). Distritos sem n ficam cinza.
     `selecionados`: se informado, so esses distritos ficam coloridos (os demais apagados) e o mapa aproxima deles."""
     geo = _geo()
-    nomes, bairros = _bairros_por_distrito()
+    _, bairros = _bairros_por_distrito()
     por_dist = df.set_index("distrito")
     base = df[df["ok"]] if "ok" in df else df
     validos = base[valor].dropna()
@@ -195,7 +195,7 @@ def mapa_distritos(df: pd.DataFrame, valor: str, rotulo: str, formato: str = "{:
     rotulos = []
     for f in geo["features"]:
         lat, lon = _centro(_pontos(f["geometry"]))
-        rotulos.append({"latitude": lat, "longitude": lon, "texto": nomes.get(_codigo(f), "DS " + _codigo(f))})
+        rotulos.append({"latitude": lat, "longitude": lon, "texto": f"Distrito {int(_codigo(f))}"})   # numero arabico: mais facil de ler que DS IV
     texto = _camada_texto(pd.DataFrame(rotulos), "texto", 14)
     return pdk.Deck(layers=[camada, texto], initial_view_state=_visao(escolhidos if selecionados else []),
                     tooltip={"text": "{rotulo}"}, map_style="light", height=altura)
