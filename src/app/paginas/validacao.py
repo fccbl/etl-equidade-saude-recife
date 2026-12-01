@@ -13,7 +13,7 @@ ui.exigir_atendimentos(fonte)
 st.caption("Os dados reproduzem as proporções de referência (PNS 2019, Censo 2022, Spizzirri et al. 2021)? Por categoria: "
            "estimativa, intervalo de Wilson, teste z e tolerância; por variável: qui-quadrado de aderência.")
 if fonte != "mock":
-    st.info("Esta comparação foi pensada para a **simulação**, que deve reproduzir as referências. Em dado real, quem busca "
+    st.info("Esta comparação foi pensada para os **dados estatísticos**, que devem reproduzir as referências. Em dado real, quem busca "
             "atendimento na Atenção Básica **não** é igual à população residente: diferenças aqui são informação, não erro.",
             icon=":material/info:", title="Leia com cuidado")
 
@@ -68,7 +68,7 @@ with st.container(border=True):
             color=alt.Color("status:N", title="Tolerância", scale=alt.Scale(domain=["Dentro", "Fora"], range=["#00796B", "#D81B60"])),
             tooltip=["variavel", "categoria", alt.Tooltip("dif_pp:Q", format="+.3f"), alt.Tooltip("p_valor:Q", format=".3f")]),
         alt="Diferença em pontos percentuais entre a estimativa e a referência de cada categoria")
-    st.caption("Barras curtas = a simulação está próxima da referência. Uma barra \"Fora\" isolada é esperada pelo acaso; várias, não.")
+    st.caption("Barras curtas = os dados estatísticos estão próximos da referência. Uma barra \"Fora\" isolada é esperada pelo acaso; várias, não.")
 
 st.subheader("Por variável: qui-quadrado de aderência")
 st.dataframe(
@@ -97,7 +97,7 @@ if territorial:
         [["categoria", "referencia", "estimativa", "dif_pp", "n", "p_valor", "dentro_tolerancia"]]
         .rename(columns={"categoria": "Distrito", "referencia": "Censo (%)", "estimativa": "Dados estatísticos (%)", "dif_pp": "Diferença (p.p.)",
                          "p_valor": "p-valor", "dentro_tolerancia": "Dentro do IC"}),
-        hide_index=True, alt="Pretos e pardos por distrito: proporção do Censo 2022 e da simulação, com diferença e p-valor",
+        hide_index=True, alt="Pretos e pardos por distrito: proporção do Censo 2022 e dos dados estatísticos, com diferença e p-valor",
         column_config={"Censo (%)": st.column_config.NumberColumn(format="%.1f"), "Dados estatísticos (%)": st.column_config.NumberColumn(format="%.1f"),
                        "Diferença (p.p.)": st.column_config.NumberColumn(format="%+.2f"), "p-valor": st.column_config.NumberColumn(format="%.3f")})
     st.caption("Por distrito o n é de alguns milhares: a tolerância de 1 p.p. do relatório vale para o município. Para subgrupos o critério "

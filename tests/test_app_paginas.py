@@ -191,6 +191,32 @@ def test_mapas_indicador_atendimentos_nao_duplica_coluna():
     assert not at.exception, [e.value for e in at.exception]
 
 
+def test_mapa_de_unidades_so_oferece_unidades_com_atendimentos():
+    """Fonte com atendimentos: o filtro de Unidade nao lista as unidades do cadastro que nao tem dado nenhum."""
+    from src.app import dados
+    at = abrir("mapas.py", "mock", mapa_visao="Unidades de saúde")
+    assert not at.exception, [e.value for e in at.exception]
+    opcoes = next(m.options for m in at.multiselect if m.label == "Unidade")
+    cadastro = len(dados.unidades_mapa("mock"))
+    com_dado = dados.equipes("mock")["cnes_unidade"].nunique()
+    assert 0 < len(opcoes) <= com_dado <= cadastro
+
+
+def test_mapa_de_distritos_so_oferece_distritos_com_atendimentos():
+    at = abrir("mapas.py", "mock")
+    assert not at.exception, [e.value for e in at.exception]
+    opcoes = next(m.options for m in at.multiselect if m.label == "Distrito")
+    from src.app import dados
+    d = dados.equidade_distrital("mock")
+    assert set(opcoes) == set(d.loc[d["total_atendimentos"] > 0, "distrito_sanitario_codigo"])
+
+
+def test_equidade_ignora_escolhas_de_outra_fonte():
+    """Trocar de fonte nao pode quebrar por uma escolha antiga (indicador ou profissional) que a nova fonte nao oferece."""
+    at = abrir("equidade.py", "mock", eq_indicador="Indicador que nao existe", eq_prof="Dentista")
+    assert not at.exception, [e.value for e in at.exception]
+
+
 def test_datas_mostradas_no_fuso_de_recife():
     """criado_em etc. vem do banco em UTC (timestamptz): toda coluna de data da tela tem que declarar o fuso de Recife."""
     import re

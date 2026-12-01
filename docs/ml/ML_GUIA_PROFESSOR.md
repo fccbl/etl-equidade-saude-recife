@@ -51,7 +51,7 @@ Evidências (banco de produção, só SELECT):
 4. **Por que AUC e não acurácia?** Classes desbalanceadas (19–25% positivos); AUC mede ordenação; complementamos com PR-AUC, recall e precisão no top 20% (capacidade de apoio), Brier e calibração.
 5. **Qual modelo é o melhor?** Estatisticamente empatados: ICs de AUC se sobrepõem (logit 0,951–0,976). Escolhi o logit por simplicidade/interpretabilidade, antes de olhar o teste.
 6. **Algum modelo bate o baseline?** Não: a média histórica da equipe tem AUC 0,966, maior que todos (0,957–0,965). O ganho sobre a persistência (0,943) é pequeno, ~0,02.
-7. **Isso não é um fracasso?** É um achado: nos dados simulados, a desigualdade entre equipes é persistente por construção, então o histórico basta. Reportamos assim; com PEC real o resultado pode ser outro.
+7. **Isso não é um fracasso?** É um achado: nos dados estatísticos, a desigualdade entre equipes é persistente por construção, então o histórico basta. Reportamos assim; com PEC real o resultado pode ser outro.
 8. **Os dados são reais?** Não. O mock é sintético, calibrado com CNES e Censo 2022. Mostra que o pipeline funciona; não é achado sobre o Recife.
 9. **Por que sua tela de Risco usa logit C=1 e o notebook C=0,01?** São a mesma família; o notebook faz busca de hiperparâmetros. Diferença de AUC 0,001. A tela pode ser alinhada ao C=0,01 se desejado.
 10. **O modelo está calibrado?** Razoavelmente: bom nos extremos; nas faixas médias superestima (26% previsto vs 18% observado). Para priorizar por ranking não é crítico; para usar a probabilidade como valor absoluto, recalibrar.

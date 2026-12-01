@@ -1,6 +1,6 @@
 # Roteiro 03: Machine Learning e MLflow (≈ 10 min, 10 slides)
 
-Público: professora. Dois modelos: classificador de risco e KPI justo. Tudo sobre dados simulados: demonstra a técnica, não é achado sobre o Recife.
+Público: professora. Dois modelos: classificador de risco e KPI justo. Tudo sobre dados estatísticos: demonstra a técnica, não é achado sobre o Recife.
 
 ## Slide 1: Capa (0:30)
 "Vamos prever equipes com baixo preenchimento, medir com honestidade e rastrear tudo no MLflow. São dois modelos: o classificador de risco e o KPI justo."

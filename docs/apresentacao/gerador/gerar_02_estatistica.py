@@ -24,7 +24,7 @@ s = d.novo("Roteiro: cinco blocos, da origem do dado ao consumo",
 d.fluxo(s, 1.8, [("Geração", "Dos resultados empíricos (PNS, Censo) ao mock, e a demonstração estatística."), ("Pipeline", "Fluxo do dado, da origem ao consumo."),
                  ("Bancos de dados", "Quais escolhemos e por quê."), ("Algoritmos", "Seis modelos e a justificativa da escolha."),
                  ("Outras soluções", "Painel, API, site, MLflow e assistente.")], h=2.9, escuro_ultimo=True, tam=14)
-d.text(s, 0.7, 5.1, 11.9, 1.3, lines(["Problema: onde o cadastro de equidade em saúde falha, e quais equipes precisam de apoio.", "Os 54.406 atendimentos usados são simulados, calibrados com dados públicos: não são estatística do Recife."]),
+d.text(s, 0.7, 5.1, 11.9, 1.3, lines(["Problema: onde o cadastro de equidade em saúde falha, e quais equipes precisam de apoio.", "Os 54.406 atendimentos usados são dados estatísticos, calibrados com dados públicos: não são estatística do Recife."]),
        size=15, bullets=True, space=8)
 
 # 3 ---------------------------------------------------------------- geracao 1: parametros
@@ -58,7 +58,7 @@ d.lista(s, 6.8, 4.5, 5.8, 2.0, "Como ler", ["26 testes a 5% rejeitam cerca de 1,
 # 6 ---------------------------------------------------------------- pipeline
 s = d.novo("Pipeline: do dado de origem ao consumo",
            "As fontes públicas e o mock entram por ETL, e o PEC por importação validada, em um Postgres (Neon) com três esquemas de mesmo contrato. Views alimentam o painel, a API e o ML. O ML grava previsões no banco e rastreia experimentos no MLflow. GitHub Actions testa a cada mudança e o Render publica.")
-d.fluxo(s, 1.8, [("Origem", "CNES, IBGE, Dados Recife, simulação e, no futuro, o PEC."), ("ETL", "Carga das fontes públicas e do mock; PEC em lotes validados."),
+d.fluxo(s, 1.8, [("Origem", "CNES, IBGE, Dados Recife, dados estatísticos e, no futuro, o PEC."), ("ETL", "Carga das fontes públicas e do mock; PEC em lotes validados."),
                  ("Banco (Neon)", "Esquemas api, mock e pec, com o mesmo contrato de views."), ("Consumo", "Painel, API, site e ML leem as views."),
                  ("Decisão", "Apoio e capacitação das equipes certas.")], h=2.9, escuro_ultimo=True, tam=13)
 d.lista(s, 0.7, 5.0, 5.8, 1.5, "Qualidade", ["344 testes automáticos a cada mudança (GitHub Actions)."], TEAL, tam=13)
@@ -70,7 +70,7 @@ s = d.novo("Bancos de dados: o que escolhemos e por quê",
 d.lista(s, 0.7, 1.7, 5.8, 4.75, "Postgres no Neon", ["Modelo relacional: território, equipe, pessoa, atendimento.", "Views, funções, procedures e triggers; SQL escrito à mão, sem ORM.",
                                                      "Branches: cópia da produção para testar sem risco.", "Logins separados: leitura e importador.",
                                                      "Plano gratuito (limite de 10 branches)."], TEAL, tam=16)
-d.lista(s, 6.8, 1.7, 5.8, 4.75, "Um contrato, três fontes", ["api: dados públicos (CNES, IBGE, Dados Recife).", "mock: simulação calibrada.", "pec: dado real, sensível, em lotes validados.",
+d.lista(s, 6.8, 1.7, 5.8, 4.75, "Um contrato, três fontes", ["api: dados públicos (CNES, IBGE, Dados Recife).", "mock: dados estatísticos calibrados.", "pec: dado real, sensível, em lotes validados.",
                                                           "app: usuários, importações, execuções de ML e chaves.", "MLflow: experimentos e modelos; a tela lê o Postgres."], CORAL, tam=16)
 
 # 8 ---------------------------------------------------------------- ML algoritmos
@@ -87,7 +87,7 @@ d.cartao(s, 0.7, 1.75, 3.85, 3.6, "Resultado honesto", lines(["Média histórica
 d.cartao(s, 4.75, 1.75, 3.85, 3.6, "KPI justo", lines(["Compara a equipe com o esperado para o seu contexto (ACS, idosos, crianças, volume), com IC de 95%.", "No mock o ranking quase não muda (Spearman 0,999)."]), num=2, cor=CORAL, tam_corpo=16)
 d.cartao(s, 8.8, 1.75, 3.85, 3.6, "MLflow", lines(["5 experimentos e 3 modelos no registro.", "O treino grava a execução e as previsões no Postgres, com o run id; a tela Risco lê o banco."]), num=3, cor=SAGE, tam_corpo=16)
 
-d.text(s, 0.7, 5.6, 11.9, 0.8, "Conclusão: o modelo demonstra a técnica, mas não supera um método simples nos dados simulados. Com o PEC real o resultado pode ser outro.", size=16, color=DARK, bold=True)
+d.text(s, 0.7, 5.6, 11.9, 0.8, "Conclusão: o modelo demonstra a técnica, mas não supera um método simples nos dados estatísticos. Com o PEC real o resultado pode ser outro.", size=16, color=DARK, bold=True)
 
 # 10 --------------------------------------------------------------- outras solucoes e limites
 s = d.novo("Outras soluções e limites",

@@ -104,7 +104,7 @@ def _risco(d, fonte) -> Resposta:
     t = alto[["posicao", "nome_equipe", "unidade", "distrito", "probabilidade"]].assign(
         probabilidade=lambda x: (100 * x["probabilidade"]).round(0)).rename(columns={
         "posicao": "Posição", "nome_equipe": "Equipe", "unidade": "Unidade", "distrito": "Distrito", "probabilidade": "Prob. (%)"})
-    aviso = " (modelo treinado em dados simulados: demonstra a técnica, não é um achado)" if ex.get("sintetico") else ""
+    aviso = " (modelo treinado em dados estatísticos (sintéticos): demonstra a técnica, não é um achado)" if ex.get("sintetico") else ""
     return Resposta(f"{formatar_int(int(p['risco_alto'].sum()))} de {formatar_int(len(p))} equipes estão em risco alto de baixo "
                     f"preenchimento em {ex['mes_previsto']}. As 10 primeiras:{aviso}", t, ("barra", "Equipe", "Prob. (%)", "Probabilidade (%)"))
 

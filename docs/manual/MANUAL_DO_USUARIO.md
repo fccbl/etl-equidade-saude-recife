@@ -6,7 +6,7 @@ Equidade em saúde no Recife. Como usar o painel e os demais sites do projeto.
 
 O EquiDados mostra **onde o cadastro de saúde está incompleto** nos campos de raça/cor, deficiência, orientação sexual e identidade de gênero, e quais equipes de Saúde da Família precisam de apoio. A ideia é priorizar capacitação de **equipes**, nunca avaliar pessoas.
 
-Importante: hoje o sistema usa **dados simulados**, calibrados com dados públicos (CNES, Censo 2022). Eles não são estatística do Recife. Quando o Sistema PEC enviar um lote real, os mesmos painéis passam a mostrar o dado real.
+Importante: hoje o sistema usa **dados estatísticos** (sintéticos), calibrados com dados públicos (CNES, Censo 2022). Eles não são estatística do Recife. Quando o Sistema PEC enviar um lote real, os mesmos painéis passam a mostrar o dado real.
 
 ## 2. Os sites e para que cada um serve
 
@@ -44,7 +44,7 @@ Para sair, use o botão **Sair** na barra lateral, abaixo do seu e-mail.
 
 ### 4.2 A barra lateral
 - **Menu:** as telas do painel, listadas abaixo.
-- **Fonte de dados:** escolhe de onde vêm os números: **Pública** (CNES, IBGE: território e população, sem atendimentos), **Dados estatísticos** (dados sintéticos de atendimentos) ou **PEC** (dado real, quando houver). Ao trocar a fonte, o menu mostra só as telas que têm dados dela: na fonte Pública (ou no PEC antes do primeiro lote), ficam apenas **Visão geral** e **Mapas**; Equidade e qualidade, Equipes e Risco aparecem quando há atendimentos. Quando o dado é sintético, um aviso **"Dados SINTÉTICOS"** aparece no topo de todas as telas.
+- **Fonte de dados:** escolhe de onde vêm os números: **Pública** (CNES, IBGE: território e população, sem atendimentos), **Dados estatísticos** (dados sintéticos de atendimentos) ou **PEC** (dado real, quando houver). Ao trocar a fonte, o menu e os filtros mostram só o que a fonte consegue gerar: na fonte Pública (ou no PEC antes do primeiro lote), ficam apenas **Visão geral** e **Mapas**; **Equidade e qualidade** e **Equipes** aparecem quando há atendimentos; **Risco** só aparece quando existe um modelo treinado para a fonte (hoje, só nos Dados estatísticos). Os filtros (distrito, unidade, profissional) listam apenas o que tem dado. Quando o dado é sintético, um aviso **"Dados SINTÉTICOS"** aparece no topo de todas as telas.
 - **Modo técnico:** aparece só para o super administrador.
 - Seu e-mail e perfil, e o botão **Sair**.
 
@@ -71,6 +71,8 @@ Duas visões, no seletor **Ver**:
 - **Unidades de saúde:** cada unidade como um ponto, colorido pela faixa de preenchimento. Use os botões de faixa para mostrar só algumas.
 
 Passe o mouse sobre o mapa para ver os valores.
+
+Os nomes aparecem no próprio mapa. No mapa por distrito, cada distrito mostra o seu nome (DS I a DS VIII) e, ao passar o mouse, a lista dos seus bairros. No mapa de unidades, aparece o **nome do bairro** de cada grupo de unidades; só entram os nomes que cabem sem se sobrepor, então **filtre por distrito** para ver mais bairros. O nome do bairro também está no balão de cada unidade e na tabela abaixo do mapa.
 
 ![Mapas](../apresentacao/gerador/img/mapas.png)
 
@@ -163,7 +165,7 @@ O servidor refaz os experimentos a cada nova versão do sistema. O roteiro compl
 | O botão Importar dados não aparece | O seu perfil é analista. Só administrador e super administrador importam. |
 | O arquivo do PEC foi recusado | Leia a mensagem: ela indica linha e coluna. Corrija e envie de novo. |
 | A tela Risco avisa que o MLflow não respondeu | Clique em **Tentar de novo**. O servidor pode estar acordando. |
-| Aparece "Dados SINTÉTICOS" | É esperado hoje: os dados são simulados e não representam o Recife. |
+| Aparece "Dados SINTÉTICOS" | É esperado hoje: os dados são estatísticos (sintéticos) e não representam o Recife. |
 | Taxas em cinza ou marcadas como instáveis | Há poucos atendimentos (menos de 30). Não use essas taxas para decidir. |
 | A API devolve "Not Found" na raiz | Use `/docs` ou `/v1/saude`. |
 

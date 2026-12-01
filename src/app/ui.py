@@ -53,7 +53,7 @@ def selo_da_fonte(fonte: str) -> None:
     """Aviso permanente no topo: o que e esta fonte e de quando e."""
     meta = dados.metadados(fonte)
     if meta["sintetico"]:
-        st.warning("Simulados: imitam proporções do Recife (PNS 2019, Censo 2022), não pessoas. Não use como estatística do Recife.",
+        st.warning("Dados gerados estatisticamente: imitam proporções do Recife (PNS 2019, Censo 2022), não são pessoas. Não use como estatística do Recife.",
                    icon=":material/science:", title="Dados SINTÉTICOS")
     partes = [FONTES[fonte].rotulo]
     if meta.get("extraido_em"):

@@ -32,12 +32,12 @@ d.box(s, 7.6, 1.7, 5.0, 3.7, DARK)
 d.text(s, 7.95, 1.95, 4.3, 0.4, "A pergunta do projeto", size=14, bold=True, color=GOLD)
 d.text(s, 7.95, 2.5, 4.3, 2.0, "Onde o cadastro falha, e quais equipes precisam de apoio antes que a falha aconteça?", size=24, font="Cambria", color=WHITE)
 d.text(s, 7.95, 4.75, 4.3, 0.5, "Priorizar equipes, nunca avaliar pessoas.", size=14, color=MIST, italic=True)
-d.text(s, 0.7, 5.8, 11.9, 0.8, "Sem dados reais do PEC, trabalhamos com dados públicos (CNES, Censo 2022, Dados Recife) e uma base simulada calibrada com eles.", size=15, color=GREY)
+d.text(s, 0.7, 5.8, 11.9, 0.8, "Sem dados reais do PEC, trabalhamos com dados públicos (CNES, Censo 2022, Dados Recife) e uma base de dados estatísticos calibrada com eles.", size=15, color=GREY)
 
 # 3 ---------------------------------------------------------------- solucao
 s = d.novo("A solução: do dado ao painel e à previsão",
            "Fontes públicas e o mock entram por ETL em um Postgres (Neon). App, site e API leem o mesmo contrato de views. O ML grava previsões no banco e rastreia experimentos no MLflow. GitHub Actions testa, Render publica.")
-caixas = [("Fontes", "CNES, IBGE (Censo 2022), Dados Recife, base simulada e, no futuro, o PEC"),
+caixas = [("Fontes", "CNES, IBGE (Censo 2022), Dados Recife, base de dados estatísticos e, no futuro, o PEC"),
           ("Banco (Neon)", "Postgres com 3 esquemas (api, mock, pec), views, funções e triggers"),
           ("Aplicação", "Painel com login Google, mapas, estatística e consultas"),
           ("Machine Learning", "Risco e KPI justo, rastreados no MLflow, exibidos na tela Risco")]
@@ -67,14 +67,14 @@ for i, (a, b, c, col) in enumerate([("Pública", "CNES, IBGE e Dados Recife", "T
     d.text(s, x + 0.3, 2.9, 3.3, 0.5, a, size=24, bold=True, font="Cambria", color=DARK)
     d.text(s, x + 0.3, 3.45, 3.3, 0.4, b, size=15, bold=True, color=GREY)
     d.text(s, x + 0.3, 3.95, 3.3, 1.6, c, size=15)
-d.text(s, 0.7, 6.0, 11.9, 0.5, "Aviso “Dados SINTÉTICOS” em todas as telas da simulação.", size=16, color=ROXO, bold=True, align=PP_ALIGN.CENTER)
+d.text(s, 0.7, 6.0, 11.9, 0.5, "Aviso “Dados SINTÉTICOS” em todas as telas com dados estatísticos.", size=16, color=ROXO, bold=True, align=PP_ALIGN.CENTER)
 
 # 5 ---------------------------------------------------------------- papeis
 s = d.novo("Quem usa e o que cada pessoa vê",
-           "Login com conta Google. Três papéis. Analista: só as 5 telas. Admin: importa dados do PEC. Super admin: usuários, gestão de dados simulados e Modo técnico. A permissão é conferida na tela e de novo no servidor e no banco.")
+           "Login com conta Google. Três papéis. Analista: só as 5 telas. Admin: importa dados do PEC. Super admin: usuários, gestão de dados estatísticos e Modo técnico. A permissão é conferida na tela e de novo no servidor e no banco.")
 cab = ["", "Analista", "Admin", "Super admin"]
 linhas_tab = [("Painel (5 telas)", "✓", "✓", "✓"), ("Importar dados do PEC", "", "✓", "✓"),
-              ("Modo técnico (estatística, consultas, validação)", "", "", "✓"), ("Gestão de dados simulados", "", "", "✓"),
+              ("Modo técnico (estatística, consultas, validação)", "", "", "✓"), ("Gestão de dados estatísticos", "", "", "✓"),
               ("Gerenciar usuários", "", "", "✓")]
 x0, y0, wl, wc, h = 0.7, 1.8, 5.9, 1.9, 0.62
 for j, c in enumerate(cab):
@@ -106,7 +106,7 @@ d.text(s, 0.7, 5.95, 12.1, 0.8, "Faixas de preenchimento: Baixa (< 50%), Moderad
 
 # 8 ---------------------------------------------------------------- risco
 s = d.novo("O painel (3/3): risco de baixo preenchimento",
-           "A tela lê a última execução de ML gravada no banco; nada é treinado na tela. O texto da própria tela diz que é demonstração com dados simulados e que o modelo praticamente empata com a média histórica. Execução 24, de 28/11/2026: 83 de 415 equipes em risco alto para 2026-09, AUC 0,96, controle negativo 0,51.")
+           "A tela lê a última execução de ML gravada no banco; nada é treinado na tela. O texto da própria tela diz que é demonstração com dados estatísticos e que o modelo praticamente empata com a média histórica. Execução 24, de 28/11/2026: 83 de 415 equipes em risco alto para 2026-09, AUC 0,96, controle negativo 0,51.")
 d.tela(s, "risco.png", 0.7, 1.7, 7.0)
 d.text(s, 8.2, 1.7, 4.5, 4.6, lines(["Previsão do mês seguinte: 83 de 415 equipes em risco alto (set/2026).",
                                      "AUC 0,96, mas o modelo praticamente empata com a média histórica da equipe. A tela diz isso.",
@@ -132,7 +132,7 @@ s = d.novo("Limites e próximos passos",
            "Ser claro sobre o que é demonstração. O principal próximo passo é receber um lote real do PEC e refazer a previsão com ele.")
 d.box(s, 0.7, 1.7, 5.8, 4.4, MIST)
 d.text(s, 1.0, 1.9, 5.2, 0.4, "Limites de hoje", size=18, bold=True, color=CORAL)
-d.text(s, 1.0, 2.5, 5.2, 3.5, lines(["Dados simulados: não é estatística do Recife.",
+d.text(s, 1.0, 2.5, 5.2, 3.5, lines(["Dados estatísticos: não é estatística do Recife.",
                                      "O modelo de risco é demonstração: praticamente empata com a média histórica.",
                                      "Poucos atendimentos por equipe e mês (8 a 25).",
                                      "Plano gratuito do Render: o serviço dorme e leva cerca de 1 minuto para acordar."]), size=15, bullets=True, space=10)

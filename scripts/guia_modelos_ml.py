@@ -109,7 +109,7 @@ def montar():
         ["Resultado", f"AUC {n3(logit['auc'])}, mas a média histórica da equipe faz {n3(media['auc'])}: <b>não supera</b>", f"Spearman {n3(cmp_['spearman_postos'])} com o ranking bruto: <b>quase não muda a ordem</b>"],
     ], [3.0, 6.7, 6.7])]
     S += [Spacer(1, 8), caixa("Frase para guardar", [
-        "Os dois modelos funcionam como <b>demonstração de técnica</b> sobre dados simulados. O resultado honesto é negativo para o ganho do ML "
+        "Os dois modelos funcionam como <b>demonstração de técnica</b> sobre dados estatísticos. O resultado honesto é negativo para o ganho do ML "
         "(o histórico da equipe basta) e neutro para o KPI (mais justo conceitualmente, igual na prática). Isso é um achado, não uma falha: "
         "no mock a desigualdade entre equipes é persistente por construção."], CORAL)]
 
@@ -122,7 +122,7 @@ def montar():
         "<b>Faixas</b> (mesmas da função <font name='%s'>fn_classificar_completude</font> do banco): Baixa &lt; 50%%, Moderada 50 a 80%%, Alta ≥ 80%%." % F,
         f"<b>Período</b>: treino nos meses {meta['meses_treino'][0]} a {meta['meses_treino'][-1]} e teste em {meta['meses_teste'][0]} a {meta['meses_teste'][-1]}; o mês previsto na tela é setembro de 2026.",
         f"<b>Prevalência</b> de equipes baixas no mês seguinte: {pct(meta['prevalencia_treino'])} no treino e {pct(meta['prevalencia_teste'])} no teste.",
-        "<b>Fonte</b>: base simulada (54.406 atendimentos), calibrada com CNES, Censo 2022 e PNS 2019. Não são pessoas nem o Recife real."])
+        "<b>Fonte</b>: base de dados estatísticos (54.406 atendimentos), calibrada com CNES, Censo 2022 e PNS 2019. Não são pessoas nem o Recife real."])
 
     # ------------------------------------------------------------ modelo A
     S += [Paragraph("3. Modelo A · Risco de baixo preenchimento", H1),

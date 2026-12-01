@@ -4,12 +4,18 @@ Os dois usam mapa-base claro (Carto, sem chave) para o Recife ficar reconhecivel
 e o mapa aproxima do que foi escolhido.
 """
 import json
+import math
+import unicodedata
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
 import pydeck as pdk
 
-GEOJSON = sorted((Path(__file__).resolve().parents[2] / "data" / "bronze" / "dados_recife").glob("distritos_sanitarios_*.json"))[-1]
+_BRONZE = Path(__file__).resolve().parents[2] / "data" / "bronze" / "dados_recife"
+GEOJSON = sorted(_BRONZE.glob("distritos_sanitarios_*.json"))[-1]
+BAIRROS = sorted(_BRONZE.glob("distritos_bairros_*.json"))[-1]          # bairro -> distrito (sem geometria de bairro)
+COR_TEXTO = [45, 35, 85, 235]
 VAZIO = [200, 200, 200, 120]
 APAGADO = [225, 225, 225, 70]            # distrito fora do filtro
 # do claro ao escuro (sequencial, um tom so)
@@ -61,6 +67,91 @@ def _visao(features: list[dict], zoom_cidade: float = 10.2) -> pdk.ViewState:
     return pdk.ViewState(latitude=lat, longitude=lon, zoom=zoom_cidade + (1.6 if len(features) == 1 else 0.8))
 
 
+def _chave(nome: str) -> str:
+    """Nome sem acento, em maiusculas e sem espaco repetido: casa 'POCO DA PANELA' (CNES) com 'Poço da Panela' (Dados Recife)."""
+    sem_acento = unicodedata.normalize("NFKD", str(nome)).encode("ascii", "ignore").decode()
+    return " ".join(sem_acento.upper().split())
+
+
+def _nome_proprio(nome: str) -> str:
+    """Primeira letra maiuscula em cada palavra, menos de/da/do/dos/das/e: 'ALTO DO MANDU' -> 'Alto do Mandu'."""
+    liga = {"de", "da", "do", "dos", "das", "e"}
+    palavras = str(nome).lower().split()
+    return " ".join(p if (i and p in liga) else p.capitalize() for i, p in enumerate(palavras))
+
+
+# O CNES e os Dados Recife trazem os bairros sem acento; esta tabela da a grafia correta aos que levam acento.
+ACENTOS = {"AGUA FRIA": "Água Fria", "BRASILIA TEIMOSA": "Brasília Teimosa",
+    "CORREGO DO JENIPAPO": "Córrego do Jenipapo", "ESTANCIA": "Estância", "GRACAS": "Graças",
+    "HIPODROMO": "Hipódromo", "JIQUIA": "Jiquiá", "LAGOA DO ARACA": "Lagoa do Araçá",
+    "POCO DA PANELA": "Poço da Panela", "SANTO ANTONIO": "Santo Antônio", "SAO JOSE": "São José",
+    "SETUBAL": "Setúbal", "SITIO DOS PINTOS": "Sítio dos Pintos", "TORREAO": "Torreão", "TORROES": "Torrões",
+    "VARZEA": "Várzea", "JORDAO": "Jordão", "JORDAO ALTO": "Jordão Alto", "JORDAO BAIXO": "Jordão Baixo",
+    "DOIS IRMAOS": "Dois Irmãos", "CAXANGA": "Caxangá", "BOMBA DO HEMETERIO": "Bomba do Hemetério",
+    "CIDADE UNIVERSITARIA": "Cidade Universitária", "JARDIM SAO PAULO": "Jardim São Paulo",
+    "ALTO JOSE BONIFACIO": "Alto José Bonifácio", "ALTO JOSE DO PINHO": "Alto José do Pinho", "TOTO": "Totó",
+    "MORRO DA CONCEICAO": "Morro da Conceição", "TEJIPIO": "Tejipió", "FUNDAO": "Fundão"}
+
+
+@lru_cache(maxsize=1)
+def _nomes_oficiais() -> dict[str, str]:
+    """chave do bairro -> nome oficial (com acento), da lista de bairros dos Dados Recife."""
+    return {_chave(r["bairro"]): str(r["bairro"]) for r in json.loads(BAIRROS.read_text(encoding="utf-8"))}
+
+
+def nome_do_bairro(nome) -> str | None:
+    """Nome do bairro bem escrito: o oficial quando existe; senao, o do cadastro com a capitalizacao corrigida."""
+    if nome is None or pd.isna(nome) or not str(nome).strip():
+        return None
+    chave = _chave(nome)
+    return ACENTOS.get(chave) or _nomes_oficiais().get(chave) or _nome_proprio(nome)
+
+
+def _bairros_por_distrito() -> tuple[dict[str, str], dict[str, list[str]]]:
+    """(codigo -> 'DS I', codigo -> bairros do distrito), a partir da lista de bairros dos Dados Recife."""
+    nomes: dict[str, str] = {}
+    bairros: dict[str, list[str]] = {}
+    for r in json.loads(BAIRROS.read_text(encoding="utf-8")):
+        cod = f"{int(r['distrito_sanitario']):02d}"
+        nomes[cod] = r["descricao_distrito"]
+        bairros.setdefault(cod, []).append(nome_do_bairro(r["bairro"]))
+    return nomes, {c: sorted(b) for c, b in bairros.items()}
+
+
+def _camada_texto(dados: pd.DataFrame, coluna: str, tamanho: int, deslocamento: int = 0) -> pdk.Layer:
+    """Rotulos de texto legiveis sobre o mapa claro (fundo branco translucido). dados: longitude, latitude e a coluna do texto.
+
+    O TextLayer so desenha ASCII por padrao (acentos somem: "Sao Jose"), e o pydeck so aceita o conjunto de caracteres como
+    expressao JavaScript: por isso passamos um texto entre aspas com os caracteres usados (sem aspas, barra e crase).
+    `character_set="auto"` nao serve: apaga todos os rotulos.
+    """
+    usados = set("".join(dados[coluna].astype(str))) | {chr(c) for c in range(32, 127)}
+    conjunto = "".join(sorted(usados - set(chr(34) + chr(39) + chr(92) + chr(96))))
+    return pdk.Layer("TextLayer", dados, pickable=False, get_position=["longitude", "latitude"], get_text=coluna,
+                     get_size=tamanho, get_color=COR_TEXTO, get_pixel_offset=[0, deslocamento],
+                     background=True, get_background_color=[255, 255, 255, 215], background_padding=[3, 1],
+                     character_set=chr(34) + conjunto + chr(34))
+
+
+def _sem_sobreposicao(rotulos: pd.DataFrame, coluna: str, zoom: float, peso: str = "peso", fonte_px: int = 11) -> pd.DataFrame:
+    """Escolhe quais nomes mostrar para nenhum cobrir outro no zoom informado (mais importantes primeiro).
+
+    Aproxima cada rotulo por um retangulo em pixels (largura pelo numero de letras) e descarta o que bate num ja escolhido.
+    A escolha vale para o zoom inicial do mapa; com filtro por distrito o mapa aproxima e cabem mais nomes.
+    """
+    graus_por_px = 360 / (512 * 2 ** zoom)                       # grau de longitude por pixel (tiles de 512 px)
+    escolhidos: list[int] = []
+    caixas: list[tuple[float, float, float, float]] = []         # centro x, centro y, largura, altura (px)
+    for i, linha in rotulos.sort_values(peso, ascending=False).iterrows():
+        x = float(linha["longitude"]) / graus_por_px
+        y = float(linha["latitude"]) / (graus_por_px * math.cos(math.radians(float(linha["latitude"]))))
+        w, h = 0.62 * fonte_px * len(str(linha[coluna])) + 10, fonte_px * 2.2
+        if all(abs(x - cx) >= (w + cw) / 2 or abs(y - cy) >= (h + ch) / 2 for cx, cy, cw, ch in caixas):
+            caixas.append((x, y, w, h))
+            escolhidos.append(i)
+    return rotulos.loc[escolhidos]
+
+
 def _geo() -> dict:
     return json.loads(GEOJSON.read_text(encoding="utf-8"))
 
@@ -74,6 +165,7 @@ def mapa_distritos(df: pd.DataFrame, valor: str, rotulo: str, formato: str = "{:
     """df: colunas `distrito` ('01'..'08'), `valor`, e opcional `ok` (n suficiente). Distritos sem n ficam cinza.
     `selecionados`: se informado, so esses distritos ficam coloridos (os demais apagados) e o mapa aproxima deles."""
     geo = _geo()
+    nomes, bairros = _bairros_por_distrito()
     por_dist = df.set_index("distrito")
     base = df[df["ok"]] if "ok" in df else df
     validos = base[valor].dropna()
@@ -89,9 +181,16 @@ def mapa_distritos(df: pd.DataFrame, valor: str, rotulo: str, formato: str = "{:
         if selecionados and cod not in selecionados:
             f["properties"]["cor"] = APAGADO
             f["properties"]["rotulo"] = f"Distrito {cod} (fora do filtro)"
+        if cod in bairros:
+            f["properties"]["rotulo"] += f"\nBairros: {', '.join(bairros[cod])}"
     camada = pdk.Layer("GeoJsonLayer", geo, pickable=True, stroked=True, filled=True, get_fill_color="properties.cor",
                        get_line_color=[255, 255, 255], line_width_min_pixels=1, auto_highlight=True)
-    return pdk.Deck(layers=[camada], initial_view_state=_visao(escolhidos if selecionados else []),
+    rotulos = []
+    for f in geo["features"]:
+        lat, lon = _centro(_pontos(f["geometry"]))
+        rotulos.append({"latitude": lat, "longitude": lon, "texto": nomes.get(_codigo(f), "DS " + _codigo(f))})
+    texto = _camada_texto(pd.DataFrame(rotulos), "texto", 14)
+    return pdk.Deck(layers=[camada, texto], initial_view_state=_visao(escolhidos if selecionados else []),
                     tooltip={"text": "{rotulo}"}, map_style="light", height=altura)
 
 
@@ -107,7 +206,9 @@ def mapa_unidades(unidades: pd.DataFrame, aproximar: bool = False, altura: int =
     pontos = unidades.dropna(subset=["latitude", "longitude"]).copy()
     pontos["cor"] = pontos["faixa"].map(FAIXA_COR)
     pontos["raio"] = (pontos["atendimentos"].fillna(0).clip(lower=0) ** 0.5).clip(lower=2)
-    pontos["rotulo"] = (pontos["unidade"].fillna("Unidade") + " · Distrito " + pontos["distrito"].fillna("?") + "\n"
+    pontos["bairro"] = pontos["bairro"].map(nome_do_bairro) if "bairro" in pontos else None
+    pontos["rotulo"] = (pontos["unidade"].fillna("Unidade") + " · " + pontos["bairro"].fillna("bairro n/d") + " · Distrito "
+                        + pontos["distrito"].fillna("?") + "\n"
                         + pontos["faixa"] + pontos["completude"].map(lambda v: "" if pd.isna(v) else f" ({v:.0f}% de raça/cor)")
                         + "\n" + pontos["atendimentos"].fillna(0).astype(int).astype(str) + " atendimentos")
     camada = pdk.Layer("ScatterplotLayer", pontos[["longitude", "latitude", "cor", "raio", "rotulo"]], pickable=True,
@@ -119,4 +220,8 @@ def mapa_unidades(unidades: pd.DataFrame, aproximar: bool = False, altura: int =
                               zoom=10.6 if n > 60 else 11.6 if n > 8 else 12.6)
     else:
         visao = _visao([])
-    return pdk.Deck(layers=[fundo, camada], initial_view_state=visao, tooltip={"text": "{rotulo}"}, map_style="light", height=altura)
+    # Nome de cada bairro, na posicao media das unidades dele (nao ha poligono de bairro na fonte), sem um cobrir o outro
+    nomes_bairro = (pontos.dropna(subset=["bairro"]).groupby("bairro")
+                    .agg(latitude=("latitude", "mean"), longitude=("longitude", "mean"), peso=("atendimentos", "sum")).reset_index())
+    texto = _camada_texto(_sem_sobreposicao(nomes_bairro, "bairro", visao.zoom), "bairro", 11, deslocamento=-12)
+    return pdk.Deck(layers=[fundo, camada, texto], initial_view_state=visao, tooltip={"text": "{rotulo}"}, map_style="light", height=altura)

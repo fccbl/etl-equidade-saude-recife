@@ -50,7 +50,7 @@ Views (Etapas 03 e 04): `v_atendimentos`, `v_equipes`, `vw_equidade_distrital`, 
 
 ## 4. Como o CRUD foi construído (e por que assim)
 
-1. **Só sobre dados simulados.** O CRUD age no schema `mock`. Os dados reais (`api` do CNES/IBGE e `pec` do PEC) não são editáveis pela interface, pois são fonte oficial ou dado sensível. Isso também preserva a modularidade: `DROP SCHEMA mock CASCADE` remove os dados sintéticos **e** as funções do CRUD.
+1. **Só sobre dados estatísticos.** O CRUD age no schema `mock`. Os dados reais (`api` do CNES/IBGE e `pec` do PEC) não são editáveis pela interface, pois são fonte oficial ou dado sensível. Isso também preserva a modularidade: `DROP SCHEMA mock CASCADE` remove os dados sintéticos **e** as funções do CRUD.
 2. **A escrita passa por funções do banco, não por SQL da tela.** A migração 012 cria `mock.gd_salvar_*`, `mock.gd_excluir_*` e outras, todas `SECURITY DEFINER`. Cada função:
    - reconfere no banco se quem chama é **admin ativo** (`app.usuario_papel`), mesmo que a tela já esconda a página;
    - valida referências (equipe, unidade, categorias) e regras (datas, idade de 0 a 120, orientação só se a pessoa deseja informar);

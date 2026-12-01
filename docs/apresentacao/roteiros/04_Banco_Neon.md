@@ -10,7 +10,7 @@ Público: professora (disciplina de Banco de Dados). O banco é o coração: app
 Neon porque é Postgres serverless e gratuito: dorme quando ocioso, tem branches, que são cópias instantâneas a partir da produção, e permite logins separados por papel. O plano gratuito limita a 10 branches."
 
 ## Slide 3: Esquemas (2:30)
-"Um esquema por fonte, com o mesmo contrato: `api` para dados públicos, `mock` para a simulação e `pec` para o dado real, sensível pela LGPD. Mesmas tabelas e views nos três. Trocar a fonte no app é trocar o search_path. O esquema `app` guarda o que é da aplicação: usuários e logs, lotes de importação, execuções de ML, chaves da API e metadados das fontes. Resultado: a aplicação não sabe se o dado é público, simulado ou real."
+"Um esquema por fonte, com o mesmo contrato: `api` para dados públicos, `mock` para os dados estatísticos e `pec` para o dado real, sensível pela LGPD. Mesmas tabelas e views nos três. Trocar a fonte no app é trocar o search_path. O esquema `app` guarda o que é da aplicação: usuários e logs, lotes de importação, execuções de ML, chaves da API e metadados das fontes. Resultado: a aplicação não sabe se o dado é público, estatístico ou real."
 
 ## Slide 4: Modelo de dados (3:30)
 "O território é uma cadeia: distrito sanitário, unidade, equipe, micro-área. A pessoa pertence a uma equipe e a uma micro-área, e o atendimento é a unidade de observação. Tabelas de domínio guardam raça/cor, deficiência (N para N com a pessoa), orientação e identidade de gênero, tipo de atendimento e de profissional. Tabelas de referência trazem o Censo. E há índices para os acessos mais comuns: atendimento por data e por equipe, pessoa por equipe e micro-área."
@@ -37,4 +37,4 @@ Neon porque é Postgres serverless e gratuito: dorme quando ocioso, tem branches
 - **Por que sem ORM?** Para mostrar SQL, views, funções e triggers; o SQLAlchemy só executa o texto.
 - **Por que três esquemas iguais?** Uma tela serve às três fontes; a fonte é uma escolha, não um código diferente.
 - **Apagar uma branch do Neon afeta a produção?** Não; branches são cópias independentes.
-- **LGPD?** O esquema `pec` é tratado como sensível; hoje só há dados simulados, e há regra no banco para menores de 10 anos.
+- **LGPD?** O esquema `pec` é tratado como sensível; hoje só há dados estatísticos, e há regra no banco para menores de 10 anos.

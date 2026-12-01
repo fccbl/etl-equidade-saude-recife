@@ -6,7 +6,7 @@ O projeto está organizado em **quatro áreas**. Cada uma tem uma pasta de docum
 |---|---|---|---|
 | **Machine Learning** | Quais equipes têm risco de baixo preenchimento no mês seguinte? | [ml/](ml/README.md) | `src/ml/`, `app_ml/`, `notebooks/`, `data/ml/`, `mlflow/` |
 | **Banco de dados** | Como os dados são organizados, protegidos e carregados? | [banco-de-dados/](banco-de-dados/README.md) | `src/db/`, `src/importer/`, `src/etl/`, `src/extract/`, `src/core/datasource.py` |
-| **Inferência estatística** | Os números são confiáveis? O dado simulado reproduz as referências? | [inferencia/](inferencia/README.md) | `params/`, `src/mock_service/`, `validacao/`, `src/app/estatistica.py` |
+| **Inferência estatística** | Os números são confiáveis? O dado estatístico reproduz as referências? | [inferencia/](inferencia/README.md) | `params/`, `src/mock_service/`, `validacao/`, `src/app/estatistica.py` |
 | **Cloud** | Onde cada peça roda e como o código chega ao ar? | [cloud/](cloud/README.md) | `Dockerfile*`, `render.yaml`, `.github/workflows/`, `src/api/`, `web/` |
 
 Quem vai **alterar o código** deve ler primeiro o [guia de contribuição](CONTRIBUINDO.md) e o [CLAUDE.md](../CLAUDE.md), que explica em detalhe como cada peça funciona.

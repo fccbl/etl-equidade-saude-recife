@@ -23,9 +23,9 @@ st.markdown(
     "- **Equipes, não pessoas**: os indicadores apoiam priorização de capacitação e não avaliam profissionais.\n"
     "- **Referência racial**: o Censo 2022 é municipal. Não existe referência oficial por distrito neste painel.")
 
-st.subheader("Como os dados simulados são gerados")
+st.subheader("Como os dados estatísticos são gerados")
 st.markdown(
-    "Os atendimentos simulados sorteiam raça/cor, deficiência, orientação sexual e identidade de gênero com proporções "
+    "Os atendimentos estatísticos sorteiam raça/cor, deficiência, orientação sexual e identidade de gênero com proporções "
     "documentadas (PNS 2019, Censo 2022, Spizzirri et al. 2021). Quem pergunta cada campo varia por equipe, distrito, tipo de "
     "profissional e mês. **Imitam proporções, não pessoas**: correlações com idade, renda ou território não existem até serem "
     "modeladas de forma explícita.")

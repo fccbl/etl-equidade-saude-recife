@@ -25,6 +25,7 @@ with aba_distritos:
                 "por distrito. O mapa das unidades (outra visão) funciona nesta fonte.", icon=":material/info:")
     else:
         d = dados.equidade_distrital(fonte)
+        d = d[d["total_atendimentos"] > 0]          # so os distritos que a fonte consegue mostrar (o filtro nao oferece os vazios)
         indicadores = {
             "Completude de raça/cor (%)": ("completude_raca_cor_pct", "{:.1f}%", "Mais escuro = mais atendimentos com raça/cor registrada."),
             "Pretos e pardos observado (%)": ("percentual_preto_ou_pardo_observado", "{:.1f}%",
@@ -77,6 +78,14 @@ with aba_unidades:
         un = un.assign(atendimentos=0, completude=float("nan"), equipes_com_dado=0)
         st.caption("Fonte pública: sem atendimentos, as unidades aparecem em cinza.")
     un["atendimentos"] = un["atendimentos"].fillna(0)
+    if tem_atendimentos:                            # com atendimentos, so as unidades que tem dado (os filtros nao oferecem as vazias)
+        sem_dado = int((un["atendimentos"] == 0).sum())
+        un = un[un["atendimentos"] > 0]
+        if sem_dado:
+            st.caption(f"{formatar_int(sem_dado)} unidades do cadastro não têm atendimentos nesta fonte e não aparecem aqui.")
+        if un.empty:
+            st.info("Nenhuma unidade com atendimentos nesta fonte.", icon=":material/location_off:")
+            st.stop()
     un["faixa"] = un["completude"].map(faixa)
 
     vista = filtros.cascata(un, [("Distrito", "distrito"), ("Unidade", "unidade")], "mapa_u")

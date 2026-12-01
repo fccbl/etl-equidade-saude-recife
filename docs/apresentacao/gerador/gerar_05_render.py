@@ -75,7 +75,7 @@ d.lista(s, 6.8, 4.7, 5.8, 1.8, "Páginas", ["Visão geral, completude por distri
 # 7 ---------------------------------------------------------------- integracao
 s = d.novo("Como tudo se integra em torno do banco",
            "Os dados entram por ETL e importação; o app, a API e o ML leem views; o ML grava a execução e as previsões em tabelas do esquema app; a página Risco lê essa execução e confere as métricas no MLflow do Render pela API REST.")
-d.fluxo(s, 1.7, [("Dados entram", "ETL das fontes públicas, simulação e importação do PEC."), ("Banco", "Esquemas api, mock e pec com o mesmo contrato de views."),
+d.fluxo(s, 1.7, [("Dados entram", "ETL das fontes públicas, dados estatísticos e importação do PEC."), ("Banco", "Esquemas api, mock e pec com o mesmo contrato de views."),
                  ("ML grava", "Execução e previsões vão para tabelas do esquema app."), ("Telas leem", "Risco lê o banco e confere as métricas no MLflow.")], h=2.6, tam=14)
 d.lista(s, 0.7, 4.6, 5.8, 1.9, "Quem acessa o banco", ["App e API: login de leitura, e de importador só para importar.", "Treino de ML: grava a execução."], TEAL, tam=13)
 d.lista(s, 6.8, 4.6, 5.8, 1.9, "O MLflow é consultado, não é dependência", ["Se o MLflow estiver dormindo, a tela avisa e oferece tentar de novo."], CORAL, tam=13)

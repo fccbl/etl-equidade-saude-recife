@@ -1,6 +1,6 @@
 # Área: Inferência estatística
 
-Responde a três perguntas: **como está o preenchimento**, **quão confiável é cada número** e **o dado simulado se parece com as referências?**
+Responde a três perguntas: **como está o preenchimento**, **quão confiável é cada número** e **o dado estatístico se parece com as referências?**
 
 ## 1. Geração dos dados (dados estatísticos)
 O app mostra o dado sintético como **"Dados estatísticos"** (fonte `mock` no código).
@@ -11,7 +11,7 @@ O app mostra o dado sintético como **"Dados estatísticos"** (fonte `mock` no c
 - **Cenários:** `base`, `base_territorial`, `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `sem_efeito_equipe` (controle negativo do ML) e `completo`.
 
 ## 2. Validação (demonstração com inferência)
-Comparar o dado simulado com a referência:
+Comparar o dado estatístico com a referência:
 - **Teste z por categoria**, com intervalo de Wilson e tolerância.
 - **Qui-quadrado de aderência** por variável.
 - Resultado: 26 testes, 1 fora da tolerância (Deficiência Auditiva, p ≈ 0,04), o que é esperado (26 testes a 5% rejeitam cerca de 1,3 por acaso); os 4 testes globais não rejeitam.

@@ -65,6 +65,10 @@ indicadores = {
     "Pretos e pardos (% entre os com raça/cor)": ("pretos_pardos", "perguntou_raca",
                                                   f"Censo 2022, município: {negra_censo:.1f}%".replace(".", ",") + " (referência municipal, não por distrito)."),
 }
+# So os indicadores que a fonte consegue calcular (denominador > 0); o PEC pode nao ter, por exemplo, orientacao ou genero.
+indicadores = {nome: v for nome, v in indicadores.items() if dist[v[1]].sum() > 0}
+if st.session_state.get("eq_indicador") not in indicadores:
+    st.session_state.pop("eq_indicador", None)      # a escolha vinha de outra fonte e nao existe aqui
 escolha = st.segmented_control("Indicador", list(indicadores), default=list(indicadores)[0], required=True,
                                key="eq_indicador", width="stretch")
 k, n, referencia = indicadores[escolha]
@@ -107,7 +111,12 @@ with st.container(border=True):
 
 # ---------------------------------------------------------------- evolucao
 st.subheader("Evolução mensal")
-prof_sel = st.segmented_control("Profissional", ["Todos", "ACS", "Enfermeiro", "Médico"], default="Todos", required=True, key="eq_prof")
+_ordem = ["ACS", "Enfermeiro", "Médico"]
+_profs = dados.por_profissional(fonte)["profissional"].dropna().tolist()      # so os tipos que existem na fonte
+_profs = sorted(_profs, key=lambda p: (_ordem.index(p) if p in _ordem else len(_ordem), p))
+if st.session_state.get("eq_prof") not in ["Todos"] + _profs:
+    st.session_state.pop("eq_prof", None)
+prof_sel = st.segmented_control("Profissional", ["Todos"] + _profs, default="Todos", required=True, key="eq_prof")
 ev = dados.evolucao_mensal(fonte, None if prof_sel == "Todos" else prof_sel)
 meses = ev["mes"].tolist()
 if len(meses) > 1:

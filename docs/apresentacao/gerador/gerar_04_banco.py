@@ -28,7 +28,7 @@ d.text(s, 0.7, 6.3, 11.9, 0.5, "Um só banco, três fontes, um contrato único."
 
 # 3 ---------------------------------------------------------------- esquemas
 s = d.novo("Organização: um esquema por fonte, o mesmo contrato",
-           "Os esquemas api (público), mock (simulado) e pec (real) têm as mesmas tabelas e views. Trocar a fonte no app é trocar o search_path. O esquema app guarda o que é da aplicação: usuários, lotes de importação, execuções de ML, chaves da API e logs.")
+           "Os esquemas api (público), mock (dados estatísticos) e pec (real) têm as mesmas tabelas e views. Trocar a fonte no app é trocar o search_path. O esquema app guarda o que é da aplicação: usuários, lotes de importação, execuções de ML, chaves da API e logs.")
 for i, (a, b, cor) in enumerate([("api", "Dados públicos: CNES, IBGE, Dados Recife. Sem atendimentos.", TEAL),
                                  ("mock", "Dados estatísticos: atendimentos sintéticos calibrados com PNS e Censo.", GOLD),
                                  ("pec", "Dado real importado em lotes validados. Sensível (LGPD).", SAGE)]):
@@ -42,7 +42,7 @@ d.box(s, 8.5, 1.7, 4.1, 3.4, DARK)
 d.text(s, 8.8, 1.9, 3.5, 0.4, "Esquema app", size=20, bold=True, font="Cambria", color=GOLD)
 d.text(s, 8.8, 2.55, 3.6, 2.5, lines(["usuario_papel e log_usuario", "import_lote e import_staging", "ml_execucao e ml_predicao_equipe", "api_chave",
                                      "fonte_metadados e fonte_atualizacao"]), size=14, color=WHITE, bullets=True, space=6)
-d.text(s, 0.7, 5.5, 11.9, 0.8, "Resultado: a aplicação não sabe se o dado é público, simulado ou real; ela só escolhe o esquema.", size=17, color=DARK, bold=True, align=PP_ALIGN.CENTER)
+d.text(s, 0.7, 5.5, 11.9, 0.8, "Resultado: a aplicação não sabe se o dado é público, estatístico ou real; ela só escolhe o esquema.", size=17, color=DARK, bold=True, align=PP_ALIGN.CENTER)
 
 # 4 ---------------------------------------------------------------- modelo
 s = d.novo("O modelo de dados, em uma cadeia",
