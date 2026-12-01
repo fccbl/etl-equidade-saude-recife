@@ -56,11 +56,17 @@ principal: list[st.Page] = [
     pg("equipes", "Equipes", "groups", "Equipes de Saúde da Família com menor taxa de preenchimento, para priorizar apoio e capacitação."),
     pg("risco", "Risco de baixo preenchimento", "warning", "Equipes com maior probabilidade de baixo preenchimento no próximo mês, com as métricas e os limites do modelo."),
 ]
-# Ao escolher a fonte, so aparecem as telas que carregam dados dela: sem atendimentos (fonte publica, ou PEC sem lote ativo),
-# ficam so as telas de territorio (Visao geral e Mapas das unidades).
-PRECISAM_DE_ATENDIMENTOS = {"Equidade e qualidade", "Equipes", "Risco de baixo preenchimento"}
-if dados.total_atendimentos(ui.fonte_atual()) == 0:
-    principal = [p for p in principal if p.title not in PRECISAM_DE_ATENDIMENTOS]
+# Ao escolher a fonte, so aparecem as telas que a fonte consegue alimentar:
+#  - sem atendimentos (fonte publica, ou PEC sem lote ativo): so as telas de territorio (Visao geral e Mapas);
+#  - com atendimentos mas sem modelo treinado para a fonte (ex.: PEC publicado, o ML so roda no mock): sem a tela Risco.
+# Ao criar uma tela nova que dependa de atendimentos ou do modelo, acrescente o titulo dela nos conjuntos abaixo.
+PRECISAM_DE_ATENDIMENTOS = {"Equidade e qualidade", "Equipes"}
+PRECISAM_DE_MODELO = {"Risco de baixo preenchimento"}
+_fonte_menu = ui.fonte_atual()
+_tem_atendimentos = dados.total_atendimentos(_fonte_menu) > 0
+_tem_modelo = _tem_atendimentos and dados.ml_execucao(_fonte_menu) is not None
+_ocultas = (set() if _tem_atendimentos else PRECISAM_DE_ATENDIMENTOS) | (set() if _tem_modelo else PRECISAM_DE_MODELO)
+principal = [p for p in principal if p.title not in _ocultas]
 tecnicas: list[st.Page] = [
     pg("metodologia", "Metodologia", "menu_book", "Definições, fontes, regras de qualidade e limites dos dados."),
     pg("estatistica", "Estatística", "query_stats", "Média, mediana, moda, variância, desvio padrão, distribuições, correlações e tendência das equipes, com filtros."),

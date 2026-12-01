@@ -44,7 +44,7 @@ Para sair, use o botão **Sair** na barra lateral, abaixo do seu e-mail.
 
 ### 4.2 A barra lateral
 - **Menu:** as telas do painel, listadas abaixo.
-- **Fonte de dados:** escolhe de onde vêm os números: **Pública** (CNES, IBGE: território e população, sem atendimentos), **Dados estatísticos** (dados sintéticos de atendimentos) ou **PEC** (dado real, quando houver). Ao trocar a fonte, o menu mostra só as telas que têm dados dela: na fonte Pública (ou no PEC antes do primeiro lote), ficam apenas **Visão geral** e **Mapas**; Equidade e qualidade, Equipes e Risco aparecem quando há atendimentos. Quando o dado é sintético, um aviso **"Dados SINTÉTICOS"** aparece no topo de todas as telas.
+- **Fonte de dados:** escolhe de onde vêm os números: **Pública** (CNES, IBGE: território e população, sem atendimentos), **Dados estatísticos** (dados sintéticos de atendimentos) ou **PEC** (dado real, quando houver). Ao trocar a fonte, o menu e os filtros mostram só o que a fonte consegue gerar: na fonte Pública (ou no PEC antes do primeiro lote), ficam apenas **Visão geral** e **Mapas**; **Equidade e qualidade** e **Equipes** aparecem quando há atendimentos; **Risco** só aparece quando existe um modelo treinado para a fonte (hoje, só nos Dados estatísticos). Os filtros (distrito, unidade, profissional) listam apenas o que tem dado. Quando o dado é sintético, um aviso **"Dados SINTÉTICOS"** aparece no topo de todas as telas.
 - **Modo técnico:** aparece só para o super administrador.
 - Seu e-mail e perfil, e o botão **Sair**.
 
