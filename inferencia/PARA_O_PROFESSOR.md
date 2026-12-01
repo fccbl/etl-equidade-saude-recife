@@ -53,5 +53,5 @@ cenário `base`, o que um teste comprova). A validação por distrito mostra o c
 ## 5. Como conferir
 - Página **Conciliação** do sistema: os 40 números, de onde vem cada um e a situação. Também baixa em CSV.
 - Página **Validação**: os testes do relatório sobre os dados que estão no banco.
-- Os quatro scripts originais (01 a 04) estão em `validacao/`, sem alteração.
+- Os quatro scripts originais (01 a 04) estão em `inferencia/validacao/`, sem alteração.
 - Fontes: IBGE, Censo 2022 (SIDRA 9605, 9514, 10127 e Agregados por Bairro em ftp.ibge.gov.br) e portal Dados Recife.

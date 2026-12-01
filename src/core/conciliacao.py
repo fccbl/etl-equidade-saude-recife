@@ -3,7 +3,7 @@
 Cada linha compara UM numero do relatorio com o que o pipeline obtem dos orgaos, e diz se bate, se a diferenca e
 conhecida (e por que), se esta em aberto ou se o metodo e outro. Assim, "de onde vem esse numero?" tem resposta na tela.
 
-Os valores do professor foram copiados de validacao/03_testes_validacao.py e das tabelas do relatorio (nao sao importados:
+Os valores do professor foram copiados de inferencia/validacao/03_testes_validacao.py e das tabelas do relatorio (nao sao importados:
 aquele script roda tudo ao ser importado). Os valores da fonte vem do banco (schema api). Poucos valores "externos"
 foram conferidos a mao no SIDRA em 20/11/2026 e estao identificados como tais.
 """
@@ -15,7 +15,7 @@ from sqlalchemy import text
 BATE, CONHECIDA, ABERTO, METODO, EXTERNA = "bate", "diferenca_conhecida", "em_aberto", "metodo_diferente", "externa"
 ROTULOS = {BATE: "Bate", CONHECIDA: "Diferença conhecida", ABERTO: "Em aberto", METODO: "Método diferente", EXTERNA: "Referência externa"}
 
-# ---- valores do relatorio do professor (validacao/03_testes_validacao.py e respostas_sinteticas) ----
+# ---- valores do relatorio do professor (inferencia/validacao/03_testes_validacao.py e respostas_sinteticas) ----
 PROFESSOR_RACA = {"Branca": 578_413, "Preta": 182_546, "Parda": 722_555, "Amarela": 2_703, "Indígena": 2_656}
 PROFESSOR_POPULACAO = 1_488_920                       # n do gerador e linhas de orientacaosexual_sintetica
 PROFESSOR_DEFICIENCIA = {"total": 122_531, "base_2_mais": 1_460_199}

@@ -21,7 +21,7 @@ Esta é a **versão 2**, separada da v1: pasta, repositório git e banco própri
 | Entender como está construído e conferir os requisitos da Etapa 06 | [docs/projeto/ENTREGA_ETAPA_06.md](docs/projeto/ENTREGA_ETAPA_06.md) |
 | Rodar no meu computador | [Como rodar](#como-rodar) e [docs/projeto/VALIDACAO_LOCAL.md](docs/projeto/VALIDACAO_LOCAL.md) |
 | Publicar (Render, Neon, login Google) | [docs/cloud/PUBLICACAO.md](docs/cloud/PUBLICACAO.md) |
-| Conferir os números com o relatório do professor | [docs/inferencia/PARA_O_PROFESSOR.md](docs/inferencia/PARA_O_PROFESSOR.md) |
+| Conferir os números com o relatório do professor | [inferencia/PARA_O_PROFESSOR.md](inferencia/PARA_O_PROFESSOR.md) |
 | Importar dados reais do PEC | [docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md](docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md) |
 | Usar a API de leitura e importação | [API de leitura (/v1)](#api-de-leitura-v1) |
 | Ver o plano original e as decisões | [docs/projeto/PLANO_V2.md](docs/projeto/PLANO_V2.md) |
@@ -114,8 +114,8 @@ equidade-saude-recife-v2/
 │   └── mock_service/     gerador de dados sintéticos, cenários, carga no schema mock e API HTTP do mock
 ├── web/                  tela web do cliente (HTML, CSS e JS puros; lê só a API /v1)
 ├── tests/                pytest (parâmetros, gerador, banco, importador, API, ML, páginas, atualização, LGPD, acesso)
-├── docs/                 documentação por área: ml/, banco-de-dados/, inferencia/, cloud/ (+ projeto/, manual/, relatorio/, apresentacao/); índice em docs/README.md
-├── validacao/            scripts 01–04 do professor (cópia fiel) e LEIA-ME_original.md
+├── docs/                 documentação por área: ml/, banco-de-dados/, cloud/ (+ projeto/, manual/, relatorio/, apresentacao/); índice em docs/README.md
+├── inferencia/           inferência estatística: validacao/ (scripts do professor, cópia fiel), sql/ (consultas do Neon), guias
 ├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)
 ├── scripts/              checar_antes_do_push.py (verificador de pré-push), gerar_secrets.py
 ├── data/bronze/          dados brutos extraídos (sem dado pessoal; o workflow mensal guarda os arquivos novos aqui)
