@@ -13,7 +13,7 @@ if not usuario or not usuario.pode(GERENCIAR_DADOS):         # o banco reconfere
     st.stop()
 admin = usuario.email
 
-st.info("Estas telas alteram **apenas os dados simulados** (schema `mock`). Os dados reais (CNES, IBGE, PEC) não podem ser editados aqui. "
+st.info("Estas telas alteram **apenas os dados estatísticos** (schema `mock`). Os dados reais (CNES, IBGE, PEC) não podem ser editados aqui. "
         "Toda gravação passa por funções do banco que conferem se você é super administrador, e as mudanças ficam no log de auditoria.",
         icon=":material/science:")
 

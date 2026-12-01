@@ -6,7 +6,7 @@ Equidade em saúde no Recife. Como usar o painel e os demais sites do projeto.
 
 O EquiDados mostra **onde o cadastro de saúde está incompleto** nos campos de raça/cor, deficiência, orientação sexual e identidade de gênero, e quais equipes de Saúde da Família precisam de apoio. A ideia é priorizar capacitação de **equipes**, nunca avaliar pessoas.
 
-Importante: hoje o sistema usa **dados simulados**, calibrados com dados públicos (CNES, Censo 2022). Eles não são estatística do Recife. Quando o Sistema PEC enviar um lote real, os mesmos painéis passam a mostrar o dado real.
+Importante: hoje o sistema usa **dados estatísticos** (sintéticos), calibrados com dados públicos (CNES, Censo 2022). Eles não são estatística do Recife. Quando o Sistema PEC enviar um lote real, os mesmos painéis passam a mostrar o dado real.
 
 ## 2. Os sites e para que cada um serve
 
@@ -163,7 +163,7 @@ O servidor refaz os experimentos a cada nova versão do sistema. O roteiro compl
 | O botão Importar dados não aparece | O seu perfil é analista. Só administrador e super administrador importam. |
 | O arquivo do PEC foi recusado | Leia a mensagem: ela indica linha e coluna. Corrija e envie de novo. |
 | A tela Risco avisa que o MLflow não respondeu | Clique em **Tentar de novo**. O servidor pode estar acordando. |
-| Aparece "Dados SINTÉTICOS" | É esperado hoje: os dados são simulados e não representam o Recife. |
+| Aparece "Dados SINTÉTICOS" | É esperado hoje: os dados são estatísticos (sintéticos) e não representam o Recife. |
 | Taxas em cinza ou marcadas como instáveis | Há poucos atendimentos (menos de 30). Não use essas taxas para decidir. |
 | A API devolve "Not Found" na raiz | Use `/docs` ou `/v1/saude`. |
 

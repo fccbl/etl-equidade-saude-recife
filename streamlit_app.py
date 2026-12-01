@@ -83,7 +83,7 @@ administracao: list[st.Page] = []
 if usuario and usuario.pode(papeis.IMPORTAR_DADOS):
     administracao.append(pg("importar", "Importar dados", "upload_file", "Envio, validação e publicação de arquivos do PEC. Somente administradores."))
 if usuario and usuario.pode(papeis.GERENCIAR_DADOS) and "mock" in fontes_habilitadas() and modulo_academico():
-    administracao.append(pg("gestao_dados", "Gestão de dados", "edit_note", "CRUD de 4 tabelas, procedimentos, funções e triggers sobre os dados simulados. Somente administradores."))
+    administracao.append(pg("gestao_dados", "Gestão de dados", "edit_note", "CRUD de 4 tabelas, procedimentos, funções e triggers sobre os dados estatísticos. Somente administradores."))
 if usuario and usuario.pode(papeis.GERENCIAR_USUARIOS):
     administracao.append(pg("usuarios", "Usuários", "manage_accounts", "Cadastro de e-mails e papéis. Somente administradores."))
 

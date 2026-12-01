@@ -67,7 +67,7 @@ with c1, st.container(border=True):
         y=alt.Y("count():Q", title="Equipes"), tooltip=[alt.Tooltip("count():Q", title="Equipes")])
     linhas = pd.DataFrame({"medida": ["Média", "Mediana"], "valor": [m["media"], m["mediana"]]})
     regras = alt.Chart(linhas).mark_rule(strokeWidth=2, strokeDash=[6, 3]).encode(
-        x="valor:Q", color=alt.Color("medida:N", title=None, scale=alt.Scale(range=["#d62728", "#2ca02c"])),
+        x="valor:Q", color=alt.Color("medida:N", title=None, scale=alt.Scale(domain=["Média", "Mediana"], range=["#d62728", "#2ca02c"])),
         tooltip=["medida", alt.Tooltip("valor:Q", format=".1f")])
     st.altair_chart(hist + regras, alt=f"Histograma da taxa de pergunta de {rotulo} por equipe, com média e mediana")
     ui.legenda(f"quantas equipes têm cada nível de taxa de {rotulo} (cada barra é uma classe de taxa; a altura é o número de equipes). "

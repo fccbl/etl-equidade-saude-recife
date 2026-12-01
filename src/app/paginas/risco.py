@@ -15,7 +15,7 @@ if ex is None:
     st.stop()
 
 if ex["sintetico"]:
-    st.warning("Este modelo foi treinado em dados **simulados**. Mostra que o pipeline funciona e como seria a priorização; "
+    st.warning("Este modelo foi treinado em dados **estatísticos (sintéticos)**. Mostra que o pipeline funciona e como seria a priorização; "
                "**não é um achado sobre o Recife**. O resultado depende de como o mock foi construído (desigualdade persistente "
                "entre equipes) e deve ser refeito com o PEC real.", icon=":material/science:", title="Demonstração da técnica")
 st.caption("Pergunta: com o que se sabe até o último mês, quais equipes terão **baixo preenchimento** (índice composto < 50%) no mês seguinte? "

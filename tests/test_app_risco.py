@@ -25,7 +25,7 @@ def test_pagina_de_risco_mostra_modelo_e_controle():
     assert not at.exception, [e.value for e in at.exception]
     rotulos = {m.label for m in at.metric}
     assert {"Mês previsto", "Equipes em risco alto", "AUC no teste", "AUC no controle negativo"} <= rotulos
-    assert any("simulados" in w.body for w in at.warning)               # aviso de escopo sempre presente na simulacao
+    assert any("estatísticos" in w.body for w in at.warning)               # aviso de escopo sempre presente na simulacao
     auc = float(next(m for m in at.metric if m.label == "AUC no teste").value.replace(",", "."))
     ctrl = float(next(m for m in at.metric if m.label == "AUC no controle negativo").value.replace(",", "."))
     assert auc > 0.9 and ctrl < 0.7

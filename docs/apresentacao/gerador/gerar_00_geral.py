@@ -76,7 +76,7 @@ d.text(s, 1.1, 5.2, 11.1, 1.0, "Menos retrabalho: erros aparecem antes de entrar
 
 # 6 ---------------------------------------------------------------- velocidade 2
 s = d.novo("Velocidade: saber onde agir antes do problema",
-           "A tela de Risco usa o histórico de cada equipe para indicar quais têm maior chance de preencher pouco no mês seguinte. Importante: hoje é demonstração com dados simulados. O modelo praticamente empata com a média histórica da própria equipe, e dizemos isso na tela.")
+           "A tela de Risco usa o histórico de cada equipe para indicar quais têm maior chance de preencher pouco no mês seguinte. Importante: hoje é demonstração com dados estatísticos. O modelo praticamente empata com a média histórica da própria equipe, e dizemos isso na tela.")
 d.tela(s, "risco.png", 0.7, 1.8, 7.0)
 d.text(s, 8.2, 1.8, 4.5, 0.9, "Em vez de descobrir depois, saber antes", size=22, bold=True, font="Cambria", color=DARK)
 d.text(s, 8.2, 2.9, 4.5, 3.4, lines(["Aponta, para o mês seguinte, as equipes com maior chance de baixo preenchimento.",
@@ -119,7 +119,7 @@ for i, (a, b) in enumerate(cards):
     x = 0.7 + (i % 2) * 6.1
     y = 1.8 + (i // 2) * 2.35
     d.cartao(s, x, y, 5.8, 2.15, a, b, num=i + 1, cor=TEAL if i % 2 == 0 else CORAL, tam_corpo=14)
-d.text(s, 0.7, 6.5, 11.9, 0.4, "Hoje: dados simulados, sem pessoa real e sem identificador.", size=14, color=GREY, italic=True, align=PP_ALIGN.CENTER)
+d.text(s, 0.7, 6.5, 11.9, 0.4, "Hoje: dados estatísticos, sem pessoa real e sem identificador.", size=14, color=GREY, italic=True, align=PP_ALIGN.CENTER)
 
 # 10 --------------------------------------------------------------- por tras
 s = d.novo("Como funciona por trás, em uma figura",

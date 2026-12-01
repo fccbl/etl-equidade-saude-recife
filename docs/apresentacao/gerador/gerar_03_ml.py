@@ -16,7 +16,7 @@ d = Deck()
 # 1 ---------------------------------------------------------------- capa
 d.capa("Machine Learning e MLflow", "Prever equipes com baixo preenchimento, medir com honestidade e rastrear tudo no MLflow",
        "Apresentação 3 de 5 · Machine Learning I · CESAR School",
-       "Apresentação 3 de 5 (10 min). Dois modelos: o classificador de risco e o KPI justo. Tudo sobre dados simulados: demonstra a técnica, não é achado sobre o Recife.")
+       "Apresentação 3 de 5 (10 min). Dois modelos: o classificador de risco e o KPI justo. Tudo sobre dados estatísticos: demonstra a técnica, não é achado sobre o Recife.")
 
 # 2 ---------------------------------------------------------------- problema
 s = d.novo("O problema de ML: prever o mês seguinte",

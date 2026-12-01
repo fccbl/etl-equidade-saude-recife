@@ -16,7 +16,7 @@ from src.mock_service.cenarios import CENARIOS
 from src.mock_service.gerador import gerar
 
 app = FastAPI(title="EquiDados - Mock do PEC (SINTETICO)", version=P.VERSAO_PARAMETROS,
-              description="Atendimentos simulados. Nao representam pessoas reais.")
+              description="Atendimentos estatisticos (sinteticos). Nao representam pessoas reais.")
 
 LIMITE_MAXIMO = 5000
 
