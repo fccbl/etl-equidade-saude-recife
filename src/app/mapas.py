@@ -14,7 +14,8 @@ import pydeck as pdk
 
 _BRONZE = Path(__file__).resolve().parents[2] / "data" / "bronze" / "dados_recife"
 GEOJSON = sorted(_BRONZE.glob("distritos_sanitarios_*.json"))[-1]
-BAIRROS = sorted(_BRONZE.glob("distritos_bairros_*.json"))[-1]          # bairro -> distrito (sem geometria de bairro)
+_LISTAS_DE_BAIRROS = sorted(_BRONZE.glob("distritos_bairros_*.json"))
+BAIRROS = _LISTAS_DE_BAIRROS[-1] if _LISTAS_DE_BAIRROS else None       # bairro -> distrito (sem geometria de bairro); opcional
 COR_TEXTO = [45, 35, 85, 235]
 VAZIO = [200, 200, 200, 120]
 APAGADO = [225, 225, 225, 70]            # distrito fora do filtro
@@ -93,10 +94,16 @@ ACENTOS = {"AGUA FRIA": "Água Fria", "BRASILIA TEIMOSA": "Brasília Teimosa",
     "MORRO DA CONCEICAO": "Morro da Conceição", "TEJIPIO": "Tejipió", "FUNDAO": "Fundão"}
 
 
+def _lista_de_bairros() -> list[dict]:
+    """Bairros e distritos (Dados Recife). Se o arquivo nao estiver disponivel, devolve vazio: os mapas continuam funcionando,
+    so sem a lista de bairros no balao e sem a grafia oficial (nao pode derrubar a pagina)."""
+    return json.loads(BAIRROS.read_text(encoding="utf-8")) if BAIRROS is not None and BAIRROS.exists() else []
+
+
 @lru_cache(maxsize=1)
 def _nomes_oficiais() -> dict[str, str]:
     """chave do bairro -> nome oficial (com acento), da lista de bairros dos Dados Recife."""
-    return {_chave(r["bairro"]): str(r["bairro"]) for r in json.loads(BAIRROS.read_text(encoding="utf-8"))}
+    return {_chave(r["bairro"]): str(r["bairro"]) for r in _lista_de_bairros()}
 
 
 def nome_do_bairro(nome) -> str | None:
@@ -111,7 +118,7 @@ def _bairros_por_distrito() -> tuple[dict[str, str], dict[str, list[str]]]:
     """(codigo -> 'DS I', codigo -> bairros do distrito), a partir da lista de bairros dos Dados Recife."""
     nomes: dict[str, str] = {}
     bairros: dict[str, list[str]] = {}
-    for r in json.loads(BAIRROS.read_text(encoding="utf-8")):
+    for r in _lista_de_bairros():
         cod = f"{int(r['distrito_sanitario']):02d}"
         nomes[cod] = r["descricao_distrito"]
         bairros.setdefault(cod, []).append(nome_do_bairro(r["bairro"]))
