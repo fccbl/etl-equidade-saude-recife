@@ -1,6 +1,6 @@
-"""Dashboard de ML do EquiDados (Machine Learning I e Projeto 3). Roda SEM banco: le os CSVs de data/ml/.
+"""Dashboard de ML do EquiDados (Machine Learning I e Projeto 3). Roda SEM banco: le os CSVs de ml/data/.
 
-    streamlit run app_ml/dashboard.py          ou          docker compose up dashboard
+    streamlit run ml/dashboard/dashboard.py          ou          docker compose up dashboard
 
 Abas: previsoes do proximo mes (filtros e capacidade ajustavel), modelos e metricas, KPI justo por equipe, e as metricas do
 Projeto 3 (preenchimento de raca/cor, deficiencia, orientacao e genero) com filtros. Dados SINTETICOS: demonstracao da tecnica.
@@ -13,8 +13,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-RAIZ = Path(__file__).resolve().parents[1]
-RES = RAIZ / "data" / "ml" / "resultados"
+RAIZ = Path(__file__).resolve().parents[2]
+RES = RAIZ / "ml" / "data" / "resultados"
 SITE = "https://sites.google.com/cesar.school/equidados/sobre-o-projeto"
 COR, COR2, ALERTA, CINZA = "#4527A0", "#26A69A", "#E53935", "#9E9E9E"
 
@@ -28,7 +28,7 @@ def carregar() -> dict:
          "previsao": ler("previsao_proximo_mes.csv", dtype={"equipe": str, "distrito": str}),
          "holdout": ler("holdout.csv"), "cv": ler("cv_padrao.csv"), "melhores": ler("melhores.csv"), "busca": ler("busca.csv"),
          "kpi": ler("kpi_equipes.csv", dtype={"equipe": str, "distrito": str}), "kpi_validade": ler("kpi_validade.csv")}
-    a = pd.read_csv(RAIZ / "data" / "ml" / "atendimentos_mock.csv.gz", parse_dates=["data_hora_atendimento"],
+    a = pd.read_csv(RAIZ / "ml" / "data" / "atendimentos_mock.csv.gz", parse_dates=["data_hora_atendimento"],
                     dtype={"codigo_equipe": str, "distrito_sanitario_codigo": str})
     a["mes"] = a["data_hora_atendimento"].dt.strftime("%Y-%m")
     d["atend"] = a
@@ -51,7 +51,7 @@ def dec(x: float, casas: int = 3) -> str:
 try:
     D = carregar()
 except FileNotFoundError:
-    st.error("Resultados não encontrados em `data/ml/resultados/`. Rode `python -m src.ml.exportar_resultados`.")
+    st.error("Resultados não encontrados em `ml/data/resultados/`. Rode `python -m ml.exportar_resultados`.")
     st.stop()
 meta, prev, hold, kpi = D["meta"], D["previsao"], D["holdout"], D["kpi"]
 

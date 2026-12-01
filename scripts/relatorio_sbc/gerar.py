@@ -1,4 +1,4 @@
-"""Gera o relatorio do EquiDados no formato de artigo SBC (PDF e DOCX) a partir de conteudo.py e dos resultados de data/ml/.
+"""Gera o relatorio do EquiDados no formato de artigo SBC (PDF e DOCX) a partir de conteudo.py e dos resultados de ml/data/.
 
 Medidas do template SBC: A4, coluna unica, margens 3,5 cm (topo), 2,5 cm (base) e 3,0 cm (laterais); Times 12 com 6 pt antes de cada
 paragrafo; titulo 16 pt negrito centralizado; secoes 13 pt negrito; subsecoes 12 pt negrito; primeira linha de cada paragrafo recuada 1,27 cm
@@ -21,7 +21,7 @@ from scripts.relatorio_sbc import conteudo as C  # noqa: E402
 
 SAIDA = RAIZ / "docs" / "relatorio"
 FIGURAS = SAIDA / "figuras"
-RES = RAIZ / "data" / "ml" / "resultados"
+RES = RAIZ / "ml" / "data" / "resultados"
 FONTES = Path("C:/Windows/Fonts")
 
 # figura -> (notebook, posicao da imagem na saida dos graficos)
@@ -35,7 +35,7 @@ def extrair_figuras() -> None:
     FIGURAS.mkdir(parents=True, exist_ok=True)
     por_nb = {}
     for nome in {v[0] for v in IMAGENS.values()}:
-        nb = json.loads((RAIZ / "notebooks" / f"{nome}.ipynb").read_text(encoding="utf-8"))
+        nb = json.loads((RAIZ / "ml" / "notebooks" / f"{nome}.ipynb").read_text(encoding="utf-8"))
         por_nb[nome] = [o["data"]["image/png"] for c in nb["cells"] if c["cell_type"] == "code" for o in c.get("outputs", [])
                         if "image/png" in o.get("data", {})]
     for arq, (nb, i) in IMAGENS.items():
@@ -48,7 +48,7 @@ def n3(x) -> str:
 
 
 def tabelas() -> dict:
-    from src.ml import comparar_modelos as CM
+    from ml import comparar_modelos as CM
     meta = json.loads((RES / "meta.json").read_text(encoding="utf-8"))
     hold, cv, melhores, cal = (pd.read_csv(RES / n) for n in ("holdout.csv", "cv_padrao.csv", "melhores.csv", "calibracao.csv"))
     validade = pd.read_csv(RES / "kpi_validade.csv")

@@ -1,4 +1,4 @@
-"""Teste de fumaca da pagina de risco (ML). Le o banco da v2; requer uma execucao de ML gravada (python -m src.ml.executar)."""
+"""Teste de fumaca da pagina de risco (ML). Le o banco da v2; requer uma execucao de ML gravada (python -m ml.executar)."""
 import os
 from pathlib import Path
 

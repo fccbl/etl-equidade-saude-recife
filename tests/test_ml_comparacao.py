@@ -1,9 +1,9 @@
 """Comparacao de modelos: validacao temporal sem vazamento, busca, escolha antes do holdout e rastreio em varios experimentos do MLflow.
-Sem banco: usa data/ml/painel_equipe_mes.csv e um SQLite temporario."""
+Sem banco: usa ml/data/painel_equipe_mes.csv e um SQLite temporario."""
 import numpy as np
 import pytest
 
-from src.ml import comparar_modelos as CM
+from ml import comparar_modelos as CM
 
 
 @pytest.fixture(scope="module")

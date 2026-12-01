@@ -6,7 +6,7 @@ Um *run* pai por execucao do pipeline e um *run* filho por classificador/baselin
 Onde fica: por padrao em ./mlflow (SQLite + artefatos), fora do git. Para outro destino, defina MLFLOW_TRACKING_URI.
 Ver os experimentos:  mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db
 
-O import do mlflow e preguicoso: o app Streamlit nao depende dele (so o job de ML, ver requirements-ml.txt).
+O import do mlflow e preguicoso: o app Streamlit nao depende dele (so o job de ML, ver ml/requirements-ml.txt).
 """
 import os
 import tempfile

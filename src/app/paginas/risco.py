@@ -10,7 +10,7 @@ ui.exigir_atendimentos(fonte)
 
 ex = dados.ml_execucao(fonte)
 if ex is None:
-    st.info(f"Ainda não há modelo treinado para esta fonte. Rode `python -m src.ml.executar --fonte {fonte}`.",
+    st.info(f"Ainda não há modelo treinado para esta fonte. Rode `python -m ml.executar --fonte {fonte}`.",
             icon=":material/model_training:", title="Sem execução de ML")
     st.stop()
 

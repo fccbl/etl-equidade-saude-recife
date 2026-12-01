@@ -21,36 +21,36 @@ Esta é a **versão 2**, separada da v1: pasta, repositório git e banco própri
 | Entender como está construído e conferir os requisitos da Etapa 06 | [docs/projeto/ENTREGA_ETAPA_06.md](docs/projeto/ENTREGA_ETAPA_06.md) |
 | Rodar no meu computador | [Como rodar](#como-rodar) e [docs/projeto/VALIDACAO_LOCAL.md](docs/projeto/VALIDACAO_LOCAL.md) |
 | Publicar (Render, Neon, login Google) | [docs/cloud/PUBLICACAO.md](docs/cloud/PUBLICACAO.md) |
-| Conferir os números com o relatório do professor | [docs/inferencia/PARA_O_PROFESSOR.md](docs/inferencia/PARA_O_PROFESSOR.md) |
+| Conferir os números com o relatório do professor | [inferencia/PARA_O_PROFESSOR.md](inferencia/PARA_O_PROFESSOR.md) |
 | Importar dados reais do PEC | [docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md](docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md) |
 | Usar a API de leitura e importação | [API de leitura (/v1)](#api-de-leitura-v1) |
 | Ver o plano original e as decisões | [docs/projeto/PLANO_V2.md](docs/projeto/PLANO_V2.md) |
-| Ver a análise exploratória (EDA) de ML | [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb) e [Machine Learning: como reproduzir](#machine-learning-como-reproduzir) |
+| Ver a análise exploratória (EDA) de ML | [ml/notebooks/01_eda.ipynb](ml/notebooks/01_eda.ipynb) e [Machine Learning: como reproduzir](#machine-learning-como-reproduzir) |
 
-**Pontos de entrada do código:** `streamlit_app.py` (o app), `src/api/app.py` (a API), `src/db/migracoes/` (o banco, em ordem numérica), `src/etl/atualizar_api.py` (atualização dos dados públicos) e `src/ml/executar.py` (modelo de risco).
+**Pontos de entrada do código:** `streamlit_app.py` (o app), `src/api/app.py` (a API), `src/db/migracoes/` (o banco, em ordem numérica), `src/etl/atualizar_api.py` (atualização dos dados públicos) e `ml/executar.py` (modelo de risco).
 
 ## Machine Learning: como reproduzir
 Problema: **prever quais equipes de Saúde da Família terão baixo preenchimento (índice composto < 50%) no mês seguinte**, para priorizar apoio. Os dados são **sintéticos** (o dado real do PEC é sigiloso), gerados sobre as 415 equipes reais do CNES. É demonstração da técnica, não achado sobre o Recife.
 
 | Pasta / arquivo | O que tem |
 |---|---|
-| `notebooks/01_eda.ipynb` | EDA: dicionário, tratamento, estatísticas descritivas e 8 gráficos interpretados (já executado, com saídas) |
-| `notebooks/02_modelagem.ipynb` | Validação (holdout e validação cruzada temporais, por que não leave-one-out), KNN, árvore, Random Forest, AdaBoost, regressão logística e gradient boosting com Grid/Random Search, baselines, calibração e o **KPI justo** por equipe |
-| `data/ml/` | Dataset de ML: `atendimentos_mock.csv.gz` (uma linha por atendimento) e `painel_equipe_mes.csv` (equipe × mês, features e alvo) |
-| `src/ml/` | Painel equipe × mês, treino e avaliação (`modelo.py`), comparação de modelos (`comparar_modelos.py`), KPI justo (`kpi_justo.py`), rastreio no MLflow |
-| `app_ml/dashboard.py` | **Dashboard de ML offline** (sem banco): previsões com capacidade ajustável, modelos e métricas, KPI justo e métricas do Projeto 3, com filtros |
+| `ml/notebooks/01_eda.ipynb` | EDA: dicionário, tratamento, estatísticas descritivas e 8 gráficos interpretados (já executado, com saídas) |
+| `ml/notebooks/02_modelagem.ipynb` | Validação (holdout e validação cruzada temporais, por que não leave-one-out), KNN, árvore, Random Forest, AdaBoost, regressão logística e gradient boosting com Grid/Random Search, baselines, calibração e o **KPI justo** por equipe |
+| `ml/data/` | Dataset de ML: `atendimentos_mock.csv.gz` (uma linha por atendimento) e `painel_equipe_mes.csv` (equipe × mês, features e alvo) |
+| `ml/` | Painel equipe × mês, treino e avaliação (`modelo.py`), comparação de modelos (`comparar_modelos.py`), KPI justo (`kpi_justo.py`), rastreio no MLflow |
+| `ml/dashboard/dashboard.py` | **Dashboard de ML offline** (sem banco): previsões com capacidade ajustável, modelos e métricas, KPI justo e métricas do Projeto 3, com filtros |
 | `streamlit_app.py` (página **Risco**) | Dashboard do aplicativo completo (precisa de banco) |
 | `docker-compose.yml` | Sobe MLflow, dashboard de ML e notebooks com um comando |
 | `docs/relatorio/` | Relatório no formato SBC (PDF e DOCX) e como regenerar |
 
 ```powershell
 python -m venv venv; venv\Scripts\activate
-pip install -r requirements.txt -r requirements-ml.txt -r requirements-notebooks.txt
-python -m src.ml.exportar_dataset          # regenera data/ml/ (sem banco, usa data/bronze)
+pip install -r requirements.txt -r ml/requirements-ml.txt -r ml/requirements-notebooks.txt
+python -m ml.exportar_dataset          # regenera ml/data/ (sem banco, usa data/bronze)
 jupyter lab notebooks/                      # 01_eda e 02_modelagem, sem banco
-python -m src.ml.comparar_modelos --mlflow  # compara os modelos e grava 3 experimentos no MLflow (~1 min)
-python -m src.ml.kpi_justo                  # KPI justo por equipe
-python -m src.ml.semear_mlflow             # treina e registra no MLflow local (sem banco)
+python -m ml.comparar_modelos --mlflow  # compara os modelos e grava 3 experimentos no MLflow (~1 min)
+python -m ml.kpi_justo                  # KPI justo por equipe
+python -m ml.semear_mlflow             # treina e registra no MLflow local (sem banco)
 mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db   # ver experimentos e Model Registry
 ```
 **Experimentos no MLflow** (`semear_mlflow` grava todos): `equidados-ml-1-validacao-cruzada`, `equidados-ml-2-busca-hiperparametros`, `equidados-ml-3-avaliacao-holdout`, `equidados-ml-4-kpi-justo` e `equidados-risco-baixo-preenchimento` (o pipeline da página Risco). O Model Registry guarda `equidados-risco-melhor` (o escolhido pela validação cruzada), `equidados-risco-logit` e `equidados-risco-hgb`.
@@ -110,19 +110,19 @@ equidade-saude-recife-v2/
 │   ├── extract/          extratores das APIs públicas (CNES, IBGE, Dados Recife)
 │   ├── etl/              atualizar_api.py (extrai, valida, registra e carrega), catalogo.py, carregar_api.py
 │   ├── importer/         importação do administrador: contrato, validador, serviço (lotes, trava, reversão)
-│   ├── ml/               painel equipe×mês, modelo, execução e gravação, rastreio no MLflow
 │   └── mock_service/     gerador de dados sintéticos, cenários, carga no schema mock e API HTTP do mock
 ├── web/                  tela web do cliente (HTML, CSS e JS puros; lê só a API /v1)
 ├── tests/                pytest (parâmetros, gerador, banco, importador, API, ML, páginas, atualização, LGPD, acesso)
-├── docs/                 documentação por área: ml/, banco-de-dados/, inferencia/, cloud/ (+ projeto/, manual/, relatorio/, apresentacao/); índice em docs/README.md
-├── validacao/            scripts 01–04 do professor (cópia fiel) e LEIA-ME_original.md
+├── docs/                 documentação por área: ml/, banco-de-dados/, cloud/ (+ projeto/, manual/, relatorio/, apresentacao/); índice em docs/README.md
+├── inferencia/           inferência estatística: validacao/ (scripts do professor, cópia fiel), sql/ (consultas do Neon), guias
+├── ml/                   Machine Learning: módulos (painel, modelo, executar...), dashboard/, notebooks/, data/, docs/; leia ml/README.md
 ├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)
 ├── scripts/              checar_antes_do_push.py (verificador de pré-push), gerar_secrets.py
 ├── data/bronze/          dados brutos extraídos (sem dado pessoal; o workflow mensal guarda os arquivos novos aqui)
 ├── .github/workflows/    testes (CI), atualização mensal das fontes e alerta semanal de defasagem
 ├── Dockerfile            imagem do app; Dockerfile.api (API) e Dockerfile.mlflow (servidor MLflow)
 ├── render.yaml           serviços do Render (app, API, MLflow e tela web)
-└── requirements*.txt     dependências: runtime, desenvolvimento e ML
+└── requirements*.txt     dependências: runtime e desenvolvimento (as de ML ficam em ml/)
 ```
 
 ## Nomenclatura
@@ -142,8 +142,8 @@ python -m src.etl.carregar_api            # carrega data/bronze -> schemas api e
 python -m src.etl.atualizar_api           # extrai de novo (CNES, IBGE, Dados Recife), valida e carrega
 python -m src.core.frescor --verificar    # idade dos dados públicos; sai com código 1 se defasado
 python -m src.mock_service.carregar_mock --cenario base --seed 2026   # mock -> schema mock
-python -m src.ml.executar --fonte mock     # treina o ML, grava no banco e registra no MLflow (precisa do mock carregado)
-mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db   # ver experimentos, métricas e o Model Registry (pip install -r requirements-ml.txt)
+python -m ml.executar --fonte mock     # treina o ML, grava no banco e registra no MLflow (precisa do mock carregado)
+mlflow ui --backend-store-uri sqlite:///mlflow/mlflow.db   # ver experimentos, métricas e o Model Registry (pip install -r ml/requirements-ml.txt)
 docker build -f Dockerfile.mlflow -t equidados-mlflow . && docker run --rm -p 5000:5000 equidados-mlflow   # servidor MLflow já populado (sem banco), http://localhost:5000
 python -m pytest -q tests                  # os de banco exigem o .env; sem ele são pulados
 python scripts/checar_antes_do_push.py     # verificador antes de cada push (PII, segredos, repositório privado, migrações)
@@ -154,7 +154,7 @@ streamlit run streamlit_app.py             # o app (http://localhost:8501)
 **Versão demo × versão final.** Variáveis de ambiente (no Render, em *Environment*): `EQUIDADOS_FONTES` (padrão `api,mock,pec`; a versão final usa `api,pec`),
 `EQUIDADOS_FONTE_PADRAO` (padrão: `mock` se habilitada, senão `api`) e `EQUIDADOS_MODULO_ACADEMICO` (`0` esconde Validação e Conciliação).
 Sem `mock` o seletor, o selo de dado sintético e as páginas dependentes somem. Para **apagar** o mock de vez: remover `src/mock_service/`,
-`src/ml/semear_mlflow.py`, `Dockerfile.mlflow` e `DROP SCHEMA mock CASCADE`. `tests/test_modularidade_mock.py` garante que o app não depende dele.
+`ml/semear_mlflow.py`, `Dockerfile.mlflow` e `DROP SCHEMA mock CASCADE`. `tests/test_modularidade_mock.py` garante que o app não depende dele.
 
 **Perfis no app.** Em produção o login é OIDC (`st.login`, `[auth]` no `.streamlit/secrets.toml`) e o papel vem de `app.usuario_papel`.
 Para testar localmente, defina `EQUIDADOS_MODO_DEV=1`: a barra lateral deixa escolher um e-mail cadastrado (**não é autenticação**).

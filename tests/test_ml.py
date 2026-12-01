@@ -5,8 +5,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.ml.modelo import avaliar, prever_proximo_mes
-from src.ml.painel import HISTORICO_MINIMO, LIMIAR_BAIXA, construir_painel, de_gerador
+from ml.modelo import avaliar, prever_proximo_mes
+from ml.painel import HISTORICO_MINIMO, LIMIAR_BAIXA, construir_painel, de_gerador
 from src.mock_service.gerador import gerar
 
 
@@ -38,7 +38,7 @@ def test_painel_estrutura(painel, base):
 
 def test_alvo_e_o_indice_do_mes_seguinte(painel, base):
     """y(t) = [indice composto de t+1 < limiar], recalculado a mao para uma equipe."""
-    from src.ml.painel import agregar_mensal
+    from ml.painel import agregar_mensal
     m = agregar_mensal(base)
     eq = painel.meta["equipe"].iloc[0]
     linhas = painel.meta[painel.meta["equipe"] == eq]
@@ -96,7 +96,7 @@ def test_controle_negativo_nao_acerta(equipes):
 def test_executar_grava_e_le_resultados():
     from sqlalchemy import text
     from src.core.datasource import obter_engine
-    from src.ml.executar import executar
+    from ml.executar import executar
     s = executar("mock", persistir=True, com_controle=False, com_mlflow=False)
     try:
         with obter_engine("mock", "v2_leitura").connect() as c:

@@ -152,7 +152,7 @@ O MLflow guarda os **experimentos de Machine Learning**: parâmetros, métricas,
 - **Compare:** marque dois ou mais runs e clique em **Compare** para comparar modelos.
 - **Models:** os modelos registrados.
 
-O servidor refaz os experimentos a cada nova versão do sistema. O roteiro completo de conferência está em `docs/ml/COMO_USAR_MLFLOW.md`.
+O servidor refaz os experimentos a cada nova versão do sistema. O roteiro completo de conferência está em `ml/docs/COMO_USAR_MLFLOW.md`.
 
 ![MLflow](img/mlflow.png)
 

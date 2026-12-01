@@ -10,9 +10,12 @@ __pycache__
 .pytest_cache
 tests
 docs
-validacao
+inferencia
 mlflow
 mlruns
+ml/notebooks
+ml/docs
+ml/dashboard
 data/bronze/ibge
 data/bronze/dados_recife
 data/bronze/mock_pec

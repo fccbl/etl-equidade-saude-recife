@@ -70,7 +70,7 @@ Formato do CSV, colunas e erros possíveis: [FORMATO_IMPORTACAO_PEC.md](FORMATO_
 
 ## Antes de mexer
 - **Nunca edite uma migração já aplicada.** Crie a próxima. `016` e `017` convivem; não renumere.
-- Não regere o mock de produção sem refazer os ajustes de idade (ver [inferência](../inferencia/README.md)).
+- Não regere o mock de produção sem refazer os ajustes de idade (ver [inferência](../../inferencia/README.md)).
 - Se mudar uma view usada pela API ou pelo ML, rode os testes de contrato e de API.
 - Novos campos pessoais exigem decisão de LGPD antes: o `pec` é sensível e a tela só mostra agregados.
 - Neon gratuito: 10 branches e 1 GB. Apagar uma branch não afeta a produção (são cópias independentes).

@@ -5,9 +5,9 @@ import pytest
 
 pytest.importorskip("mlflow")
 
-from src.ml import rastreio  # noqa: E402
-from src.ml.modelo import VERSAO_MODELO, avaliar, prever_proximo_mes  # noqa: E402
-from src.ml.painel import construir_painel, de_gerador  # noqa: E402
+from ml import rastreio  # noqa: E402
+from ml.modelo import VERSAO_MODELO, avaliar, prever_proximo_mes  # noqa: E402
+from ml.painel import construir_painel, de_gerador  # noqa: E402
 from src.mock_service.gerador import gerar  # noqa: E402
 
 

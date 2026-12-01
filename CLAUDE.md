@@ -27,7 +27,7 @@ python -m src.db.migrar                          # aplica migrações que faltam
 python -m src.etl.carregar_api                   # data/bronze -> schemas api e pec
 python -m src.etl.atualizar_api                  # extrai CNES/IBGE/Dados Recife, valida e carrega
 python -m src.mock_service.carregar_mock --cenario base --seed 2026    # gera e carrega o mock
-python -m src.ml.executar --fonte mock           # treina o ML e GRAVA no banco (exige o mock carregado)
+python -m ml.executar --fonte mock           # treina o ML e GRAVA no banco (exige o mock carregado)
 python -m src.db.usuarios listar                 # também: adicionar, desativar
 python -m src.api.cli criar "Nome" --por admin@x.org                   # chave da API (aparece uma vez)
 streamlit run streamlit_app.py                   # painel em http://localhost:8501
@@ -36,7 +36,7 @@ python -m pytest -q tests                        # testes (os de banco exigem .e
 python scripts/checar_antes_do_push.py           # PII, segredos, migrações: rode antes de cada push
 ```
 
-Pontos de entrada: `streamlit_app.py` (painel), `src/api/app.py` (API), `src/db/migracoes/` (banco), `src/etl/atualizar_api.py` (fontes públicas), `src/ml/executar.py` (ML).
+Pontos de entrada: `streamlit_app.py` (painel), `src/api/app.py` (API), `src/db/migracoes/` (banco), `src/etl/atualizar_api.py` (fontes públicas), `ml/executar.py` (ML).
 
 ---
 
@@ -51,7 +51,7 @@ Pontos de entrada: `streamlit_app.py` (painel), `src/api/app.py` (API), `src/db/
                                                                          │ só VIEWS
                           ┌──────────────────────┬───────────────────────┴───────────┐
                           ▼                      ▼                                   ▼
-                  src/app (Streamlit)     src/api (FastAPI /v1)              src/ml (treino, grava em app.ml_*)
+                  src/app (Streamlit)     src/api (FastAPI /v1)              ml (treino, grava em app.ml_*)
                   streamlit_app.py                │                                  │
                                                   ▼                                  ▼
                                           web/ (site do cliente)               MLflow (Render)
@@ -124,7 +124,7 @@ Fluxo: **receber → validar → staging → publicar | descartar | reverter**, 
 `atualizar_api.py` extrai 8 conjuntos (CNES, IBGE, Dados Recife), **valida antes de aceitar**: arquivo vazio, JSON inválido, queda de mais de 10% de registros ou, no detalhe do CNES, menos de 98% do esperado → **rejeitado** (o arquivo é removido, o anterior vale). Conteúdo idêntico (hash do JSON canônico) → `sem_mudanca`. Cada execução fica em `app.fonte_atualizacao`. Depois, `carregar_api.py` carrega no banco. `src/core/frescor.py` mede a idade (CNES 45 dias; Censo e Dados Recife 365) e `--verificar` sai com código 1 se defasado. Agendamento no GitHub: dia 5 de cada mês (`atualizar-fontes.yml`) e toda segunda (`frescor-semanal.yml`). O workflow faz commit dos arquivos novos de `data/bronze` (autor `github-actions[bot]`). **Depois de atualizar o CNES, regere o mock**, que fica ancorado nas equipes antigas.
 
 ### 3.9 Dado sintético (`params/`, `src/mock_service/`)
-`params/modelo_aula09.py` (versão `aula09-2026.2`) é a **única** fonte de probabilidades e das hipóteses **H1–H9**; nada de repetir número em outro lugar. `gerador.py` + `cenarios.py` + `territorial.py` geram a base; `carregar_mock.py` apaga e recarrega o schema `mock` **numa transação** (idempotente). Cenários: `base`, `base_territorial`, `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `sem_efeito_equipe` (controle negativo do ML), `completo`. `src/mock_service/validacao.py` compara com a referência (Wilson, teste z, qui-quadrado). `validacao/` guarda os scripts do professor (cópia fiel, não altere).
+`params/modelo_aula09.py` (versão `aula09-2026.2`) é a **única** fonte de probabilidades e das hipóteses **H1–H9**; nada de repetir número em outro lugar. `gerador.py` + `cenarios.py` + `territorial.py` geram a base; `carregar_mock.py` apaga e recarrega o schema `mock` **numa transação** (idempotente). Cenários: `base`, `base_territorial`, `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `sem_efeito_equipe` (controle negativo do ML), `completo`. `src/mock_service/validacao.py` compara com a referência (Wilson, teste z, qui-quadrado). `inferencia/validacao/` guarda os scripts do professor (cópia fiel, não altere).
 
 ### 3.10 API (`src/api/`)
 FastAPI, **só agregados**. Contagens abaixo de 10 vêm com `suprimido: true` e percentuais nulos. Autenticação por `X-API-Key` (formato `eqd_<prefixo>_<segredo>`); no banco fica **só o hash SHA-256**. Escopos: `leitura` (todas as rotas `/v1`, exceto lotes) e `importar` (lotes: criar, publicar, reverter, descartar), sempre **em nome de um administrador identificado** (a chave carrega `usuario_email`, e o serviço reconfere no banco). Só `/v1/saude` é aberto. `?fonte=` aceita só as fontes habilitadas. CORS por `EQUIDADOS_API_ORIGENS` (endereço exato do site, sem barra final). Limite de arquivo de importação: 50 MB. A raiz `/` devolve 404, o que é normal; a documentação está em `/docs`.
@@ -132,10 +132,13 @@ FastAPI, **só agregados**. Contagens abaixo de 10 vêm com `suprimido: true` e 
 ### 3.11 Site do cliente (`web/`)
 HTML/CSS/JS puros, sem build de framework. Lê **só a API** `/v1`, nunca o banco. O `config.js` é gerado no build do Render por `web/gerar_config.sh` a partir de `EQUIDADOS_WEB_API_URL` e `EQUIDADOS_WEB_API_KEY`, então a chave não vai ao git. Use uma chave de leitura **exclusiva do site** (qualquer chave num site público é visível no navegador; se vazar, revogue só ela). Mudou a variável? É preciso novo deploy.
 
-### 3.12 Machine Learning (`src/ml/`)
-Problema: prever equipes com índice composto < 50% no **mês seguinte**. Painel equipe × mês (`painel.py`), modelo e avaliação com **validação temporal** (`modelo.py`), comparação de 6 modelos com busca de hiperparâmetros (`comparar_modelos.py`), KPI justo (`kpi_justo.py`). Escolhido: regressão logística. Resultado honesto: AUC 0,964 contra 0,966 da baseline "média histórica", ou seja, **o modelo praticamente empata com a história da equipe** (correlação 0,87 entre meses). Controle negativo (cenário sem efeito de equipe): AUC 0,51. A tela Risco avisa isso; não esconda essa limitação.
-- `executar.py` treina, **grava no banco** (`app.ml_execucao`, `app.ml_predicao_equipe`, migração 007) e registra no MLflow. **O treino não é agendado**: é manual (`python -m src.ml.executar --fonte mock`).
-- `semear_mlflow.py` treina e registra **sem banco** (usado na imagem do MLflow). Seus dados vêm de `data/ml/` e `data/bronze/cnes`, que ficam versionados por isso.
+### 3.12 Machine Learning (`ml/`)
+
+Todo o ML mora na pasta `ml/`: módulos Python na raiz dela (pacote `ml`, rode com `python -m ml.executar`), `dashboard/`, `notebooks/`, `data/` (dataset e resultados), `docs/` e os `requirements-ml.txt` e `requirements-notebooks.txt`. Só os Dockerfiles (`Dockerfile.ml`, `Dockerfile.mlflow`) e o `docker-compose.yml` ficam na raiz, junto dos demais; o `.dockerignore` do app exclui `ml/` e `inferencia/`, e o do MLflow (`Dockerfile.mlflow.dockerignore`) exclui só `ml/notebooks`, `ml/docs` e `ml/dashboard`. **Mudou um caminho do ML? Confira os dois Dockerfiles e os `.dockerignore`: o CI roda do código-fonte e não pega arquivo que falta na imagem** (foi o que quebrou os Mapas em produção).
+
+A pasta `inferencia/` reúne o que é de inferência estatística: `validacao/` (scripts do professor, cópia fiel), `sql/` (consultas do Neon; `tests/test_inferencia_sql.py` confere que batem com o app) e os guias. O gerador de dados (`src/mock_service/`) e os parâmetros (`params/`) continuam onde estão, porque o app e o MLflow os importam.Problema: prever equipes com índice composto < 50% no **mês seguinte**. Painel equipe × mês (`painel.py`), modelo e avaliação com **validação temporal** (`modelo.py`), comparação de 6 modelos com busca de hiperparâmetros (`comparar_modelos.py`), KPI justo (`kpi_justo.py`). Escolhido: regressão logística. Resultado honesto: AUC 0,964 contra 0,966 da baseline "média histórica", ou seja, **o modelo praticamente empata com a história da equipe** (correlação 0,87 entre meses). Controle negativo (cenário sem efeito de equipe): AUC 0,51. A tela Risco avisa isso; não esconda essa limitação.
+- `executar.py` treina, **grava no banco** (`app.ml_execucao`, `app.ml_predicao_equipe`, migração 007) e registra no MLflow. **O treino não é agendado**: é manual (`python -m ml.executar --fonte mock`).
+- `semear_mlflow.py` treina e registra **sem banco** (usado na imagem do MLflow). Seus dados vêm de `ml/data/` e `data/bronze/cnes`, que ficam versionados por isso.
 - MLflow: 5 experimentos (`equidados-ml-1-validacao-cruzada`, `-2-busca-hiperparametros`, `-3-avaliacao-holdout`, `-4-kpi-justo`, `equidados-risco-baixo-preenchimento`) e 3 modelos registrados (`equidados-risco-melhor`, `-logit`, `-hgb`).
 - O app lê o Postgres, **não depende do MLflow** (ele dorme no plano gratuito). A tela confere 7 métricas por REST, espera até 75 s e oferece "Tentar de novo".
 - **Não há IA generativa nem servidor MCP** no projeto. O Assistente do painel é por palavras-chave. Se alguém disser o contrário, confira o código.
@@ -184,7 +187,7 @@ Neon gratuito: **10 branches e 1 GB**. Apagar uma branch não afeta a produção
 
 ## 7. Apresentações, manual e relatório
 
-- **Decks** (`docs/apresentacao/slides/*.pptx`), **roteiros** de fala (`roteiros/*.md` e `.pdf`) e o **gerador** em Python: `python -m docs.apresentacao.gerador.gerar_0X_...` e `gerar_roteiros_pdf`. Os números nos decks vêm de `data/ml/resultados`, do relatório e de `docs/projeto/VALIDACAO_LOCAL.md`; se os dados forem regerados, atualize decks e roteiros. Requer `python-pptx` e `reportlab` (`requirements-relatorio.txt`).
+- **Decks** (`docs/apresentacao/slides/*.pptx`), **roteiros** de fala (`roteiros/*.md` e `.pdf`) e o **gerador** em Python: `python -m docs.apresentacao.gerador.gerar_0X_...` e `gerar_roteiros_pdf`. Os números nos decks vêm de `ml/data/resultados`, do relatório e de `docs/projeto/VALIDACAO_LOCAL.md`; se os dados forem regerados, atualize decks e roteiros. Requer `python-pptx` e `reportlab` (`requirements-relatorio.txt`).
 - **Manual do usuário final:** `docs/manual/MANUAL_DO_USUARIO.md` e `.pdf` (`python -m docs.manual.gerar_manual_pdf`). Se mudar nome de botão, menu ou fluxo, atualize o manual.
 - **Relatório SBC:** `docs/relatorio/` (PDF e DOCX), gerado por `scripts/relatorio_sbc/`.
 

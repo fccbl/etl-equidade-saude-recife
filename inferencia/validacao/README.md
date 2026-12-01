@@ -1,4 +1,4 @@
-# validacao/
+# inferencia/validacao/
 
 Material de validação dos dados sintéticos, para apresentação ao professor.
 
@@ -17,7 +17,7 @@ Os quatro scripts são **cópias idênticas** das originais (conferidas com `cmp
 - Os scripts 01 a 04 rodavam na **branch `ajuste-proporcoes-aula9` do Neon da v1**, que deve ficar congelada como evidência dos números do relatório.
 - Na v2, a mesma lógica está em `params/modelo_aula09.py` (probabilidades), `src/mock_service/` (gerador) e `src/mock_service/validacao.py`
   (os testes do script 03), e aparece na página **Validação** do app.
-- `python validacao/03_testes_validacao.py` (com `PYTHONUTF8=1` no Windows) reproduz as tabelas do relatório a partir das contagens da branch.
+- `python inferencia/inferencia/validacao/03_testes_validacao.py` (com `PYTHONUTF8=1` no Windows) reproduz as tabelas do relatório a partir das contagens da branch.
 
 ## Diferenças entre o script 03 original e a validação da v2
 - A v2 valida os **dados que estão no banco** (pela view `v_atendimentos`), não contagens digitadas.

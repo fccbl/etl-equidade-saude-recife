@@ -3,7 +3,7 @@
 #   docker run --rm -p 5000:5000 equidados-mlflow        # abre http://localhost:5000
 # Na construcao, a imagem treina o pipeline com as equipes do CNES guardadas em data/bronze (sem banco, sem segredos) e
 # registra o experimento e os dois modelos no Model Registry, e roda a comparacao de modelos (validacao cruzada temporal, busca de
-# hiperparametros, holdout) e o KPI justo em experimentos separados, com o dataset de data/ml. Reconstruir a imagem refaz o experimento do zero.
+# hiperparametros, holdout) e o KPI justo em experimentos separados, com o dataset de ml/data. Reconstruir a imagem refaz o experimento do zero.
 FROM python:3.13-slim
 
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
@@ -15,8 +15,8 @@ RUN pip install "numpy~=2.5" "pandas~=3.1" "scipy~=1.18" "scikit-learn~=1.9" "SQ
 COPY params params
 COPY src src
 COPY data/bronze/cnes data/bronze/cnes
-COPY data/ml data/ml
-RUN python -m src.ml.semear_mlflow 2>&1 | grep -v -i "warn\|Pandas4" && \
+COPY ml ml
+RUN python -m ml.semear_mlflow 2>&1 | grep -v -i "warn\|Pandas4" && \
     useradd --create-home --uid 10001 app && chown -R app:app /app
 USER app
 

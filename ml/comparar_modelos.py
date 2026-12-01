@@ -1,6 +1,6 @@
 """Comparacao de modelos do EquiDados: validacao cruzada TEMPORAL, busca de hiperparametros e holdout temporal.
 
-Pergunta: a equipe tera baixo preenchimento (indice composto < 50%) no mes seguinte? (ver notebooks/01_eda.ipynb)
+Pergunta: a equipe tera baixo preenchimento (indice composto < 50%) no mes seguinte? (ver ml/notebooks/01_eda.ipynb)
 
 Estrategia de validacao (e por que):
   * HOLDOUT temporal: os 2 ultimos meses-alvo ficam so para o teste final; nada disso e visto na escolha de modelo.
@@ -14,7 +14,7 @@ Estrategia de validacao (e por que):
   * INCERTEZA: IC 95% do AUC no holdout por bootstrap POR EQUIPE (as linhas da mesma equipe nao sao independentes).
 Baselines que todo modelo precisa vencer: prevalencia, persistencia e media historica.
 
-Uso:  python -m src.ml.comparar_modelos            (so imprime)   |   python -m src.ml.comparar_modelos --mlflow
+Uso:  python -m ml.comparar_modelos            (so imprime)   |   python -m ml.comparar_modelos --mlflow
 """
 import argparse
 import math
@@ -34,9 +34,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
-from src.ml.modelo import CAPACIDADE, MESES_TESTE, SEMENTE, _linha
+from ml.modelo import CAPACIDADE, MESES_TESTE, SEMENTE, _linha
 
-PAINEL_CSV = Path(__file__).resolve().parents[2] / "data" / "ml" / "painel_equipe_mes.csv"
+PAINEL_CSV = Path(__file__).resolve().parents[1] / "ml" / "data" / "painel_equipe_mes.csv"
 ALVO = "baixo_preenchimento_mes_seguinte"
 NAO_FEATURES = ["equipe", "mes", "distrito", "mes_alvo", ALVO]
 SCORING = {"auc": "roc_auc", "pr_auc": "average_precision"}
@@ -203,7 +203,7 @@ def registrar_mlflow(r: Resultado) -> dict:
     """Grava a comparacao em TRES experimentos do MLflow (validacao cruzada, busca, holdout) e registra o melhor modelo."""
     import mlflow.sklearn
     from mlflow.models import infer_signature
-    from src.ml import rastreio
+    from ml import rastreio
     d = r.dados
     comuns = {"semente": SEMENTE, "capacidade": CAPACIDADE, "meses_treino": ",".join(d.meses_treino), "meses_teste": ",".join(d.meses_teste),
               "n_treino": len(d.treino), "n_teste": len(d.teste), "n_folds_temporais": len(d.folds)}

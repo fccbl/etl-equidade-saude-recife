@@ -16,7 +16,7 @@ Comparar o dado estatístico com a referência:
 - **Qui-quadrado de aderência** por variável.
 - Resultado: 26 testes, 1 fora da tolerância (Deficiência Auditiva, p ≈ 0,04), o que é esperado (26 testes a 5% rejeitam cerca de 1,3 por acaso); os 4 testes globais não rejeitam.
 
-Onde está: `src/mock_service/validacao.py`, página **Validação** do app (Modo técnico), e os scripts do professor em `validacao/` (cópia fiel, **não altere**).
+Onde está: `src/mock_service/validacao.py`, página **Validação** do app (Modo técnico), e os scripts do professor em `inferencia/validacao/` (cópia fiel, **não altere**).
 
 ## 3. Estatística das equipes
 - **Descritiva:** média, mediana, moda, variância, desvio padrão amostral (n − 1), coeficiente de variação, distribuições, correlações e tendência: `src/app/descritiva.py`, `src/app/estatistica.py`, página **Estatística**.
@@ -30,10 +30,11 @@ Onde está: `src/mock_service/validacao.py`, página **Validação** do app (Mod
 | `params/modelo_aula09.py` | Parâmetros e hipóteses H1–H9 |
 | `src/mock_service/` | Gerador sintético, cenários, carga no schema `mock`, API HTTP do mock |
 | `src/mock_service/validacao.py` | Testes z e qui-quadrado contra a referência |
-| `validacao/` | Scripts 01 a 04 do professor (cópia fiel) |
+| `inferencia/validacao/` | Scripts 01 a 04 do professor (cópia fiel) |
+| `inferencia/sql/consultas_avancadas.sql` | As 4 consultas avançadas da Etapa 04, como rodam no Neon (o teste `tests/test_inferencia_sql.py` confere que batem com o app) |
 | `src/app/descritiva.py`, `estatistica.py` | Estatística descritiva e análises da tela Estatística |
 | `src/core/conciliacao.py` | Conciliação com o relatório |
-| `scripts/relatorio_sbc/` | Gera o relatório SBC (ver [relatorio/LEIAME.md](../relatorio/LEIAME.md)) |
+| `scripts/relatorio_sbc/` | Gera o relatório SBC (ver [relatorio/LEIAME.md](../docs/relatorio/LEIAME.md)) |
 
 ## Como rodar
 ```powershell

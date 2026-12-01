@@ -10,7 +10,8 @@ __pycache__
 .pytest_cache
 tests
 docs
-validacao
+inferencia
+ml
 # em tempo de execucao os mapas usam a geometria dos distritos e a lista de bairros (nomes no mapa); o resto do bronze e dos jobs
 data/bronze/cnes
 data/bronze/ibge

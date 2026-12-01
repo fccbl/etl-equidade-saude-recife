@@ -1,6 +1,6 @@
 """Conteudo do artigo (formato SBC) do projeto EquiDados. Marcacao: <b>, <i>, <c> (codigo). Blocos:
   ("h1", texto) ("h2", texto) ("p", texto) ("fig", arquivo, legenda, largura_cm) ("tab", id, legenda) ("ref", texto)
-As tabelas ("tab") sao montadas em gerar.py a partir dos CSVs de data/ml/resultados/ (numeros exatos, sem digitar)."""
+As tabelas ("tab") sao montadas em gerar.py a partir dos CSVs de ml/data/resultados/ (numeros exatos, sem digitar)."""
 
 TITULO = "EquiDados: priorização de equipes de Saúde da Família pelo preenchimento de campos de equidade com aprendizado de máquina"
 AUTORES = ["Anna Clara F.", "Fabiana Lima", "José Bruno", "Felipe Saraiva", "Rodrigo Aguiar"]   # da página Equipe do Google Sites
@@ -135,8 +135,8 @@ BLOCOS = [
     ("h2", "4.2. Arquitetura da solução"),
     ("p", "O projeto completo tem um banco PostgreSQL (Neon) com quatro esquemas (<c>api</c>, <c>mock</c>, <c>pec</c> e <c>app</c>) e migrações versionadas, "
           "um aplicativo Streamlit com login e CRUD, uma API de leitura e importação e esta camada de ML. O módulo de ML foi desenhado para rodar "
-          "<b>sem banco</b>: o conjunto de dados de ML fica em <c>data/ml/</c> e é regenerável com um comando. Isso permite que a avaliação do "
-          "trabalho seja feita sem acesso a segredos. O código de ML fica em <c>src/ml/</c>: construção do painel, treino e avaliação, comparação "
+          "<b>sem banco</b>: o conjunto de dados de ML fica em <c>ml/data/</c> e é regenerável com um comando. Isso permite que a avaliação do "
+          "trabalho seja feita sem acesso a segredos. O código de ML fica em <c>ml/</c>: construção do painel, treino e avaliação, comparação "
           "de modelos, KPI justo e rastreamento."),
     ("h2", "4.3. Análise exploratória"),
     ("p", "A análise exploratória (notebook <c>01_eda.ipynb</c>) documenta a leitura dos dados, o dicionário, as regras de tratamento, as estatísticas "
@@ -282,7 +282,7 @@ BLOCOS = [
           "resultado e limitações."),
     ("h2", "5.8. Reprodutibilidade"),
     ("p", "O comando <c>docker compose up --build</c> constrói e sobe o servidor MLflow (porta 5000), o dashboard (8501) e os notebooks (8888, acessível "
-          "apenas da própria máquina). O dashboard e os notebooks usam os dados de <c>data/ml/</c>; o servidor MLflow nasce populado porque a imagem "
+          "apenas da própria máquina). O dashboard e os notebooks usam os dados de <c>ml/data/</c>; o servidor MLflow nasce populado porque a imagem "
           "executa o semeador dos experimentos na construção. O repositório inclui testes automatizados dos módulos de ML (painel, vazamento, "
           "comparação, KPI, dataset, notebooks e dashboard), executados em integração contínua a cada <i>push</i>."),
 

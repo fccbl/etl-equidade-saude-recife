@@ -18,7 +18,7 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.ml.painel import Painel
+from ml.painel import Painel
 
 VERSAO_MODELO = "logit-1.0"
 CAPACIDADE = 0.20          # fracao das equipes que a gestao consegue apoiar por mes (parametro, nao dado)

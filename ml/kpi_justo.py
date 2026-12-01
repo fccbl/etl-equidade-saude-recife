@@ -11,7 +11,7 @@ CONTEXTO, nao por desempenho. O KPI compara cada equipe com o que seria ESPERADO
      (var_entre_equipes / (var_entre_equipes + var_ruido / atendimentos)).
   4. Faixa pelo intervalo de 95%: "abaixo do esperado" so se o IC inteiro fica abaixo de 0; "acima" so se fica acima; senao "dentro".
 
-Sem banco: usa data/ml/atendimentos_mock.csv.gz. Em dado sintetico e demonstracao da tecnica.
+Sem banco: usa ml/data/atendimentos_mock.csv.gz. Em dado sintetico e demonstracao da tecnica.
 """
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,9 +22,9 @@ from scipy.stats import spearmanr
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import roc_auc_score
 
-from src.ml.painel import agregar_mensal
+from ml.painel import agregar_mensal
 
-ATENDIMENTOS_CSV = Path(__file__).resolve().parents[2] / "data" / "ml" / "atendimentos_mock.csv.gz"
+ATENDIMENTOS_CSV = Path(__file__).resolve().parents[1] / "ml" / "data" / "atendimentos_mock.csv.gz"
 CONTEXTO = ["acs", "idoso", "crianca", "ln_n", "indice_mes"]
 LIMIAR = 0.50
 EXP_KPI = "equidados-ml-4-kpi-justo"
@@ -137,7 +137,7 @@ def simular_contexto_variado(seed: int = 3, n_equipes: int = 60, meses: int = 6)
 
 def registrar_mlflow(ctx: pd.DataFrame, meses_alvo: list[str]) -> str:
     import tempfile
-    from src.ml import rastreio
+    from ml import rastreio
     k = calcular(ctx)
     cmp_ = comparar_rankings(k)
     val = validade_preditiva(ctx, meses_alvo)

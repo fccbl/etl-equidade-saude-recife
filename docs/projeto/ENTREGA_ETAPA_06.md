@@ -130,6 +130,6 @@ src/app/gestao_dados.py     CRUD, procedimentos, funções e triggers (chama as 
 src/db/migracoes/           001-012: contrato, regras da Etapa 05, importação, ML, usuários, gestão de dados
 src/core/                   configuração, fontes, papéis e permissões
 src/etl/ src/extract/       extração e carga dos dados públicos
-src/ml/                     modelo de risco de baixo preenchimento (MLflow)
+ml/                     modelo de risco de baixo preenchimento (MLflow)
 tests/                      testes automatizados
 ```

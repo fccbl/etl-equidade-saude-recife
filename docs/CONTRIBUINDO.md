@@ -37,7 +37,7 @@
 |---|---|---|
 | Criar ou alterar tabela, view, função, trigger | Banco de dados | [banco-de-dados/README.md](banco-de-dados/README.md) |
 | Mudar o formato do arquivo do PEC | Banco de dados | `src/importer/contrato.py` |
-| Treinar, trocar ou avaliar um modelo | ML | [ml/README.md](ml/README.md) |
+| Treinar, trocar ou avaliar um modelo | ML | [ml/README.md](../ml/README.md) |
 | Mudar parâmetros ou cenários do dado sintético | Inferência | [inferencia/README.md](inferencia/README.md) |
 | Mudar uma tela do painel | `src/app/paginas/` | menu em `streamlit_app.py` |
 | Criar ou mudar rota da API | Cloud | [cloud/README.md](cloud/README.md) |

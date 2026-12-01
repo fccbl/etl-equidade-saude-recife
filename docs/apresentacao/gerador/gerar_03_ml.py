@@ -1,5 +1,5 @@
 """Apresentacao 3: a solucao na parte de Machine Learning, como o MLflow guarda e se integra. ~10 min.
-Numeros de data/ml/resultados e docs/ml/ML_GUIA_PROFESSOR.md.
+Numeros de ml/data/resultados e ml/docs/ML_GUIA_PROFESSOR.md.
 Uso (raiz do repositorio):  python -m docs.apresentacao.gerador.gerar_03_ml [saida.pptx]
 """
 import sys
@@ -80,8 +80,8 @@ d.lista(s, 6.8, 4.35, 5.8, 2.1, "3 modelos no registro", ["equidados-risco-melho
 
 # 9 ---------------------------------------------------------------- mlflow integra
 s = d.novo("Como o MLflow se integra à solução",
-           "O treino (python -m src.ml.executar) roda o pipeline, registra no MLflow e grava a execução e as previsões no Postgres (app.ml_execucao e app.ml_predicao_equipe), guardando o mlflow_run_id. A página Risco só lê o Postgres: nada é treinado na tela. Ela confere sete métricas com o run do MLflow do Render por API REST e oferece os links. O servidor do Render treina na construção da imagem (sem banco), então é refeito a cada deploy. Limite: carregar o modelo de fora exige proxy de artefatos.")
-d.fluxo(s, 1.7, [("Treinar", "src.ml.executar roda o pipeline e a avaliação."), ("Rastrear", "Registra experimentos e modelos no MLflow."),
+           "O treino (python -m ml.executar) roda o pipeline, registra no MLflow e grava a execução e as previsões no Postgres (app.ml_execucao e app.ml_predicao_equipe), guardando o mlflow_run_id. A página Risco só lê o Postgres: nada é treinado na tela. Ela confere sete métricas com o run do MLflow do Render por API REST e oferece os links. O servidor do Render treina na construção da imagem (sem banco), então é refeito a cada deploy. Limite: carregar o modelo de fora exige proxy de artefatos.")
+d.fluxo(s, 1.7, [("Treinar", "ml.executar roda o pipeline e a avaliação."), ("Rastrear", "Registra experimentos e modelos no MLflow."),
                  ("Gravar", "Execução e previsões vão para o Postgres, com o run id."), ("Mostrar", "A tela Risco lê o banco e confere 7 métricas no MLflow.")], h=2.5, tam=13)
 d.lista(s, 0.7, 4.4, 5.8, 2.05, "Por que o app lê o Postgres", ["Não depende do servidor MLflow em produção.", "Nada é treinado ao abrir a tela."], TEAL, tam=13)
 d.lista(s, 6.8, 4.4, 5.8, 2.05, "No Render", ["Imagem treina na construção, sem banco.", "Limite: carregar o modelo de fora (proxy de artefatos)."], CORAL, tam=13)

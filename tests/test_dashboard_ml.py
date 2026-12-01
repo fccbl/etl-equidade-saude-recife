@@ -1,4 +1,4 @@
-"""Dashboard de ML offline (app_ml/dashboard.py): abre sem banco, mostra metricas e previsoes e reage aos filtros."""
+"""Dashboard de ML offline (ml/dashboard/dashboard.py): abre sem banco, mostra metricas e previsoes e reage aos filtros."""
 import json
 from pathlib import Path
 
@@ -7,8 +7,8 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 RAIZ = Path(__file__).resolve().parents[1]
-DASHBOARD = RAIZ / "app_ml" / "dashboard.py"
-RES = RAIZ / "data" / "ml" / "resultados"
+DASHBOARD = RAIZ / "ml/dashboard" / "dashboard.py"
+RES = RAIZ / "ml" / "data" / "resultados"
 
 
 def abrir() -> AppTest:
