@@ -7,7 +7,7 @@
 | `equidados-api` | Render | API FastAPI `/v1` | `Dockerfile.api` |
 | `equidados-web` | Render (estático) | Site do cliente; lê **só a API** | `web/` |
 | `equidados-mlflow` | Render | MLflow, treinado na construção da imagem | `Dockerfile.mlflow` |
-| Banco | Neon | Postgres `equidade_v2` | [banco-de-dados](../banco-de-dados/README.md) |
+| Banco | Neon | Postgres `equidade_v2` | [banco_de_dados](../../banco_de_dados/README.md) |
 | CI e rotinas | GitHub Actions | Testes e atualização das fontes | `.github/workflows/` |
 
 Tudo está declarado em `render.yaml`. O app, a API e o ML conversam com o Neon (cada um com o seu login); o site fala só com a API e nunca toca no banco. O MLflow é consultado, não é dependência.

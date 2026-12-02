@@ -126,7 +126,7 @@ Consultas, Assistente, Metodologia e as de validação usam o histórico complet
 Disponível para administrador e super administrador, no menu **Administração > Importar dados**.
 
 ### Antes de enviar
-O arquivo é um **CSV em UTF-8**, uma linha por atendimento, **sem nenhum dado que identifique a pessoa** (nome, CPF, CNS, telefone, endereço). Use os botões **Baixar exemplo (CSV)** ou **Baixar exemplo (Excel, com instruções)** na própria tela para ver o formato. Campo vazio significa "não perguntado", o que é diferente de "Não". A lista completa de colunas está em `docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md`.
+O arquivo é um **CSV em UTF-8**, uma linha por atendimento, **sem nenhum dado que identifique a pessoa** (nome, CPF, CNS, telefone, endereço). Use os botões **Baixar exemplo (CSV)** ou **Baixar exemplo (Excel, com instruções)** na própria tela para ver o formato. Campo vazio significa "não perguntado", o que é diferente de "Não". A lista completa de colunas está em `banco_de_dados/FORMATO_IMPORTACAO_PEC.md`.
 
 ### Passo a passo
 1. Na tela **Importar dados**, clique em **Arquivo CSV (UTF-8)** e escolha o arquivo.

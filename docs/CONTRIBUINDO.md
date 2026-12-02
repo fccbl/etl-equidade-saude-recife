@@ -35,10 +35,10 @@
 ## Onde mexer para cada tipo de pedido
 | Preciso... | Área | Comece por |
 |---|---|---|
-| Criar ou alterar tabela, view, função, trigger | Banco de dados | [banco-de-dados/README.md](banco-de-dados/README.md) |
+| Criar ou alterar tabela, view, função, trigger | Banco de dados | [banco_de_dados/GUIA_TECNICO.md](../banco_de_dados/GUIA_TECNICO.md) |
 | Mudar o formato do arquivo do PEC | Banco de dados | `src/importer/contrato.py` |
 | Treinar, trocar ou avaliar um modelo | ML | [ml/README.md](../ml/README.md) |
-| Mudar parâmetros ou cenários do dado sintético | Inferência | [inferencia/README.md](inferencia/README.md) |
+| Mudar parâmetros ou cenários do dado sintético | Inferência | [inferencia/README.md](../inferencia/README.md) |
 | Mudar uma tela do painel | `src/app/paginas/` | menu em `streamlit_app.py` |
 | Criar ou mudar rota da API | Cloud | [cloud/README.md](cloud/README.md) |
 | Mudar o site do cliente | Cloud | `web/` |
