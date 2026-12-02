@@ -27,7 +27,7 @@ Importante: hoje o sistema usa **dados estatísticos** (sintéticos), calibrados
 | Ver as 5 telas do painel | sim | sim | sim |
 | Importar dados do PEC | não | sim | sim |
 | Gerenciar usuários | não | não | sim |
-| Modo técnico (estatística, consultas, validação) | não | não | sim |
+| Modo técnico (estatística, assistente, consultas; ver 4.9) | não | não | sim |
 
 O super administrador é a equipe responsável pelo sistema. Quem define quem entra e com qual perfil é ele.
 
@@ -45,11 +45,13 @@ Para sair, use o botão **Sair** na barra lateral, abaixo do seu e-mail.
 ### 4.2 A barra lateral
 - **Menu:** as telas do painel, listadas abaixo.
 - **Fonte de dados:** escolhe de onde vêm os números: **Pública** (CNES, IBGE: território e população, sem atendimentos), **Dados estatísticos** (dados sintéticos de atendimentos) ou **PEC** (dado real, quando houver). Ao trocar a fonte, o menu e os filtros mostram só o que a fonte consegue gerar: na fonte Pública (ou no PEC antes do primeiro lote), ficam apenas **Visão geral** e **Mapas**; **Equidade e qualidade** e **Equipes** aparecem quando há atendimentos; **Risco** só aparece quando existe um modelo treinado para a fonte (hoje, só nos Dados estatísticos). Os filtros (distrito, unidade, profissional) listam apenas o que tem dado. Quando o dado é sintético, um aviso **"Dados SINTÉTICOS"** aparece no topo de todas as telas.
-- **Modo técnico:** aparece só para o super administrador.
+- **Modo técnico:** aparece só para o super administrador. Ao ligar, o menu ganha o grupo **Técnico** (ver 4.9).
 - Seu e-mail e perfil, e o botão **Sair**.
 
 ### 4.2.1 Filtro de período
 As telas que mostram atendimentos têm, no topo, o filtro **Período dos atendimentos**: **Visão geral**, **Mapas**, **Equidade e qualidade**, **Equipes** e **Estatística** (modo técnico). Escolha a data inicial e a final (inclusive) no calendário ou digitando, ou use os atalhos **Tudo**, **Últimos 90 dias** e **Últimos 30 dias** (contados a partir da data mais recente da fonte). Cada tela tem o seu próprio período, e os limites vêm dos dados da fonte escolhida. O filtro não aparece na fonte Pública, que não tem atendimentos, nem na tela **Risco**, porque o modelo usa o histórico completo e prevê o mês seguinte ao último dado. Dois cuidados: em períodos curtos cada equipe tem poucos atendimentos e muitas taxas aparecem como "n insuficiente"; na tela **Equipes**, diminua o "Mínimo de atendimentos" se o ranking ficar vazio. Se a data inicial ou final cair no meio de um mês, o gráfico mensal mostra esse mês só com os dias escolhidos.
+
+![Filtro de período com o calendário em português](img/painel_filtro_periodo.png)
 
 ### 4.3 Como ler as telas
 Cada tela traz um texto curto de **"O que mostra"** e **"Como ler"**. Duas regras valem para todas:
@@ -59,33 +61,41 @@ Cada tela traz um texto curto de **"O que mostra"** e **"Como ler"**. Duas regra
 As **faixas de preenchimento** são as mesmas em todo o painel: **Baixa** (abaixo de 50%), **Moderada** (de 50% a menos de 80%) e **Alta** (80% ou mais).
 
 ### 4.4 Visão geral
-Mostra o resumo do preenchimento por **distrito sanitário**, com barras (barra mais cheia = melhor preenchimento) e a base do território: unidades de saúde, equipes, população por raça/cor (Censo 2022) e pessoas com deficiência. Comece por aqui.
+Mostra o resumo do preenchimento por **distrito sanitário**, com barras (barra mais cheia = melhor preenchimento) e a base do território: unidades de saúde, equipes, população por raça/cor (Censo 2022) e pessoas com deficiência. Comece por aqui. Os números de atendimentos e o preenchimento por distrito respeitam o **período** escolhido no topo da tela; a parte do território (unidades, equipes e Censo) não depende dele.
 
-![Visão geral](../apresentacao/gerador/img/visao_geral.png)
+![Visão geral](img/painel_visao_geral.png)
 
 ### 4.5 Equidade e qualidade
-Mostra a **taxa de pergunta** de cada campo (raça/cor, deficiência, orientação e gênero): quantos atendimentos tiveram o campo perguntado. Dá para ver por tipo de profissional (ACS, enfermeiro, médico), por distrito e mês a mês. Use o seletor **Indicador** para trocar o campo. No fim da tela, **Baixar Excel** salva todas as tabelas.
+Mostra a **taxa de pergunta** de cada campo (raça/cor, deficiência, orientação e gênero): quantos atendimentos tiveram o campo perguntado. Dá para ver por tipo de profissional (ACS, enfermeiro, médico), por distrito e mês a mês. Use o seletor **Indicador** para trocar o campo. O filtro **Período dos atendimentos**, no topo, vale para todos os gráficos e tabelas da tela. No fim da tela, **Baixar Excel** salva todas as tabelas.
 
 - **Raça/cor por distrito:** cada distrito tem uma coluna para cada raça/cor, lado a lado, com a mesma escala de 0 a 100%. O primeiro grupo, **Censo 2022** (mais claro), mostra a população do Recife para comparar.
-- **Evolução mensal:** em **Todos os campos**, escolha um profissional e veja as 4 linhas (raça/cor, deficiência, orientação, gênero). Em **Comparar profissionais**, escolha **um campo** e veja uma linha para ACS, enfermeiro e médico, com uma tabelinha da taxa no período inteiro.
+- **Evolução mensal:** em **Todos os campos**, escolha um profissional e veja as 4 linhas (raça/cor, deficiência, orientação, gênero). Em **Comparar profissionais**, escolha **um campo** e veja uma linha para ACS, enfermeiro e médico, com uma tabelinha da taxa no período escolhido. Os meses mostrados são os do período; se a data inicial ou final cair no meio de um mês, esse mês aparece só com os dias escolhidos.
 
-![Equidade e qualidade](../apresentacao/gerador/img/equidade.png)
+![Equidade e qualidade](img/painel_equidade.png)
+
+![Raça/cor por distrito, ao lado do Censo 2022](img/painel_equidade_raca_cor_censo.png)
+
+![Evolução mensal comparando ACS, enfermeiro e médico](img/painel_equidade_comparar_profissionais.png)
 
 ### 4.6 Mapas
 Duas visões, no seletor **Ver**:
 - **Por distrito sanitário:** o Recife colorido pelo indicador que você escolher.
 - **Unidades de saúde:** cada unidade como um ponto, colorido pela faixa de preenchimento. Use os botões de faixa para mostrar só algumas.
 
-Passe o mouse sobre o mapa para ver os valores.
+Passe o mouse sobre o mapa para ver os valores. O filtro **Período dos atendimentos** fica logo abaixo do seletor **Ver** e vale para as duas visões: o preenchimento por distrito e por unidade passa a considerar só os atendimentos do período.
 
 Os nomes aparecem no próprio mapa. No mapa por distrito, cada distrito mostra o seu nome (Distrito 1 a Distrito 8) e, ao passar o mouse, a lista dos seus bairros. No mapa de unidades, aparece o **nome do bairro** de cada grupo de unidades; só entram os nomes que cabem sem se sobrepor, então **filtre por distrito** para ver mais bairros. O nome do bairro também está no balão de cada unidade e na tabela abaixo do mapa.
 
-![Mapas](../apresentacao/gerador/img/mapas.png)
+![Mapa por distrito sanitário](img/painel_mapas_distritos.png)
+
+![Mapa das unidades de saúde](img/painel_mapas_unidades.png)
 
 ### 4.7 Equipes
 Lista as equipes de Saúde da Família com **menor preenchimento**, para decidir onde apoiar primeiro. Use os filtros em cascata no topo (Distrito, depois Unidade, depois Equipe: cada escolha reduz as opções seguintes) e **Limpar filtros** para voltar. Escolha uma equipe para ver a sua evolução mês a mês.
 
-![Equipes](../apresentacao/gerador/img/equipes.png)
+O filtro **Período dos atendimentos** fica no topo: o ranking e a evolução passam a considerar só esse período. Em períodos curtos cada equipe tem poucos atendimentos; se o ranking ficar vazio, a tela avisa. Nesse caso, diminua o **Mínimo de atendimentos** ou amplie o período.
+
+![Equipes](img/painel_equipes.png)
 
 ### 4.8 Risco de baixo preenchimento
 Aponta, para o **mês seguinte**, as equipes com maior chance de preencher pouco. Serve para **priorizar apoio**, não para avaliar profissionais.
@@ -93,9 +103,23 @@ Aponta, para o **mês seguinte**, as equipes com maior chance de preencher pouco
 - **Quão bem o modelo funciona:** mostra as métricas e os limites. Hoje o modelo praticamente empata com a média histórica da equipe, e a própria tela avisa isso. É uma demonstração.
 - **Rastreio no MLflow:** confere as métricas com o registro de experimentos. Se o servidor do MLflow estiver dormindo, a tela espera até 75 segundos. Se falhar, clique em **Tentar de novo**.
 
-A tela só **lê** o último resultado gravado. Nada é treinado ao abrir a página.
+A tela só **lê** o último resultado gravado. Nada é treinado ao abrir a página. Esta é a única tela de atendimentos **sem filtro de período**: o modelo usa o histórico completo e prevê o mês seguinte ao último dado.
 
-![Risco de baixo preenchimento](../apresentacao/gerador/img/risco.png)
+![Risco de baixo preenchimento](img/painel_risco.png)
+
+### 4.9 Modo técnico (super administrador)
+Ao ligar o **Modo técnico** na barra lateral, o menu ganha o grupo **Técnico**, voltado a quem estuda os dados e a metodologia. Dessas telas, só a **Estatística** tem o filtro de período.
+- **Metodologia:** definições, fontes, regras de qualidade e limites dos dados.
+- **Estatística:** média, mediana, moda, variância e desvio padrão da taxa de preenchimento das equipes, com sete análises: distribuição das equipes, dispersão por distrito (boxplot, com a lista das equipes atípicas), média e desvio por distrito, equipes por faixa de preenchimento (**clique em uma fatia da rosca** para ver as equipes daquela faixa; **Voltar ao gráfico** retorna), correlação entre dois indicadores (os dois eixos nunca podem ser o mesmo indicador), matriz de correlação (Pearson ou Spearman) e tendência mensal. Cada ponto é uma **equipe**. Use o **Indicador**, o **Período**, o **Mínimo de atendimentos por equipe** e o **Distrito** para filtrar, e **Baixar Excel** para salvar as medidas.
+- **Assistente:** responde perguntas em texto ou prontas sobre os dados agregados, com gráfico, tabela e Excel. Ele reconhece **palavras-chave** e roda consultas prontas e de leitura: **não usa inteligência artificial generativa**, não envia nada para fora e nunca mostra dado individual.
+- **Consultas** e **Consultas avançadas:** a visão por distrito da Etapa 04, com filtro e comparação com a referência, e as quatro consultas avançadas (anti join, full outer join e subconsultas), com parâmetros e o SQL à vista.
+- **Validação** e **Conciliação:** conferem se os dados reproduzem as proporções de referência e colocam cada número do relatório ao lado do obtido dos órgãos. Dependem da versão instalada e podem não aparecer.
+
+Consultas, Assistente, Metodologia e as de validação usam o histórico completo, sem o filtro de período.
+
+![Estatística](img/tecnico_estatistica.png)
+
+![Assistente](img/tecnico_assistente.png)
 
 ## 5. Importar dados do PEC (administrador)
 
@@ -176,6 +200,9 @@ O servidor refaz os experimentos a cada nova versão do sistema. O roteiro compl
 | O MLflow mostra *Request error* | Espere cerca de um minuto e recarregue a página. |
 | Aparece "Dados SINTÉTICOS" | É esperado hoje: os dados são estatísticos (sintéticos) e não representam o Recife. |
 | Taxas em cinza ou marcadas como instáveis | Há poucos atendimentos (menos de 30). Não use essas taxas para decidir. |
+| Aparece "Não há atendimentos no período escolhido" | O período não tem atendimentos. Amplie as datas ou clique em **Tudo** no filtro, no topo da tela. |
+| O ranking de **Equipes** ficou vazio depois de escolher um período | Em períodos curtos cada equipe tem poucos atendimentos. Diminua o **Mínimo de atendimentos** ou amplie o período. |
+| O filtro de período não aparece | Ele só existe nas telas de atendimentos e não existe na fonte Pública, que não tem atendimentos, nem na tela Risco. |
 | A API devolve "Not Found" na raiz | Use `/docs` ou `/v1/saude`. |
 
 Para outros problemas, fale com a equipe do projeto pela página **Equipe** do site: https://sites.google.com/cesar.school/equidados/equipe
