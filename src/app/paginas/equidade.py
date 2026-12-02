@@ -7,11 +7,11 @@ from src.app.estatistica import adicionar_taxa, comparar_profissionais, formatar
 from src.app.mapas import mapa_distritos
 
 fonte = ui.fonte_atual()
-ui.exigir_atendimentos(fonte)
+r = ui.exigir_periodo(fonte)                # resumo do periodo escolhido na barra lateral (para a pagina se estiver vazio)
+ini, fim = ui.periodo()
 st.caption(ui.DEFINICOES)
 
 # ---------------------------------------------------------------- KPIs
-r = dados.resumo(fonte)
 campos = [("Raça/cor", "perguntou_raca", "atendimentos"), ("Deficiência", "perguntou_deficiencia", "atendimentos"),
           ("Orientação sexual (10+)", "perguntou_orientacao", "atendimentos_10_mais"),
           ("Identidade de gênero (10+)", "perguntou_genero", "atendimentos_10_mais")]
@@ -29,7 +29,7 @@ st.caption(f"{formatar_int(r['atendimentos'])} atendimentos; {formatar_int(r['at
 
 # ---------------------------------------------------------------- por profissional
 st.subheader("Quem pergunta: por tipo de profissional")
-prof = dados.por_profissional(fonte)
+prof = dados.por_profissional(fonte, ini, fim)
 linhas = []
 for rotulo, k, n in campos:
     t = adicionar_taxa(prof.assign(k=prof[k], n=prof[n]), "k", "n")
@@ -53,7 +53,7 @@ with st.container(border=True):
 
 # ---------------------------------------------------------------- por distrito (taxas, nao contagens)
 st.subheader("Por distrito sanitário")
-dist = dados.por_distrito(fonte)
+dist = dados.por_distrito(fonte, ini, fim)
 censo = dados.censo_raca(fonte)
 negra_censo = 100 * censo.loc[censo["raca_cor"].isin(["Preta", "Parda"]), "populacao"].sum() / censo["populacao"].sum()
 indicadores = {
@@ -97,7 +97,7 @@ with col_tab, st.container(border=True):
 
 # ---------------------------------------------------------------- raca/cor por distrito (inconsistencias)
 st.subheader("Raça/cor registrada em cada distrito")
-rc_total = proporcao_por_grupo(dados.raca_por_distrito(fonte), "distrito", "raca_cor", "registros")   # % calculado antes de filtrar a raca
+rc_total = proporcao_por_grupo(dados.raca_por_distrito(fonte, ini, fim), "distrito", "raca_cor", "registros")   # % calculado antes de filtrar a raca
 rc = filtros.cascata(rc_total, [("Distrito", "distrito"), ("Raça/cor", "raca_cor")], "eq_rc")
 # Coluna "Censo 2022": a mesma divisao na populacao do Recife, para comparar o que as equipes registram com a referencia.
 _censo = censo[censo["raca_cor"].isin(rc_total["raca_cor"].unique())].rename(columns={"populacao": "registros"})
@@ -123,7 +123,7 @@ with st.container(border=True):
 # ---------------------------------------------------------------- evolucao
 st.subheader("Evolução mensal")
 _ordem = ["ACS", "Enfermeiro", "Médico"]
-_profs = dados.por_profissional(fonte)["profissional"].dropna().tolist()      # so os tipos que existem na fonte
+_profs = dados.por_profissional(fonte, ini, fim)["profissional"].dropna().tolist()      # so os tipos que existem na fonte
 _profs = sorted(_profs, key=lambda p: (_ordem.index(p) if p in _ordem else len(_ordem), p))
 MODOS = ["Todos os campos", "Comparar profissionais"]
 if len(_profs) < 2:
@@ -135,21 +135,20 @@ modo = st.segmented_control("Ver", MODOS, default=MODOS[0], required=True, key="
 if modo == "Comparar profissionais":
     campo_cmp = st.segmented_control("Campo a comparar", [c[0] for c in campos], default=campos[0][0], required=True, key="eq_campo_cmp")
     k_, n_ = next((k_, n_) for rotulo, k_, n_ in campos if rotulo == campo_cmp)
-    evs = {p: dados.evolucao_mensal(fonte, p) for p in _profs}
+    evs = {p: dados.evolucao_mensal(fonte, p, ini, fim) for p in _profs}
     todos_meses = sorted({m for e in evs.values() for m in e["mes"]})
 else:
     if st.session_state.get("eq_prof") not in ["Todos"] + _profs:
         st.session_state.pop("eq_prof", None)
     prof_sel = st.segmented_control("Profissional", ["Todos"] + _profs, default="Todos", required=True, key="eq_prof")
-    ev = dados.evolucao_mensal(fonte, None if prof_sel == "Todos" else prof_sel)
+    ev = dados.evolucao_mensal(fonte, None if prof_sel == "Todos" else prof_sel, ini, fim)
     todos_meses = ev["mes"].tolist()
-if len(todos_meses) > 1:
-    inicio, fim = st.select_slider("Período (mês inicial e final)", options=todos_meses, value=(todos_meses[0], todos_meses[-1]), key="eq_periodo")
-else:
-    inicio = fim = todos_meses[0]
+inicio, fim_mes = todos_meses[0], todos_meses[-1]       # o periodo vem do filtro global (barra lateral)
+st.caption(f":material/event: Meses do filtro de período da barra lateral ({(ui.texto_periodo() or '').replace('período: ', '')}). "
+           "Se a data inicial ou final cair no meio de um mês, esse mês aparece só com os dias escolhidos.")
 
 if modo == "Comparar profissionais":
-    serie_cmp, resumo_cmp = comparar_profissionais(evs, k_, n_, inicio, fim)
+    serie_cmp, resumo_cmp = comparar_profissionais(evs, k_, n_, inicio, fim_mes)
     with st.container(border=True):
         validos = serie_cmp[serie_cmp["taxa_ok"]] if not serie_cmp.empty else serie_cmp
         if validos.empty:
@@ -174,7 +173,7 @@ if modo == "Comparar profissionais":
     ev_long_excel = serie_cmp.assign(campo=campo_cmp)[["mes", "profissional", "campo", "taxa_pct", "n"]].rename(columns={
         "mes": "Mês", "profissional": "Profissional", "campo": "Campo", "taxa_pct": "Taxa (%)"}) if not serie_cmp.empty else pd.DataFrame()
 else:
-    ev = ev[(ev["mes"] >= inicio) & (ev["mes"] <= fim)]
+    ev = ev[(ev["mes"] >= inicio) & (ev["mes"] <= fim_mes)]
     series = []
     for rotulo, k_, n_ in campos:
         t = adicionar_taxa(ev.assign(k=ev[k_], n=ev[n_]), "k", "n")
@@ -196,7 +195,7 @@ else:
 with st.expander("Distribuição das categorias informadas"):
     st.caption("Contagens pequenas: use com cautela. Categorias raras variam muito de uma amostra para outra (aula 9).")
     for coluna, titulo in (("identidade_genero", "Identidade de gênero"), ("orientacao_sexual", "Orientação sexual")):
-        d = dados.distribuicao_categoria(fonte, coluna)
+        d = dados.distribuicao_categoria(fonte, coluna, ini, fim)
         st.markdown(f"**{titulo}** · {formatar_int(d['registros'].sum())} registros")
         st.dataframe(d.assign(pct=100 * d["registros"] / d["registros"].sum()), hide_index=True,
                      column_config={"pct": st.column_config.NumberColumn("%", format="%.2f")}, alt=f"Distribuição de {titulo.lower()}")

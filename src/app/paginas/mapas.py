@@ -8,6 +8,9 @@ from src.app.mapas import FAIXA_COR, faixa, mapa_distritos, mapa_unidades
 
 fonte = ui.fonte_atual()
 tem_atendimentos = dados.total_atendimentos(fonte) > 0
+if tem_atendimentos:
+    ui.exigir_periodo(fonte)                 # para a pagina se o periodo escolhido nao tem atendimentos
+ini, fim = ui.periodo()
 
 st.caption("Onde estão as unidades e como cada território preenche os campos de equidade. Escolha um filtro e o mapa "
            "**apaga o resto e aproxima do que foi escolhido**. Passe o mouse sobre o mapa para ver os valores.")
@@ -24,7 +27,7 @@ with aba_distritos:
         st.info("A fonte pública não tem atendimentos. Escolha **Dados estatísticos** ou **PEC** na barra lateral para ver os indicadores "
                 "por distrito. O mapa das unidades (outra visão) funciona nesta fonte.", icon=":material/info:")
     else:
-        d = dados.equidade_distrital(fonte)
+        d = dados.equidade_distrital(fonte, ini, fim)
         d = d[d["total_atendimentos"] > 0]          # so os distritos que a fonte consegue mostrar (o filtro nao oferece os vazios)
         indicadores = {
             "Completude de raça/cor (%)": ("completude_raca_cor_pct", "{:.1f}%", "Mais escuro = mais atendimentos com raça/cor registrada."),
@@ -67,7 +70,7 @@ with aba_unidades:
         st.caption(f"{formatar_int(fora)} de {formatar_int(dados.territorio(fonte)['unidades'])} unidades não aparecem no mapa: "
                    "o cadastro do CNES não traz coordenada ou traz uma fora do Recife.")
     if tem_atendimentos:
-        eq = dados.equipes(fonte)
+        eq = dados.equipes(fonte, ini, fim)
         eq = eq.assign(raca=eq["completude_raca_cor_pct"] * eq["total_atendimentos"])
         por_un = eq.groupby("cnes_unidade").agg(atendimentos=("total_atendimentos", "sum"), raca=("raca", "sum"),
                                                 equipes_com_dado=("codigo_equipe", "count")).reset_index()

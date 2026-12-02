@@ -18,6 +18,13 @@ PAPEL_LEITURA = os.getenv("EQUIDADOS_PAPEL_LEITURA", "v2_leitura")
 TTL = 600
 
 
+def _periodo(alias: str = "") -> str:
+    """Condicao SQL do periodo (datas em :ini e :fim, ambas inclusivas). Sem datas (None), nao filtra nada."""
+    c = f"{alias}." if alias else ""
+    return (f"(CAST(:ini AS date) IS NULL OR {c}data_atendimento >= CAST(:ini AS date)) "
+            f"AND (CAST(:fim AS date) IS NULL OR {c}data_atendimento <= CAST(:fim AS date))")
+
+
 def _ler(fonte: str, sql: str, **params) -> pd.DataFrame:
     with obter_engine(fonte, PAPEL_LEITURA).connect() as con:
         return pd.read_sql(text(sql), con, params=params)
@@ -31,6 +38,13 @@ def metadados(fonte: str) -> dict:
 @st.cache_data(ttl=TTL, show_spinner=False)
 def total_atendimentos(fonte: str) -> int:
     return int(_ler(fonte, "SELECT count(*) AS n FROM v_atendimentos")["n"][0])
+
+
+@st.cache_data(ttl=TTL, show_spinner=False)
+def intervalo_datas(fonte: str):
+    """(primeira, ultima) data de atendimento da fonte, ou None se nao ha atendimentos. Limites do filtro de periodo."""
+    d = _ler(fonte, "SELECT min(data_atendimento) AS ini, max(data_atendimento) AS fim FROM v_atendimentos").iloc[0]
+    return None if pd.isna(d["ini"]) else (d["ini"], d["fim"])
 
 
 # ---------------------------------------------------------------- contexto estrutural (todas as fontes)
@@ -96,18 +110,19 @@ _AGREGADOS = """
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
-def resumo(fonte: str) -> dict:
-    d = _ler(fonte, f"SELECT {_AGREGADOS} FROM v_atendimentos")
+def resumo(fonte: str, ini: str | None = None, fim: str | None = None) -> dict:
+    d = _ler(fonte, f"SELECT {_AGREGADOS} FROM v_atendimentos WHERE {_periodo()}", ini=ini, fim=fim)
     return {k: int(v) for k, v in d.iloc[0].items()}
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
-def por_profissional(fonte: str) -> pd.DataFrame:
-    return _ler(fonte, f"SELECT profissional_tipo AS profissional, {_AGREGADOS} FROM v_atendimentos GROUP BY 1 ORDER BY 1")
+def por_profissional(fonte: str, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
+    return _ler(fonte, f"SELECT profissional_tipo AS profissional, {_AGREGADOS} FROM v_atendimentos WHERE {_periodo()} "
+                       f"GROUP BY 1 ORDER BY 1", ini=ini, fim=fim)
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
-def por_distrito(fonte: str) -> pd.DataFrame:
+def por_distrito(fonte: str, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
     return _ler(fonte, f"""
         SELECT distrito_sanitario_codigo AS distrito, {_AGREGADOS},
                count(raca_cor) FILTER (WHERE raca_cor IN ('Preta', 'Parda')) AS pretos_pardos,
@@ -116,34 +131,39 @@ def por_distrito(fonte: str) -> pd.DataFrame:
                count(*) FILTER (WHERE orientacao_sexual IS NOT NULL AND orientacao_sexual <> 'Heterossexual') AS lgb_ou_outra,
                count(*) FILTER (WHERE identidade_genero IN ('Homem transgênero', 'Mulher transgênero', 'Travesti', 'Não-Binário'))
                    AS trans_ou_nb
-        FROM v_atendimentos WHERE distrito_sanitario_codigo IS NOT NULL GROUP BY 1 ORDER BY 1""")
+        FROM v_atendimentos WHERE distrito_sanitario_codigo IS NOT NULL AND {_periodo()} GROUP BY 1 ORDER BY 1""", ini=ini, fim=fim)
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
-def raca_por_distrito(fonte: str) -> pd.DataFrame:
-    return _ler(fonte, """
+def raca_por_distrito(fonte: str, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
+    return _ler(fonte, f"""
         SELECT distrito_sanitario_codigo AS distrito, raca_cor, count(*) AS registros
-        FROM v_atendimentos WHERE raca_cor IS NOT NULL AND distrito_sanitario_codigo IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2""")
+        FROM v_atendimentos WHERE raca_cor IS NOT NULL AND distrito_sanitario_codigo IS NOT NULL AND {_periodo()}
+        GROUP BY 1, 2 ORDER BY 1, 2""", ini=ini, fim=fim)
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
-def evolucao_mensal(fonte: str, profissional: str | None = None) -> pd.DataFrame:
+def evolucao_mensal(fonte: str, profissional: str | None = None, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
     return _ler(fonte, f"""
         SELECT to_char(date_trunc('month', data_atendimento), 'YYYY-MM') AS mes, {_AGREGADOS}
-        FROM v_atendimentos WHERE (CAST(:p AS text) IS NULL OR profissional_tipo = :p) GROUP BY 1 ORDER BY 1""", p=profissional)
+        FROM v_atendimentos WHERE (CAST(:p AS text) IS NULL OR profissional_tipo = :p) AND {_periodo()}
+        GROUP BY 1 ORDER BY 1""", p=profissional, ini=ini, fim=fim)
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
-def distribuicao_categoria(fonte: str, coluna: str) -> pd.DataFrame:
+def distribuicao_categoria(fonte: str, coluna: str, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
     if coluna not in {"identidade_genero", "orientacao_sexual", "raca_cor"}:
         raise ValueError(coluna)
     return _ler(fonte, f"SELECT {coluna} AS categoria, count(*) AS registros FROM v_atendimentos "
-                       f"WHERE {coluna} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC")
+                       f"WHERE {coluna} IS NOT NULL AND {_periodo()} GROUP BY 1 ORDER BY 2 DESC", ini=ini, fim=fim)
 
 
 # ---------------------------------------------------------------- equipes
 @st.cache_data(ttl=TTL, show_spinner=False)
-def equipes(fonte: str) -> pd.DataFrame:
+def equipes(fonte: str, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
+    """Equipes ESF com atendimentos. Sem periodo: vw_completude_por_equipe. Com periodo: as mesmas colunas, calculadas no periodo."""
+    if ini is not None or fim is not None:
+        return _equipes_no_periodo(fonte, ini, fim)
     return _ler(fonte, """
         SELECT codigo_equipe, nome_equipe, cnes_unidade, unidade, distrito_sanitario_codigo AS distrito,
                total_atendimentos, atendimentos_com_10_anos_ou_mais AS atendimentos_10_mais,
@@ -155,6 +175,30 @@ def equipes(fonte: str) -> pd.DataFrame:
         WHERE total_atendimentos > 0 AND tipo_equipe LIKE 'ESF%' AND distrito_sanitario_codigo IS NOT NULL""")
 
 
+def _equipes_no_periodo(fonte: str, ini: str | None, fim: str | None) -> pd.DataFrame:
+    """Mesmas colunas e regras de vw_completude_por_equipe (taxas arredondadas a 1 casa), so com os atendimentos do periodo."""
+    return _ler(fonte, f"""
+        WITH x AS (
+            SELECT e.codigo_equipe, e.nome_equipe, e.cnes_unidade, e.unidade, e.distrito_sanitario_codigo AS distrito,
+                   count(*) AS total_atendimentos,
+                   count(*) FILTER (WHERE a.idade >= 10) AS atendimentos_10_mais,
+                   round(100.0 * count(a.raca_cor) / count(*), 1) AS completude_raca_cor_pct,
+                   round(100.0 * count(a.deficiencia_tipo) / count(*), 1) AS completude_deficiencia_pct,
+                   round(100.0 * count(a.deseja_informar_orientacao_sexual) FILTER (WHERE a.idade >= 10)
+                         / NULLIF(count(*) FILTER (WHERE a.idade >= 10), 0), 1) AS taxa_pergunta_orientacao_10_mais_pct,
+                   round(100.0 * count(a.deseja_informar_identidade_genero) FILTER (WHERE a.idade >= 10)
+                         / NULLIF(count(*) FILTER (WHERE a.idade >= 10), 0), 1) AS taxa_pergunta_identidade_genero_10_mais_pct,
+                   max(a.data_atendimento) AS data_ultimo_atendimento
+            FROM v_atendimentos a JOIN v_equipes e ON e.codigo_equipe = a.codigo_equipe
+            WHERE e.tipo_equipe LIKE 'ESF%' AND e.distrito_sanitario_codigo IS NOT NULL AND {_periodo("a")}
+            GROUP BY e.codigo_equipe, e.nome_equipe, e.cnes_unidade, e.unidade, e.distrito_sanitario_codigo)
+        SELECT codigo_equipe, nome_equipe, cnes_unidade, unidade, distrito, total_atendimentos, atendimentos_10_mais,
+               completude_raca_cor_pct, completude_deficiencia_pct, taxa_pergunta_orientacao_10_mais_pct,
+               taxa_pergunta_identidade_genero_10_mais_pct, fn_classificar_completude(completude_raca_cor_pct) AS faixa_raca_cor,
+               data_ultimo_atendimento
+        FROM x""", ini=ini, fim=fim)
+
+
 @st.cache_data(ttl=TTL, show_spinner=False)
 def unidades_mapa(fonte: str) -> pd.DataFrame:
     """Unidades com coordenadas (CNES) e numero de equipes ESF ativas. So cadastro: nada de atendimento."""
@@ -164,10 +208,10 @@ def unidades_mapa(fonte: str) -> pd.DataFrame:
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
-def equipe_mensal(fonte: str, codigo_equipe: str) -> pd.DataFrame:
+def equipe_mensal(fonte: str, codigo_equipe: str, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
     return _ler(fonte, f"""
         SELECT to_char(date_trunc('month', data_atendimento), 'YYYY-MM') AS mes, {_AGREGADOS}
-        FROM v_atendimentos WHERE codigo_equipe = :e GROUP BY 1 ORDER BY 1""", e=codigo_equipe)
+        FROM v_atendimentos WHERE codigo_equipe = :e AND {_periodo()} GROUP BY 1 ORDER BY 1""", e=codigo_equipe, ini=ini, fim=fim)
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
@@ -179,15 +223,15 @@ def equipes_para_exemplo(fonte: str = "pec", quantas: int = 3) -> list[str]:
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
-def equipes_por_profissional(fonte: str) -> pd.DataFrame:
+def equipes_por_profissional(fonte: str, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
     """% de atendimentos de ACS por equipe (contexto para a tabela de equipes)."""
-    return _ler(fonte, """
+    return _ler(fonte, f"""
         SELECT codigo_equipe, round(100.0 * count(*) FILTER (WHERE profissional_tipo = 'ACS') / count(*), 1) AS pct_acs
-        FROM v_atendimentos GROUP BY 1""")
+        FROM v_atendimentos WHERE {_periodo()} GROUP BY 1""", ini=ini, fim=fim)
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
-def equipe_mes(fonte: str) -> pd.DataFrame:
+def equipe_mes(fonte: str, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
     """Contagens por equipe ESF ativa e mes (base da pagina Estatistica: medidas, distribuicoes e correlacoes)."""
     return _ler(fonte, f"""
         SELECT a.codigo_equipe, e.nome_equipe, a.distrito_sanitario_codigo AS distrito,
@@ -195,8 +239,8 @@ def equipe_mes(fonte: str) -> pd.DataFrame:
                count(*) FILTER (WHERE a.profissional_tipo = 'ACS') AS atend_acs,
                count(*) FILTER (WHERE a.idade >= 60) AS atend_idosos
         FROM v_atendimentos a JOIN v_equipes e ON e.codigo_equipe = a.codigo_equipe
-        WHERE e.tipo_equipe LIKE 'ESF%' AND a.distrito_sanitario_codigo IS NOT NULL
-        GROUP BY 1, 2, 3, 4 ORDER BY 1, 4""")
+        WHERE e.tipo_equipe LIKE 'ESF%' AND a.distrito_sanitario_codigo IS NOT NULL AND {_periodo("a")}
+        GROUP BY 1, 2, 3, 4 ORDER BY 1, 4""", ini=ini, fim=fim)
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
@@ -245,6 +289,30 @@ def populacao_distrito() -> pd.DataFrame:
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
-def equidade_distrital(fonte: str) -> pd.DataFrame:
-    """vw_equidade_distrital (view da Etapa 04): unidades, equipes, atendimentos e raca/cor por distrito."""
-    return _ler(fonte, "SELECT * FROM vw_equidade_distrital ORDER BY 1")
+def equidade_distrital(fonte: str, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
+    """vw_equidade_distrital (view da Etapa 04): unidades, equipes, atendimentos e raca/cor por distrito.
+
+    Com periodo, os numeros de atendimento sao recalculados no periodo; unidades, equipes e a referencia do Censo vem da view.
+    """
+    if ini is None and fim is None:
+        return _ler(fonte, "SELECT * FROM vw_equidade_distrital ORDER BY 1")
+    return _ler(fonte, f"""
+        WITH a AS (
+            SELECT distrito_sanitario_codigo, count(*) AS total, count(raca_cor) AS com_raca,
+                   count(*) FILTER (WHERE raca_cor IN ('Preta', 'Parda')) AS pretos_pardos,
+                   count(*) FILTER (WHERE idade >= 10) AS dez_mais
+            FROM v_atendimentos WHERE distrito_sanitario_codigo IS NOT NULL AND {_periodo()}
+            GROUP BY distrito_sanitario_codigo)
+        SELECT v.distrito_sanitario_codigo, v.total_unidades, v.total_equipes,
+               COALESCE(a.total, 0) AS total_atendimentos,
+               v.atendimentos_ultimos_90_dias,
+               COALESCE(a.com_raca, 0) AS registros_com_raca_cor,
+               round(100.0 * COALESCE(a.com_raca, 0) / NULLIF(a.total, 0), 1) AS completude_raca_cor_pct,
+               round(100.0 * a.pretos_pardos / NULLIF(a.com_raca, 0), 1) AS percentual_preto_ou_pardo_observado,
+               v.percentual_preto_ou_pardo_referencia,
+               v.referencia_simulada,
+               round(v.percentual_preto_ou_pardo_referencia - 100.0 * a.pretos_pardos / NULLIF(a.com_raca, 0), 1)
+                   AS diferenca_referencia_observado_pontos_percentuais,
+               COALESCE(a.dez_mais, 0) AS atendimentos_com_10_anos_ou_mais
+        FROM vw_equidade_distrital v LEFT JOIN a ON a.distrito_sanitario_codigo = v.distrito_sanitario_codigo
+        ORDER BY 1""", ini=ini, fim=fim)

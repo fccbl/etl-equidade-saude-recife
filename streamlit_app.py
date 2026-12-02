@@ -35,6 +35,7 @@ with st.sidebar:
         "Fonte de dados", options=fontes_habilitadas(), default=fonte_padrao(), required=True, key="fonte",
         bind="query-params", format_func=lambda f: {"api": "Pública", "mock": "Dados estatísticos", "pec": "PEC"}[f],
         help=" ".join(AJUDA_FONTE[f] for f in fontes_habilitadas()))
+    ui.seletor_periodo(ui.fonte_atual())            # filtro de datas global: vale para todas as telas de atendimentos
     if usuario and usuario.pode(papeis.VER_TECNICO):                   # so o Super Admin ve a parte tecnica
         st.toggle("Modo técnico", key="tecnico", bind="query-params",
                   help="Mostra as páginas de estudo e de consulta (estatística, SQL, validação). Para o dia a dia, deixe desligado.")

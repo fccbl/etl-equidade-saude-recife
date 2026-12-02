@@ -12,26 +12,30 @@ def _pct(k, n):
 
 
 if dados.total_atendimentos(fonte) > 0:
-    r = dados.resumo(fonte)
-    with st.container(horizontal=True):
-        st.metric("Atendimentos", formatar_int(r["atendimentos"]), border=True)
-        st.metric("Raça/cor preenchida", f"{_pct(r['perguntou_raca'], r['atendimentos']):.1f}%".replace(".", ","), border=True,
-                  help="Parcela dos atendimentos em que a pergunta de raça/cor foi feita.")
-        st.metric("Deficiência preenchida", f"{_pct(r['perguntou_deficiencia'], r['atendimentos']):.1f}%".replace(".", ","), border=True)
-        st.metric("Equipes · Unidades", f"{formatar_int(t['esf_ativas'])} · {formatar_int(t['unidades'])}", border=True,
-                  help="Equipes de Saúde da Família ativas e unidades de saúde do Recife (CNES).")
-    st.subheader("Preenchimento por distrito sanitário")
-    pd_ = dados.por_distrito(fonte).assign(
-        raca=lambda d: 100 * d["perguntou_raca"] / d["atendimentos"], defi=lambda d: 100 * d["perguntou_deficiencia"] / d["atendimentos"])
-    st.dataframe(pd_[["distrito", "atendimentos", "raca", "defi"]].rename(columns={
-        "distrito": "Distrito", "atendimentos": "Atendimentos", "raca": "Raça/cor", "defi": "Deficiência"}),
-        hide_index=True, width="stretch", alt="Preenchimento de raça/cor e deficiência por distrito sanitário",
-        column_config={"Raça/cor": st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=100),
-                       "Deficiência": st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=100),
-                       "Atendimentos": st.column_config.NumberColumn(format="%d")})
-    ui.legenda("de cada 100 atendimentos, quantos tiveram raça/cor e deficiência perguntadas, em cada distrito.",
-               "barra mais cheia = melhor preenchimento. Compare os distritos pela barra, não pela contagem de atendimentos.",
-               "taxas com poucos atendimentos são instáveis; a página Equidade e qualidade mostra os intervalos de confiança.")
+    r = dados.resumo(fonte, *ui.periodo())
+    if r["atendimentos"] == 0:
+        st.info("Não há atendimentos no período escolhido. Amplie as datas na barra lateral ou use o atalho **Tudo**.",
+                icon=":material/event_busy:", title="Sem atendimentos no período")
+    else:
+        with st.container(horizontal=True):
+            st.metric("Atendimentos", formatar_int(r["atendimentos"]), border=True)
+            st.metric("Raça/cor preenchida", f"{_pct(r['perguntou_raca'], r['atendimentos']):.1f}%".replace(".", ","), border=True,
+                      help="Parcela dos atendimentos em que a pergunta de raça/cor foi feita.")
+            st.metric("Deficiência preenchida", f"{_pct(r['perguntou_deficiencia'], r['atendimentos']):.1f}%".replace(".", ","), border=True)
+            st.metric("Equipes · Unidades", f"{formatar_int(t['esf_ativas'])} · {formatar_int(t['unidades'])}", border=True,
+                      help="Equipes de Saúde da Família ativas e unidades de saúde do Recife (CNES).")
+        st.subheader("Preenchimento por distrito sanitário")
+        pd_ = dados.por_distrito(fonte, *ui.periodo()).assign(
+            raca=lambda d: 100 * d["perguntou_raca"] / d["atendimentos"], defi=lambda d: 100 * d["perguntou_deficiencia"] / d["atendimentos"])
+        st.dataframe(pd_[["distrito", "atendimentos", "raca", "defi"]].rename(columns={
+            "distrito": "Distrito", "atendimentos": "Atendimentos", "raca": "Raça/cor", "defi": "Deficiência"}),
+            hide_index=True, width="stretch", alt="Preenchimento de raça/cor e deficiência por distrito sanitário",
+            column_config={"Raça/cor": st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=100),
+                           "Deficiência": st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=100),
+                           "Atendimentos": st.column_config.NumberColumn(format="%d")})
+        ui.legenda("de cada 100 atendimentos, quantos tiveram raça/cor e deficiência perguntadas, em cada distrito.",
+                   "barra mais cheia = melhor preenchimento. Compare os distritos pela barra, não pela contagem de atendimentos.",
+                   "taxas com poucos atendimentos são instáveis; a página Equidade e qualidade mostra os intervalos de confiança.")
 else:
     with st.container(horizontal=True):
         st.metric("Unidades de saúde", formatar_int(t["unidades"]), border=True, help="Estabelecimentos SUS do Recife no CNES.")

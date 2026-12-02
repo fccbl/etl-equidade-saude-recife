@@ -1,4 +1,6 @@
 """Elementos de interface compartilhados: selo da fonte, bloqueio quando nao ha atendimentos, definicoes."""
+from datetime import date, timedelta
+
 import streamlit as st
 
 from src.app import dados
@@ -49,6 +51,61 @@ def fonte_atual() -> str:
     return fonte if fonte in fontes_habilitadas() else fonte_padrao()
 
 
+def seletor_periodo(fonte: str) -> None:
+    """Filtro de periodo (datas exatas) na barra lateral, valido para todas as telas de atendimentos.
+
+    Os limites saem dos dados da fonte. A escolha fica em st.session_state["periodo"] e na URL; ao trocar de fonte, uma escolha que
+    nao cabe nos limites novos volta para "todo o periodo". Fonte sem atendimentos (ex.: a publica) nao mostra o filtro.
+    """
+    limites = dados.intervalo_datas(fonte)
+    if not limites:
+        st.session_state.pop("_periodo_limites", None)
+        return
+    ini, fim = limites
+    st.session_state["_periodo_limites"] = (ini, fim)
+    atual = st.session_state.get("periodo")
+    escolha_valida = isinstance(atual, (tuple, list)) and (len(atual) < 2 or (ini <= atual[0] <= atual[1] <= fim))
+    if not escolha_valida:
+        st.session_state["periodo"] = (ini, fim)
+
+    def _definir(de, ate):
+        st.session_state["periodo"] = (de, ate)
+
+    st.date_input("Período dos atendimentos", min_value=ini, max_value=fim, key="periodo", format="DD/MM/YYYY", bind="query-params",
+                  help=f"Vale para todas as telas. A fonte tem atendimentos de {ini:%d/%m/%Y} a {fim:%d/%m/%Y}. "
+                       "Escolha a data inicial e a final (inclusive).")
+    c1, c2, c3 = st.columns(3, gap="small")
+    c1.button("Tudo", on_click=_definir, args=(ini, fim), key="periodo_tudo", width="stretch", help="Todo o período da fonte.")
+    c2.button("90 d", on_click=_definir, args=(max(ini, fim - timedelta(days=89)), fim), key="periodo_90", width="stretch",
+              help="Últimos 90 dias com atendimento (contados a partir da data mais recente da fonte).")
+    c3.button("30 d", on_click=_definir, args=(max(ini, fim - timedelta(days=29)), fim), key="periodo_30", width="stretch",
+              help="Últimos 30 dias com atendimento (contados a partir da data mais recente da fonte).")
+
+
+def periodo() -> tuple[str | None, str | None]:
+    """(inicio, fim) em texto ISO para as consultas de dados.py; (None, None) quando vale o periodo inteiro ou ha so uma das datas."""
+    limites = st.session_state.get("_periodo_limites")
+    escolha = st.session_state.get("periodo")
+    if not limites or not isinstance(escolha, (tuple, list)) or len(escolha) != 2:
+        return None, None
+    ini, fim = escolha
+    if ini <= limites[0] and fim >= limites[1]:
+        return None, None                                       # periodo inteiro: usa as views como sempre
+    return ini.isoformat(), fim.isoformat()
+
+
+def texto_periodo() -> str | None:
+    """Frase curta com o periodo em vigor, para o selo e para legendas. None se a fonte nao tem atendimentos."""
+    limites = st.session_state.get("_periodo_limites")
+    if not limites:
+        return None
+    ini, fim = periodo()
+    if ini is None:
+        return f"período: todo o histórico ({limites[0]:%d/%m/%Y} a {limites[1]:%d/%m/%Y})"
+    de, ate = date.fromisoformat(ini), date.fromisoformat(fim)
+    return f"período: {de:%d/%m/%Y} a {ate:%d/%m/%Y}"
+
+
 def selo_da_fonte(fonte: str) -> None:
     """Aviso permanente no topo: o que e esta fonte e de quando e."""
     meta = dados.metadados(fonte)
@@ -62,6 +119,8 @@ def selo_da_fonte(fonte: str) -> None:
         partes.append(meta["referencia"])
     if meta.get("cenario") and st.session_state.get("tecnico"):       # detalhe de gerador so no modo tecnico
         partes.append(f"cenário **{meta['cenario']}**, semente {meta['semente']}")
+    if texto_periodo():
+        partes.append(texto_periodo())
     st.caption(" · ".join(partes))
     alerta = frescor.resumo_alerta(dados.atualizacoes())
     if alerta:
@@ -82,6 +141,17 @@ def exigir_atendimentos(fonte: str) -> int:
                     icon=":material/upload_file:", title="Sem atendimentos nesta fonte")
         st.stop()
     return n
+
+
+def exigir_periodo(fonte: str) -> dict:
+    """Como exigir_atendimentos, e ainda para a pagina se o periodo escolhido nao tem nenhum atendimento. Devolve o resumo do periodo."""
+    exigir_atendimentos(fonte)
+    r = dados.resumo(fonte, *periodo())
+    if r["atendimentos"] == 0:
+        st.info("Não há atendimentos no período escolhido. Amplie as datas na barra lateral ou use o atalho **Tudo**.",
+                icon=":material/event_busy:", title="Sem atendimentos no período")
+        st.stop()
+    return r
 
 
 def cabecalho_kpi(rotulo: str, pct: float | None, k: int, n: int, ok: bool) -> None:

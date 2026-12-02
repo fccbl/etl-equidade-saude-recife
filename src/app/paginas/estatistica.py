@@ -7,12 +7,12 @@ from src.app import dados, descritiva as d, exportar, filtros, ui
 from src.app.estatistica import N_MINIMO, formatar_dec, formatar_int, opcoes_sem, outliers_iqr
 
 fonte = ui.fonte_atual()
-ui.exigir_atendimentos(fonte)
+ui.exigir_periodo(fonte)
 
-st.caption("Cada ponto das análises é uma **equipe de Saúde da Família** no período escolhido (soma dos meses). "
+st.caption("Cada ponto das análises é uma **equipe de Saúde da Família** no período escolhido na barra lateral (soma dos meses). "
            "Todas as medidas são calculadas na hora a partir das consultas ao banco (view `v_atendimentos`).")
 
-base_mes = dados.equipe_mes(fonte)
+base_mes = dados.equipe_mes(fonte, *ui.periodo())
 if base_mes.empty:
     st.info("Não há atendimentos de equipes ESF nesta fonte.", icon=":material/info:")
     st.stop()
@@ -22,10 +22,7 @@ meses = sorted(base_mes["mes"].unique())
 with st.container(horizontal=True, vertical_alignment="bottom"):
     chave = st.selectbox("Indicador", list(d.INDICADORES), format_func=lambda k: d.INDICADORES[k][0], key="est_indicador",
                          help="Taxa de pergunta: o campo foi perguntado (Sim ou Não). Orientação e gênero contam só 10 anos ou mais.")
-    if len(meses) > 1:
-        inicio, fim = st.select_slider("Período (mês inicial e final)", options=meses, value=(meses[0], meses[-1]), key="est_periodo")
-    else:
-        inicio = fim = meses[0]
+    inicio, fim = meses[0], meses[-1]           # o periodo vem do filtro global (barra lateral): aqui so os meses que ele traz
     minimo = st.number_input("Mínimo de atendimentos por equipe", min_value=1, max_value=2000, value=N_MINIMO, step=10, key="est_min",
                              help="Equipes com poucos atendimentos têm taxas instáveis e distorcem a variância.")
 

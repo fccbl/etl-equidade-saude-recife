@@ -6,12 +6,13 @@ from src.app import dados, exportar, filtros, ui
 from src.app.estatistica import N_MINIMO, adicionar_taxa, formatar_int
 
 fonte = ui.fonte_atual()
-ui.exigir_atendimentos(fonte)
+ui.exigir_periodo(fonte)
+ini, fim = ui.periodo()
 
 st.caption("Prioriza **equipes** (não pessoas) para apoio e capacitação, pelo menor preenchimento de raça/cor. "
            "Faixas: Baixa (< 50%), Moderada (< 80%), Alta. As faixas são critérios ilustrativos, não metas oficiais.")
 
-eq = dados.equipes(fonte).merge(dados.equipes_por_profissional(fonte), on="codigo_equipe", how="left")
+eq = dados.equipes(fonte, ini, fim).merge(dados.equipes_por_profissional(fonte, ini, fim), on="codigo_equipe", how="left")
 
 base = filtros.cascata(eq, [("Distrito", "distrito"), ("Unidade", "unidade"), ("Equipe", "nome_equipe")], "eqp")
 with st.container(horizontal=True, vertical_alignment="bottom"):
@@ -20,6 +21,11 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
                              help="Equipes com menos atendimentos têm taxas instáveis e ficam fora do ranking.")
 
 visivel = base[base["total_atendimentos"] >= minimo]       # respeita distrito, unidade, equipe e o mínimo
+if visivel.empty:
+    st.info(f"Nenhuma equipe tem {minimo} atendimentos ou mais com estes filtros. Diminua o **mínimo de atendimentos** ou amplie o período "
+            "na barra lateral (em períodos curtos, cada equipe tem poucos atendimentos).",
+            icon=":material/filter_alt_off:", title="Sem equipes para mostrar")
+    st.stop()
 sel = visivel[visivel["faixa_raca_cor"].isin(faixas)] if faixas else visivel
 sel = sel.sort_values(["completude_raca_cor_pct", "codigo_equipe"]).reset_index(drop=True)
 
@@ -49,7 +55,7 @@ linhas = evento.selection.rows if evento and evento.selection else []
 if linhas:
     e = sel.iloc[linhas[0]]
     st.subheader(f"Evolução: {e['nome_equipe']} ({e['codigo_equipe']})")
-    mensal = dados.equipe_mensal(fonte, e["codigo_equipe"])
+    mensal = dados.equipe_mensal(fonte, e["codigo_equipe"], ini, fim)
     campos = [("Raça/cor", "perguntou_raca", "atendimentos"), ("Orientação (10+)", "perguntou_orientacao", "atendimentos_10_mais"),
               ("Gênero (10+)", "perguntou_genero", "atendimentos_10_mais")]
     series = [adicionar_taxa(mensal.assign(k=mensal[k], n=mensal[n]), "k", "n").assign(campo=r)[["mes", "campo", "taxa_pct", "n", "taxa_ok"]]
