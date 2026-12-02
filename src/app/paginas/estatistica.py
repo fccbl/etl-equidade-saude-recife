@@ -9,10 +9,12 @@ from src.app.estatistica import N_MINIMO, formatar_dec, formatar_int, opcoes_sem
 fonte = ui.fonte_atual()
 ui.exigir_atendimentos(fonte)
 
-st.caption("Cada ponto das análises é uma **equipe de Saúde da Família** no período escolhido (soma dos meses). "
+st.caption("Cada ponto das análises é uma **equipe de Saúde da Família** no período escolhido acima (soma dos meses). "
            "Todas as medidas são calculadas na hora a partir das consultas ao banco (view `v_atendimentos`).")
 
-base_mes = dados.equipe_mes(fonte)
+ini, fim = ui.filtro_periodo(fonte, "estatistica")
+ui.exigir_periodo(fonte, ini, fim)
+base_mes = dados.equipe_mes(fonte, ini, fim)
 if base_mes.empty:
     st.info("Não há atendimentos de equipes ESF nesta fonte.", icon=":material/info:")
     st.stop()
@@ -22,16 +24,13 @@ meses = sorted(base_mes["mes"].unique())
 with st.container(horizontal=True, vertical_alignment="bottom"):
     chave = st.selectbox("Indicador", list(d.INDICADORES), format_func=lambda k: d.INDICADORES[k][0], key="est_indicador",
                          help="Taxa de pergunta: o campo foi perguntado (Sim ou Não). Orientação e gênero contam só 10 anos ou mais.")
-    if len(meses) > 1:
-        inicio, fim = st.select_slider("Período (mês inicial e final)", options=meses, value=(meses[0], meses[-1]), key="est_periodo")
-    else:
-        inicio = fim = meses[0]
+    inicio, fim_mes = meses[0], meses[-1]       # o periodo vem do filtro da pagina: aqui so os meses que ele traz
     minimo = st.number_input("Mínimo de atendimentos por equipe", min_value=1, max_value=2000, value=N_MINIMO, step=10, key="est_min",
                              help="Equipes com poucos atendimentos têm taxas instáveis e distorcem a variância.")
 
 rotulo, _, denominador = d.INDICADORES[chave]
 col = f"{chave}_pct"
-todas = d.por_equipe(base_mes, inicio, fim)
+todas = d.por_equipe(base_mes, inicio, fim_mes)
 eq = filtros.cascata(todas, [("Distrito", "distrito")], "est")
 eq = eq[eq[denominador] >= minimo].reset_index(drop=True)
 distritos = sorted(eq["distrito"].unique())
@@ -204,7 +203,7 @@ with c6, st.container(border=True):
 # ---------------------------------------------------------------- 7: tendencia temporal
 with st.container(border=True):
     st.markdown(f"**7. Tendência mensal** · {rotulo} entre as equipes (média, mediana e faixa de ± 1 desvio padrão)")
-    serie = d.serie_mensal(mes_filtrado, chave, inicio, fim)
+    serie = d.serie_mensal(mes_filtrado, chave, inicio, fim_mes)
     if serie.empty:
         st.info("Sem meses no período.", icon=":material/info:")
     else:

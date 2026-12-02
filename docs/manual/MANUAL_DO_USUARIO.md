@@ -48,6 +48,9 @@ Para sair, use o botão **Sair** na barra lateral, abaixo do seu e-mail.
 - **Modo técnico:** aparece só para o super administrador.
 - Seu e-mail e perfil, e o botão **Sair**.
 
+### 4.2.1 Filtro de período
+As telas que mostram atendimentos têm, no topo, o filtro **Período dos atendimentos**: **Visão geral**, **Mapas**, **Equidade e qualidade**, **Equipes** e **Estatística** (modo técnico). Escolha a data inicial e a final (inclusive) no calendário ou digitando, ou use os atalhos **Tudo**, **Últimos 90 dias** e **Últimos 30 dias** (contados a partir da data mais recente da fonte). Cada tela tem o seu próprio período, e os limites vêm dos dados da fonte escolhida. O filtro não aparece na fonte Pública, que não tem atendimentos, nem na tela **Risco**, porque o modelo usa o histórico completo e prevê o mês seguinte ao último dado. Dois cuidados: em períodos curtos cada equipe tem poucos atendimentos e muitas taxas aparecem como "n insuficiente"; na tela **Equipes**, diminua o "Mínimo de atendimentos" se o ranking ficar vazio. Se a data inicial ou final cair no meio de um mês, o gráfico mensal mostra esse mês só com os dias escolhidos.
+
 ### 4.3 Como ler as telas
 Cada tela traz um texto curto de **"O que mostra"** e **"Como ler"**. Duas regras valem para todas:
 - Compare locais pela **taxa** (percentual), não pela contagem.

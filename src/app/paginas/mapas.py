@@ -14,6 +14,9 @@ st.caption("Onde estão as unidades e como cada território preenche os campos d
 LEGENDA = {"Baixa": "red", "Moderada": "orange", "Alta": "green", "Sem atendimentos": "gray"}
 visao = st.segmented_control("Ver", ["Por distrito sanitário", "Unidades de saúde"], default="Por distrito sanitário", required=True,
                              key="mapa_visao", label_visibility="collapsed")
+ini, fim = ui.filtro_periodo(fonte, "mapas") if tem_atendimentos else (None, None)     # vale para as duas visoes
+if tem_atendimentos:
+    ui.exigir_periodo(fonte, ini, fim)
 aba_distritos, aba_unidades = st.container(), st.container()
 
 # ---------------------------------------------------------------- por distrito
@@ -24,7 +27,7 @@ with aba_distritos:
         st.info("A fonte pública não tem atendimentos. Escolha **Dados estatísticos** ou **PEC** na barra lateral para ver os indicadores "
                 "por distrito. O mapa das unidades (outra visão) funciona nesta fonte.", icon=":material/info:")
     else:
-        d = dados.equidade_distrital(fonte)
+        d = dados.equidade_distrital(fonte, ini, fim)
         d = d[d["total_atendimentos"] > 0]          # so os distritos que a fonte consegue mostrar (o filtro nao oferece os vazios)
         indicadores = {
             "Completude de raça/cor (%)": ("completude_raca_cor_pct", "{:.1f}%", "Mais escuro = mais atendimentos com raça/cor registrada."),
@@ -67,7 +70,7 @@ with aba_unidades:
         st.caption(f"{formatar_int(fora)} de {formatar_int(dados.territorio(fonte)['unidades'])} unidades não aparecem no mapa: "
                    "o cadastro do CNES não traz coordenada ou traz uma fora do Recife.")
     if tem_atendimentos:
-        eq = dados.equipes(fonte)
+        eq = dados.equipes(fonte, ini, fim)
         eq = eq.assign(raca=eq["completude_raca_cor_pct"] * eq["total_atendimentos"])
         por_un = eq.groupby("cnes_unidade").agg(atendimentos=("total_atendimentos", "sum"), raca=("raca", "sum"),
                                                 equipes_com_dado=("codigo_equipe", "count")).reset_index()

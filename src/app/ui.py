@@ -1,4 +1,6 @@
 """Elementos de interface compartilhados: selo da fonte, bloqueio quando nao ha atendimentos, definicoes."""
+from datetime import date, timedelta
+
 import streamlit as st
 
 from src.app import dados
@@ -31,8 +33,19 @@ h1 { font-size:1.6rem !important; }
 """
 
 
+# O calendario do st.date_input usa o idioma do navegador (navigator.language). O painel e em portugues, entao fixamos pt-BR
+# antes de qualquer calendario ser desenhado (este script vem no inicio da pagina); nomes de mes e dias da semana saem em portugues.
+JS_IDIOMA_PT = """
+if (navigator.language !== 'pt-BR') {
+  Object.defineProperty(navigator, 'language', {get: () => 'pt-BR', configurable: true});
+  Object.defineProperty(navigator, 'languages', {get: () => ['pt-BR', 'pt'], configurable: true});
+}
+"""
+
+
 def estilo() -> None:
     st.html(CSS)
+    st.html(f"<script>{JS_IDIOMA_PT}</script>", unsafe_allow_javascript=True)
 
 
 def legenda(mostra: str, como: str, cuidado: str | None = None) -> None:
@@ -47,6 +60,43 @@ def fonte_atual() -> str:
     """Fonte escolhida na barra lateral. Uma fonte desabilitada (ex.: ?fonte=mock na versao final) cai na padrao."""
     fonte = st.session_state.get("fonte")
     return fonte if fonte in fontes_habilitadas() else fonte_padrao()
+
+
+def filtro_periodo(fonte: str, pagina: str) -> tuple[str | None, str | None]:
+    """Filtro de periodo (datas exatas) da PAGINA: cada tela de atendimentos tem o seu, no ponto onde faz sentido.
+
+    Os limites saem dos dados da fonte. A escolha fica em st.session_state["per_<pagina>"] e na URL; ao trocar de fonte, uma escolha
+    que nao cabe nos limites novos volta para "todo o periodo". Devolve (inicio, fim) em texto ISO para as consultas de dados.py,
+    ou (None, None) quando vale o periodo inteiro, so uma das datas foi escolhida ou a fonte nao tem atendimentos.
+    """
+    limites = dados.intervalo_datas(fonte)
+    if not limites:
+        return None, None
+    ini, fim = limites
+    chave = f"per_{pagina}"
+    atual = st.session_state.get(chave)
+    if not (isinstance(atual, (tuple, list)) and (len(atual) < 2 or ini <= atual[0] <= atual[1] <= fim)):
+        st.session_state[chave] = (ini, fim)
+
+    def _definir(de, ate):
+        st.session_state[chave] = (de, ate)
+
+    with st.container(horizontal=True, vertical_alignment="bottom"):
+        st.date_input("Período dos atendimentos", min_value=ini, max_value=fim, key=chave, format="DD/MM/YYYY", bind="query-params", width=290,
+                      help=f"Datas inicial e final (inclusive). Esta fonte tem atendimentos de {ini:%d/%m/%Y} a {fim:%d/%m/%Y}.")
+        st.button("Tudo", on_click=_definir, args=(ini, fim), key=f"{chave}_tudo", help="Todo o período da fonte.")
+        st.button("Últimos 90 dias", on_click=_definir, args=(max(ini, fim - timedelta(days=89)), fim), key=f"{chave}_90",
+                  help="Contados a partir da data mais recente da fonte.")
+        st.button("Últimos 30 dias", on_click=_definir, args=(max(ini, fim - timedelta(days=29)), fim), key=f"{chave}_30",
+                  help="Contados a partir da data mais recente da fonte.")
+    escolha = st.session_state[chave]
+    if len(escolha) != 2:
+        st.caption(":material/event: Escolha também a data final.")
+        return None, None
+    de, ate = escolha
+    if de <= ini and ate >= fim:
+        return None, None                                       # periodo inteiro: usa as views como sempre
+    return de.isoformat(), ate.isoformat()
 
 
 def selo_da_fonte(fonte: str) -> None:
@@ -82,6 +132,16 @@ def exigir_atendimentos(fonte: str) -> int:
                     icon=":material/upload_file:", title="Sem atendimentos nesta fonte")
         st.stop()
     return n
+
+
+def exigir_periodo(fonte: str, ini: str | None, fim: str | None) -> dict:
+    """Para a pagina se o periodo escolhido nao tem nenhum atendimento (o filtro continua visivel acima). Devolve o resumo do periodo."""
+    r = dados.resumo(fonte, ini, fim)
+    if r["atendimentos"] == 0:
+        st.info("Não há atendimentos no período escolhido. Amplie as datas ou use o atalho **Tudo**.",
+                icon=":material/event_busy:", title="Sem atendimentos no período")
+        st.stop()
+    return r
 
 
 def cabecalho_kpi(rotulo: str, pct: float | None, k: int, n: int, ok: bool) -> None:
