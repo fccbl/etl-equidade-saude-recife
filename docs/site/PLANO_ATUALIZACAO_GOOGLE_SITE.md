@@ -140,6 +140,7 @@ Texto (formato de rascunho; aplicar o padrão da seção 0.1):
 > ## 4. O painel
 > Cada tela responde a uma pergunta:
 > - Visão geral: quantos atendimentos e equipes há, e como cada distrito preenche os campos.
+> - Filtro de período: na barra lateral, o analista escolhe a data inicial e a final (ou os atalhos Tudo, 90 d e 30 d), e todas as telas de atendimentos passam a mostrar só esse período. A tela Risco não muda, porque o modelo usa o histórico completo.
 > - Mapas: o preenchimento por Distrito 1 a 8 e por unidade de saúde.
 > - Equidade e qualidade: a taxa de pergunta de cada campo, a raça/cor registrada em cada distrito ao lado do Censo 2022 e a evolução mensal, inclusive comparando ACS, enfermeiro e médico.
 > - Equipes: o ranking das equipes com menor preenchimento, para priorizar apoio.
@@ -205,7 +206,7 @@ Fatos a conferir antes de publicar: nomes das telas e dos papéis (seção 2 e `
 **Substituir a lista por estes itens (nesta ordem):**
 
 > 1. **Pipeline de dados automatizado.** Extrai CNES, IBGE e Dados Recife, valida antes de aceitar (arquivo vazio, queda brusca de registros ou conteúdo inválido são rejeitados) e carrega no banco **Neon (PostgreSQL)**. A atualização é agendada todo mês, e um alerta semanal avisa se algum dado está defasado.
-> 2. **Painel interativo.** Visão geral, mapas por distrito sanitário (Distrito 1 a 8) e por unidade de saúde, qualidade do cadastro por equipe, estatísticas e risco. O Distrito Sanitário de cada unidade vem do detalhe do CNES, sem cruzamento manual por nome de bairro.
+> 2. **Painel interativo.** Visão geral, mapas por distrito sanitário (Distrito 1 a 8) e por unidade de saúde, qualidade do cadastro por equipe, estatísticas e risco, com filtro de período por datas. O Distrito Sanitário de cada unidade vem do detalhe do CNES, sem cruzamento manual por nome de bairro.
 > 3. **Ranking de equipes por preenchimento.** As equipes com pior índice aparecem como lista de prioridade de capacitação. A unidade de análise é a equipe, nunca a pessoa.
 > 4. **Comparação com o Censo e detecção de inconsistências.** A raça/cor registrada em cada distrito é comparada, em colunas lado a lado, com a população do Censo 2022. Padrões fora do esperado, como concentração anômala de uma categoria, são sinalizados para checagem do cadastro. A evolução mensal permite comparar ACS, enfermeiros e médicos.
 > 5. **Estatística descritiva e inferencial.** Intervalos de confiança, comparação entre grupos, equipes atípicas e correlações entre indicadores, com explicação em linguagem simples ao lado de cada gráfico.
@@ -364,6 +365,8 @@ Os prints são **blocos focados, um por funcionalidade** (não a página inteira
 
 | Tela | Arquivo | Legenda sugerida |
 |---|---|---|
+| Filtro de período | `00a_filtro_de_periodo_barra_lateral.png` | Filtro de período na barra lateral: datas inicial e final e os atalhos Tudo, 90 d e 30 d. Vale para todas as telas. |
+| Filtro de período | `00b_filtro_aplicado_visao_geral.png` | Visão geral com o período dos últimos 90 dias: o período em vigor aparece no topo e os números mudam. |
 | Visão geral | `01a_visao_geral_indicadores_e_distritos.png` | Totais de atendimentos e equipes e o preenchimento de cada distrito. |
 | Visão geral | `01b_visao_geral_territorio.png` | Unidades por distrito sanitário e equipes por tipo (dados reais do CNES). |
 | Mapas | `02a_mapa_por_distrito.png` | Preenchimento por Distrito 1 a 8, com a tabela ao lado. |
@@ -372,10 +375,11 @@ Os prints são **blocos focados, um por funcionalidade** (não a página inteira
 | Equidade e qualidade | `03b_equidade_por_tipo_de_profissional.png` | Quem pergunta mais: ACS, enfermeiro ou médico. |
 | Equidade e qualidade | `03c_equidade_por_distrito_mapa_e_tabela.png` | Taxa por distrito, com intervalo de confiança. |
 | Equidade e qualidade | `03d_equidade_raca_cor_ao_lado_do_censo.png` | Raça/cor registrada em cada distrito, ao lado do Censo 2022. |
-| Equidade e qualidade | `03e_equidade_evolucao_mensal.png` | Evolução mensal de cada campo. |
+| Equidade e qualidade | `03e_equidade_evolucao_mensal.png` | Evolução mensal de cada campo, nos meses do período escolhido. |
 | Equidade e qualidade | `03f_equidade_comparar_profissionais.png` | Evolução mensal comparando ACS, enfermeiro e médico, com a tabela de resumo. |
 | Equipes | `04a_equipes_filtros_e_faixas.png` | Filtros e quantidade de equipes por faixa (baixa, moderada, alta). |
 | Equipes | `04b_equipes_ranking.png` | Ranking das equipes com menor preenchimento, para priorizar apoio. |
+| Equipes | `04c_equipes_com_periodo.png` | O mesmo ranking filtrado por período (últimos 90 dias). |
 | Risco (ML) | `05a_risco_indicadores_do_modelo.png` | Equipes em risco alto no mês previsto e as métricas do modelo, com o aviso de dado sintético. |
 | Risco (ML) | `05b_risco_equipes_a_priorizar.png` | Equipes ordenadas pela probabilidade de baixo preenchimento. |
 | Risco (ML) | `05c_risco_qualidade_do_modelo.png` | Comparação do modelo com as referências simples e o que mais pesa na previsão. |
@@ -449,7 +453,7 @@ O agente deve **parar** e avisar a pessoa em qualquer um destes casos: o menu mu
 
 ## 8. Pendências fora deste plano
 
-- **P1 — Prints do painel:** feito em 01/12/2026. 21 blocos focados em `docs/site/prints/`, geradas com a fonte "Dados estatísticos" (todas com o aviso "Dados SINTÉTICOS" visível, sem e-mails nem endereços). Se o painel mudar, regerar antes de publicar.
+- **P1 — Prints do painel:** feito em 01/12/2026. 24 blocos focados em `docs/site/prints/`, geradas com a fonte "Dados estatísticos" (todas com o aviso "Dados SINTÉTICOS" visível, sem e-mails nem endereços). Se o painel mudar, regerar antes de publicar.
 - **P2 — Revisão pela equipe:** uma pessoa do grupo lê os textos novos antes de publicar (principalmente Machine Learning e SWOT).
 - **P3 — Matriz CSD:** validar com a Secretaria a prioridade entre os públicos e as restrições legais.
 - **P4 — Quando o PEC real for liberado:** reexecutar o pipeline, reavaliar o ML e atualizar as páginas Machine Learning, Dashboards e Cronograma.
