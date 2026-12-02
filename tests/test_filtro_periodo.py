@@ -102,14 +102,12 @@ def test_equipe_mes_e_distribuicoes_respeitam_o_periodo(limites):
     assert 0 < cat_metade < cat_todas
 
 
-# ---------------------------------------------------------------- telas
+# ---------------------------------------------------------------- telas (cada tela tem o seu filtro)
 def abrir(pagina: str, periodo: tuple | None, fonte: str = "mock", **estado) -> AppTest:
     at = AppTest.from_file(str(PAGINAS / pagina), default_timeout=120)
     at.session_state["fonte"] = fonte
-    if periodo is not None:                                   # o que o seletor da barra lateral deixa no estado
-        lim = dados.intervalo_datas(fonte)
-        at.session_state["_periodo_limites"] = lim
-        at.session_state["periodo"] = periodo
+    if periodo is not None:                                   # o que o filtro da propria pagina deixa no estado
+        at.session_state[f"per_{pagina.removesuffix('.py')}"] = periodo
     for k, v in estado.items():
         at.session_state[k] = v
     return at.run()
@@ -119,6 +117,32 @@ def _metrica(at: AppTest, rotulo: str) -> str:
     return next(m.value for m in at.metric if m.label == rotulo)
 
 
+PAGINAS_COM_FILTRO = ["visao_geral.py", "equidade.py", "equipes.py", "estatistica.py", "mapas.py"]
+
+
+@pytest.mark.parametrize("pagina", PAGINAS_COM_FILTRO)
+def test_cada_pagina_de_atendimentos_tem_o_seu_filtro_de_periodo(pagina, limites):
+    at = abrir(pagina, None)
+    assert not at.exception, [e.value for e in at.exception]
+    filtro = [d for d in at.date_input if d.key == f"per_{pagina.removesuffix('.py')}"]
+    assert len(filtro) == 1 and tuple(filtro[0].value) == tuple(limites)         # comeca com o periodo inteiro
+    assert {b.label for b in at.button if b.key.startswith("per_")} >= {"Tudo", "Últimos 90 dias", "Últimos 30 dias"}
+
+
+def test_risco_nao_tem_filtro_de_periodo():
+    at = abrir("risco.py", None)
+    assert not at.exception and not [d for d in at.date_input if d.key.startswith("per_")]
+
+
+def test_a_barra_lateral_nao_tem_filtro_de_periodo(monkeypatch):
+    monkeypatch.setenv("EQUIDADOS_MODO_DEV", "1")
+    at = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "streamlit_app.py"), default_timeout=180)
+    at.session_state["fonte"] = "mock"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert not at.sidebar.date_input
+
+
 def test_visao_geral_atendimentos_mudam_com_o_periodo(limites):
     todos = abrir("visao_geral.py", None)
     metade = abrir("visao_geral.py", (limites[0], _meio(limites)))
@@ -126,35 +150,52 @@ def test_visao_geral_atendimentos_mudam_com_o_periodo(limites):
     n_todos = int(_metrica(todos, "Atendimentos").replace(".", ""))
     n_metade = int(_metrica(metade, "Atendimentos").replace(".", ""))
     assert 0 < n_metade < n_todos
+    assert n_metade == dados.resumo("mock", limites[0].isoformat(), _meio(limites).isoformat())["atendimentos"]
+
+
+def test_mudar_as_datas_no_widget_filtra_a_pagina(limites):
+    at = abrir("equipes.py", None, eqp_min=1)
+    campo = next(d for d in at.date_input if d.key == "per_equipes")
+    campo.set_value((limites[0], _meio(limites))).run()
+    assert not at.exception, [e.value for e in at.exception]
+    soma = sum(int(m.value.replace(".", "")) for m in at.metric if m.label.startswith("Faixa"))
+    todas = abrir("equipes.py", None, eqp_min=1)
+    soma_todas = sum(int(m.value.replace(".", "")) for m in todas.metric if m.label.startswith("Faixa"))
+    assert 0 < soma <= soma_todas
+
+
+def test_botoes_de_atalho_ajustam_as_datas(limites):
+    at = abrir("equidade.py", None)
+    next(b for b in at.button if b.key == "per_equidade_30").click().run()
+    assert tuple(next(d for d in at.date_input if d.key == "per_equidade").value) == (limites[1] - timedelta(days=29), limites[1])
+    next(b for b in at.button if b.key == "per_equidade_tudo").click().run()
+    assert tuple(next(d for d in at.date_input if d.key == "per_equidade").value) == tuple(limites)
 
 
 def test_telas_avisam_quando_o_periodo_nao_tem_atendimentos(limites):
-    # um periodo valido dentro dos limites, mas sem atendimentos, nao existe no mock; simulamos com limites falsos
-    at = AppTest.from_file(str(PAGINAS / "equidade.py"), default_timeout=120)
-    at.session_state["fonte"] = "mock"
-    at.session_state["_periodo_limites"] = (date(1999, 1, 1), date(1999, 12, 31))
-    at.session_state["periodo"] = (date(1999, 1, 1), date(1999, 1, 31))
+    # o mock nao tem um periodo valido sem atendimentos; usamos a funcao de consulta para provar o vazio e a tela com o aviso
+    assert dados.resumo("mock", "1999-01-01", "1999-01-31")["atendimentos"] == 0
+    at = AppTest.from_function(_pagina_com_periodo_vazio, default_timeout=120)
     at.run()
-    assert not at.exception and not at.metric
+    assert not at.exception, [e.value for e in at.exception]
     assert "período" in at.info[0].body.lower()
 
 
-@pytest.mark.parametrize("pagina", ["equidade.py", "equipes.py", "estatistica.py", "mapas.py", "visao_geral.py", "risco.py"])
+def _pagina_com_periodo_vazio():
+    from src.app import ui
+    ui.exigir_periodo("mock", "1999-01-01", "1999-01-31")
+
+
+@pytest.mark.parametrize("pagina", PAGINAS_COM_FILTRO + ["risco.py"])
 def test_paginas_rodam_com_periodo_parcial(pagina, limites):
     at = abrir(pagina, (limites[0], _meio(limites)))
     assert not at.exception, [e.value for e in at.exception]
 
 
-def test_equipes_do_periodo_somam_menos_que_o_total(limites):
-    todas = abrir("equipes.py", None, eqp_min=1, eqp_faixas=["Baixa", "Moderada", "Alta"])
-    parte = abrir("equipes.py", (limites[0], _meio(limites)), eqp_min=1, eqp_faixas=["Baixa", "Moderada", "Alta"])
-    soma = lambda at: sum(int(m.value.replace(".", "")) for m in at.metric if m.label.startswith("Faixa"))
-    assert 0 < soma(parte) <= soma(todas)
-
-
-def test_risco_avisa_que_o_periodo_nao_se_aplica_ao_modelo(limites):
-    at = abrir("risco.py", (limites[0], _meio(limites)))
-    assert any("não se aplica ao modelo" in c.value for c in at.caption)
+def test_equipes_com_periodo_curto_explica_quando_ninguem_atinge_o_minimo(limites):
+    ultimos = (limites[1] - timedelta(days=29), limites[1])
+    at = abrir("equipes.py", ultimos)                           # minimo padrao de 30 atendimentos por equipe
+    assert not at.exception and any("Nenhuma equipe tem" in i.body for i in at.info)
 
 
 def test_equidade_comparar_profissionais_respeita_o_periodo(limites):
@@ -162,68 +203,37 @@ def test_equidade_comparar_profissionais_respeita_o_periodo(limites):
     assert not at.exception, [e.value for e in at.exception]
 
 
-# ---------------------------------------------------------------- funcoes de ui (sem banco para as escolhas)
-def _periodo_com(limites, escolha):
-    """Roda ui.periodo() dentro de uma execucao do Streamlit, com o estado que o seletor da barra lateral deixaria."""
+def test_filtro_na_fonte_sem_atendimentos_nao_aparece():
+    for pagina in ("visao_geral.py", "mapas.py"):
+        at = abrir(pagina, None, fonte="api")
+        assert not at.exception and not [d for d in at.date_input if d.key.startswith("per_")]
+
+
+# ---------------------------------------------------------------- o que o filtro devolve para as consultas
+def _filtro_com(limites, escolha):
+    """Roda ui.filtro_periodo dentro de uma execucao do Streamlit, com o estado que o widget deixaria."""
     def app():
         import streamlit as st
 
         from src.app import ui
-        st.session_state["resultado"] = ui.periodo()
-    at = AppTest.from_function(app)
-    at.session_state["_periodo_limites"] = limites
-    at.session_state["periodo"] = escolha
+        st.session_state["resultado"] = ui.filtro_periodo("mock", "teste")
+    at = AppTest.from_function(app, default_timeout=120)
+    at.session_state["per_teste"] = escolha
     return at.run().session_state["resultado"]
 
 
-def test_periodo_devolve_none_quando_vale_o_periodo_inteiro(limites):
-    assert _periodo_com(limites, limites) == (None, None)
+def test_filtro_devolve_none_quando_vale_o_periodo_inteiro(limites):
+    assert _filtro_com(limites, limites) == (None, None)
 
 
-def test_periodo_devolve_as_datas_em_texto_iso(limites):
+def test_filtro_devolve_as_datas_em_texto_iso(limites):
     meio = _meio(limites)
-    assert _periodo_com(limites, (limites[0], meio)) == (limites[0].isoformat(), meio.isoformat())
+    assert _filtro_com(limites, (limites[0], meio)) == (limites[0].isoformat(), meio.isoformat())
 
 
-def test_periodo_incompleto_nao_filtra(limites):
-    assert _periodo_com(limites, (limites[0],)) == (None, None)          # so a data inicial escolhida (usuario ainda clicando)
+def test_filtro_incompleto_nao_filtra(limites):
+    assert _filtro_com(limites, (limites[0],)) == (None, None)           # so a data inicial escolhida (usuario ainda clicando)
 
 
-# ---------------------------------------------------------------- o app inteiro (seletor da barra lateral)
-RAIZ = Path(__file__).resolve().parents[1]
-
-
-def _app_inteiro(monkeypatch) -> AppTest:
-    monkeypatch.setenv("EQUIDADOS_MODO_DEV", "1")
-    at = AppTest.from_file(str(RAIZ / "streamlit_app.py"), default_timeout=180)
-    at.session_state["fonte"] = "mock"
-    return at.run()
-
-
-def test_seletor_de_periodo_existe_na_barra_lateral_e_filtra_as_paginas(monkeypatch, limites):
-    at = _app_inteiro(monkeypatch)
-    assert not at.exception, [e.value for e in at.exception]
-    seletor = next(d for d in at.sidebar.date_input if d.key == "periodo")
-    assert tuple(seletor.value) == tuple(limites)                          # comeca com o periodo inteiro
-    meio = _meio(limites)
-    seletor.set_value((limites[0], meio)).run()
-    assert not at.exception, [e.value for e in at.exception]
-    assert any(f"{limites[0]:%d/%m/%Y} a {meio:%d/%m/%Y}" in c.value for c in at.caption)       # selo mostra o periodo
-    n = int(next(m.value for m in at.metric if m.label == "Atendimentos").replace(".", ""))
-    assert n == dados.resumo("mock", limites[0].isoformat(), meio.isoformat())["atendimentos"]
-
-
-def test_botoes_de_atalho_ajustam_as_datas(monkeypatch, limites):
-    at = _app_inteiro(monkeypatch)
-    next(b for b in at.sidebar.button if b.key == "periodo_30").click().run()
-    seletor = next(d for d in at.sidebar.date_input if d.key == "periodo")
-    assert tuple(seletor.value) == (limites[1] - timedelta(days=29), limites[1])
-    next(b for b in at.sidebar.button if b.key == "periodo_tudo").click().run()
-    assert tuple(next(d for d in at.sidebar.date_input if d.key == "periodo").value) == tuple(limites)
-
-
-def test_trocar_para_fonte_sem_atendimentos_esconde_o_seletor(monkeypatch):
-    at = _app_inteiro(monkeypatch)
-    at.session_state["fonte"] = "api"
-    at.run()
-    assert not [d for d in at.sidebar.date_input if d.key == "periodo"]
+def test_escolha_fora_dos_limites_volta_para_o_periodo_inteiro(limites):
+    assert _filtro_com(limites, (date(1990, 1, 1), date(1990, 2, 1))) == (None, None)       # ex.: sobrou de outra fonte

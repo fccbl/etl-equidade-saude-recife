@@ -8,15 +8,15 @@ from src.app.mapas import FAIXA_COR, faixa, mapa_distritos, mapa_unidades
 
 fonte = ui.fonte_atual()
 tem_atendimentos = dados.total_atendimentos(fonte) > 0
-if tem_atendimentos:
-    ui.exigir_periodo(fonte)                 # para a pagina se o periodo escolhido nao tem atendimentos
-ini, fim = ui.periodo()
 
 st.caption("Onde estão as unidades e como cada território preenche os campos de equidade. Escolha um filtro e o mapa "
            "**apaga o resto e aproxima do que foi escolhido**. Passe o mouse sobre o mapa para ver os valores.")
 LEGENDA = {"Baixa": "red", "Moderada": "orange", "Alta": "green", "Sem atendimentos": "gray"}
 visao = st.segmented_control("Ver", ["Por distrito sanitário", "Unidades de saúde"], default="Por distrito sanitário", required=True,
                              key="mapa_visao", label_visibility="collapsed")
+ini, fim = ui.filtro_periodo(fonte, "mapas") if tem_atendimentos else (None, None)     # vale para as duas visoes
+if tem_atendimentos:
+    ui.exigir_periodo(fonte, ini, fim)
 aba_distritos, aba_unidades = st.container(), st.container()
 
 # ---------------------------------------------------------------- por distrito

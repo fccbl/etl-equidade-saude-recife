@@ -7,9 +7,10 @@ from src.app.estatistica import adicionar_taxa, comparar_profissionais, formatar
 from src.app.mapas import mapa_distritos
 
 fonte = ui.fonte_atual()
-r = ui.exigir_periodo(fonte)                # resumo do periodo escolhido na barra lateral (para a pagina se estiver vazio)
-ini, fim = ui.periodo()
+ui.exigir_atendimentos(fonte)
 st.caption(ui.DEFINICOES)
+ini, fim = ui.filtro_periodo(fonte, "equidade")        # vale para todos os blocos desta pagina
+r = ui.exigir_periodo(fonte, ini, fim)                  # resumo do periodo (para a pagina se estiver vazio)
 
 # ---------------------------------------------------------------- KPIs
 campos = [("Raça/cor", "perguntou_raca", "atendimentos"), ("Deficiência", "perguntou_deficiencia", "atendimentos"),
@@ -144,7 +145,7 @@ else:
     ev = dados.evolucao_mensal(fonte, None if prof_sel == "Todos" else prof_sel, ini, fim)
     todos_meses = ev["mes"].tolist()
 inicio, fim_mes = todos_meses[0], todos_meses[-1]       # o periodo vem do filtro global (barra lateral)
-st.caption(f":material/event: Meses do filtro de período da barra lateral ({(ui.texto_periodo() or '').replace('período: ', '')}). "
+st.caption(":material/event: Meses do período escolhido no topo da página. "
            "Se a data inicial ou final cair no meio de um mês, esse mês aparece só com os dias escolhidos.")
 
 if modo == "Comparar profissionais":

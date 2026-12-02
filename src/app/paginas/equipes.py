@@ -6,12 +6,13 @@ from src.app import dados, exportar, filtros, ui
 from src.app.estatistica import N_MINIMO, adicionar_taxa, formatar_int
 
 fonte = ui.fonte_atual()
-ui.exigir_periodo(fonte)
-ini, fim = ui.periodo()
+ui.exigir_atendimentos(fonte)
 
 st.caption("Prioriza **equipes** (não pessoas) para apoio e capacitação, pelo menor preenchimento de raça/cor. "
            "Faixas: Baixa (< 50%), Moderada (< 80%), Alta. As faixas são critérios ilustrativos, não metas oficiais.")
 
+ini, fim = ui.filtro_periodo(fonte, "equipes")
+ui.exigir_periodo(fonte, ini, fim)
 eq = dados.equipes(fonte, ini, fim).merge(dados.equipes_por_profissional(fonte, ini, fim), on="codigo_equipe", how="left")
 
 base = filtros.cascata(eq, [("Distrito", "distrito"), ("Unidade", "unidade"), ("Equipe", "nome_equipe")], "eqp")

@@ -33,8 +33,19 @@ h1 { font-size:1.6rem !important; }
 """
 
 
+# O calendario do st.date_input usa o idioma do navegador (navigator.language). O painel e em portugues, entao fixamos pt-BR
+# antes de qualquer calendario ser desenhado (este script vem no inicio da pagina); nomes de mes e dias da semana saem em portugues.
+JS_IDIOMA_PT = """
+if (navigator.language !== 'pt-BR') {
+  Object.defineProperty(navigator, 'language', {get: () => 'pt-BR', configurable: true});
+  Object.defineProperty(navigator, 'languages', {get: () => ['pt-BR', 'pt'], configurable: true});
+}
+"""
+
+
 def estilo() -> None:
     st.html(CSS)
+    st.html(f"<script>{JS_IDIOMA_PT}</script>", unsafe_allow_javascript=True)
 
 
 def legenda(mostra: str, como: str, cuidado: str | None = None) -> None:
@@ -51,59 +62,41 @@ def fonte_atual() -> str:
     return fonte if fonte in fontes_habilitadas() else fonte_padrao()
 
 
-def seletor_periodo(fonte: str) -> None:
-    """Filtro de periodo (datas exatas) na barra lateral, valido para todas as telas de atendimentos.
+def filtro_periodo(fonte: str, pagina: str) -> tuple[str | None, str | None]:
+    """Filtro de periodo (datas exatas) da PAGINA: cada tela de atendimentos tem o seu, no ponto onde faz sentido.
 
-    Os limites saem dos dados da fonte. A escolha fica em st.session_state["periodo"] e na URL; ao trocar de fonte, uma escolha que
-    nao cabe nos limites novos volta para "todo o periodo". Fonte sem atendimentos (ex.: a publica) nao mostra o filtro.
+    Os limites saem dos dados da fonte. A escolha fica em st.session_state["per_<pagina>"] e na URL; ao trocar de fonte, uma escolha
+    que nao cabe nos limites novos volta para "todo o periodo". Devolve (inicio, fim) em texto ISO para as consultas de dados.py,
+    ou (None, None) quando vale o periodo inteiro, so uma das datas foi escolhida ou a fonte nao tem atendimentos.
     """
     limites = dados.intervalo_datas(fonte)
     if not limites:
-        st.session_state.pop("_periodo_limites", None)
-        return
+        return None, None
     ini, fim = limites
-    st.session_state["_periodo_limites"] = (ini, fim)
-    atual = st.session_state.get("periodo")
-    escolha_valida = isinstance(atual, (tuple, list)) and (len(atual) < 2 or (ini <= atual[0] <= atual[1] <= fim))
-    if not escolha_valida:
-        st.session_state["periodo"] = (ini, fim)
+    chave = f"per_{pagina}"
+    atual = st.session_state.get(chave)
+    if not (isinstance(atual, (tuple, list)) and (len(atual) < 2 or ini <= atual[0] <= atual[1] <= fim)):
+        st.session_state[chave] = (ini, fim)
 
     def _definir(de, ate):
-        st.session_state["periodo"] = (de, ate)
+        st.session_state[chave] = (de, ate)
 
-    st.date_input("Período dos atendimentos", min_value=ini, max_value=fim, key="periodo", format="DD/MM/YYYY", bind="query-params",
-                  help=f"Vale para todas as telas. A fonte tem atendimentos de {ini:%d/%m/%Y} a {fim:%d/%m/%Y}. "
-                       "Escolha a data inicial e a final (inclusive).")
-    c1, c2, c3 = st.columns(3, gap="small")
-    c1.button("Tudo", on_click=_definir, args=(ini, fim), key="periodo_tudo", width="stretch", help="Todo o período da fonte.")
-    c2.button("90 d", on_click=_definir, args=(max(ini, fim - timedelta(days=89)), fim), key="periodo_90", width="stretch",
-              help="Últimos 90 dias com atendimento (contados a partir da data mais recente da fonte).")
-    c3.button("30 d", on_click=_definir, args=(max(ini, fim - timedelta(days=29)), fim), key="periodo_30", width="stretch",
-              help="Últimos 30 dias com atendimento (contados a partir da data mais recente da fonte).")
-
-
-def periodo() -> tuple[str | None, str | None]:
-    """(inicio, fim) em texto ISO para as consultas de dados.py; (None, None) quando vale o periodo inteiro ou ha so uma das datas."""
-    limites = st.session_state.get("_periodo_limites")
-    escolha = st.session_state.get("periodo")
-    if not limites or not isinstance(escolha, (tuple, list)) or len(escolha) != 2:
+    with st.container(horizontal=True, vertical_alignment="bottom"):
+        st.date_input("Período dos atendimentos", min_value=ini, max_value=fim, key=chave, format="DD/MM/YYYY", bind="query-params", width=290,
+                      help=f"Datas inicial e final (inclusive). Esta fonte tem atendimentos de {ini:%d/%m/%Y} a {fim:%d/%m/%Y}.")
+        st.button("Tudo", on_click=_definir, args=(ini, fim), key=f"{chave}_tudo", help="Todo o período da fonte.")
+        st.button("Últimos 90 dias", on_click=_definir, args=(max(ini, fim - timedelta(days=89)), fim), key=f"{chave}_90",
+                  help="Contados a partir da data mais recente da fonte.")
+        st.button("Últimos 30 dias", on_click=_definir, args=(max(ini, fim - timedelta(days=29)), fim), key=f"{chave}_30",
+                  help="Contados a partir da data mais recente da fonte.")
+    escolha = st.session_state[chave]
+    if len(escolha) != 2:
+        st.caption(":material/event: Escolha também a data final.")
         return None, None
-    ini, fim = escolha
-    if ini <= limites[0] and fim >= limites[1]:
+    de, ate = escolha
+    if de <= ini and ate >= fim:
         return None, None                                       # periodo inteiro: usa as views como sempre
-    return ini.isoformat(), fim.isoformat()
-
-
-def texto_periodo() -> str | None:
-    """Frase curta com o periodo em vigor, para o selo e para legendas. None se a fonte nao tem atendimentos."""
-    limites = st.session_state.get("_periodo_limites")
-    if not limites:
-        return None
-    ini, fim = periodo()
-    if ini is None:
-        return f"período: todo o histórico ({limites[0]:%d/%m/%Y} a {limites[1]:%d/%m/%Y})"
-    de, ate = date.fromisoformat(ini), date.fromisoformat(fim)
-    return f"período: {de:%d/%m/%Y} a {ate:%d/%m/%Y}"
+    return de.isoformat(), ate.isoformat()
 
 
 def selo_da_fonte(fonte: str) -> None:
@@ -119,8 +112,6 @@ def selo_da_fonte(fonte: str) -> None:
         partes.append(meta["referencia"])
     if meta.get("cenario") and st.session_state.get("tecnico"):       # detalhe de gerador so no modo tecnico
         partes.append(f"cenário **{meta['cenario']}**, semente {meta['semente']}")
-    if texto_periodo():
-        partes.append(texto_periodo())
     st.caption(" · ".join(partes))
     alerta = frescor.resumo_alerta(dados.atualizacoes())
     if alerta:
@@ -143,12 +134,11 @@ def exigir_atendimentos(fonte: str) -> int:
     return n
 
 
-def exigir_periodo(fonte: str) -> dict:
-    """Como exigir_atendimentos, e ainda para a pagina se o periodo escolhido nao tem nenhum atendimento. Devolve o resumo do periodo."""
-    exigir_atendimentos(fonte)
-    r = dados.resumo(fonte, *periodo())
+def exigir_periodo(fonte: str, ini: str | None, fim: str | None) -> dict:
+    """Para a pagina se o periodo escolhido nao tem nenhum atendimento (o filtro continua visivel acima). Devolve o resumo do periodo."""
+    r = dados.resumo(fonte, ini, fim)
     if r["atendimentos"] == 0:
-        st.info("Não há atendimentos no período escolhido. Amplie as datas na barra lateral ou use o atalho **Tudo**.",
+        st.info("Não há atendimentos no período escolhido. Amplie as datas ou use o atalho **Tudo**.",
                 icon=":material/event_busy:", title="Sem atendimentos no período")
         st.stop()
     return r

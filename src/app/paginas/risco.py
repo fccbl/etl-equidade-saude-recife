@@ -7,9 +7,6 @@ from src.app.estatistica import formatar_dec, formatar_int
 
 fonte = ui.fonte_atual()
 ui.exigir_atendimentos(fonte)
-if ui.periodo()[0] is not None:
-    st.caption(":material/info: O período escolhido na barra lateral **não se aplica ao modelo**: ele é treinado com o histórico completo "
-               "e prevê o mês seguinte ao último dado.")
 
 ex = dados.ml_execucao(fonte)
 if ex is None:

@@ -12,9 +12,10 @@ def _pct(k, n):
 
 
 if dados.total_atendimentos(fonte) > 0:
-    r = dados.resumo(fonte, *ui.periodo())
+    ini, fim = ui.filtro_periodo(fonte, "visao_geral")
+    r = dados.resumo(fonte, ini, fim)
     if r["atendimentos"] == 0:
-        st.info("Não há atendimentos no período escolhido. Amplie as datas na barra lateral ou use o atalho **Tudo**.",
+        st.info("Não há atendimentos no período escolhido. Amplie as datas ou use o atalho **Tudo**.",
                 icon=":material/event_busy:", title="Sem atendimentos no período")
     else:
         with st.container(horizontal=True):
@@ -25,7 +26,7 @@ if dados.total_atendimentos(fonte) > 0:
             st.metric("Equipes · Unidades", f"{formatar_int(t['esf_ativas'])} · {formatar_int(t['unidades'])}", border=True,
                       help="Equipes de Saúde da Família ativas e unidades de saúde do Recife (CNES).")
         st.subheader("Preenchimento por distrito sanitário")
-        pd_ = dados.por_distrito(fonte, *ui.periodo()).assign(
+        pd_ = dados.por_distrito(fonte, ini, fim).assign(
             raca=lambda d: 100 * d["perguntou_raca"] / d["atendimentos"], defi=lambda d: 100 * d["perguntou_deficiencia"] / d["atendimentos"])
         st.dataframe(pd_[["distrito", "atendimentos", "raca", "defi"]].rename(columns={
             "distrito": "Distrito", "atendimentos": "Atendimentos", "raca": "Raça/cor", "defi": "Deficiência"}),
