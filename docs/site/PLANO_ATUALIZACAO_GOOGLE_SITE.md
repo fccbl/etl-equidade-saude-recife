@@ -140,7 +140,7 @@ Texto (formato de rascunho; aplicar o padrão da seção 0.1):
 > ## 4. O painel
 > Cada tela responde a uma pergunta:
 > - Visão geral: quantos atendimentos e equipes há, e como cada distrito preenche os campos.
-> - Filtro de período: na barra lateral, o analista escolhe a data inicial e a final (ou os atalhos Tudo, 90 d e 30 d), e todas as telas de atendimentos passam a mostrar só esse período. A tela Risco não muda, porque o modelo usa o histórico completo.
+> - Filtro de período: no topo de cada tela de atendimentos (Visão geral, Mapas, Equidade e qualidade, Equipes e Estatística), o analista escolhe a data inicial e a final, no calendário em português ou pelos atalhos Tudo, Últimos 90 dias e Últimos 30 dias. Cada tela tem o seu próprio período. A tela Risco não tem esse filtro, porque o modelo usa o histórico completo.
 > - Mapas: o preenchimento por Distrito 1 a 8 e por unidade de saúde.
 > - Equidade e qualidade: a taxa de pergunta de cada campo, a raça/cor registrada em cada distrito ao lado do Censo 2022 e a evolução mensal, inclusive comparando ACS, enfermeiro e médico.
 > - Equipes: o ranking das equipes com menor preenchimento, para priorizar apoio.
@@ -361,12 +361,12 @@ Manter os 4 blocos de texto existentes (continuam válidos). Acrescentar, depois
 
 Os prints são **blocos focados, um por funcionalidade** (não a página inteira), para facilitar o entendimento. Estão em `docs/site/prints/`, sem a barra lateral, cada um com o rótulo "Dados sintéticos" no rodapé da própria imagem. A pessoa responsável envia os arquivos ao Google Sites (Inserir > Imagens > Enviar).
 
-**Como montar a página:** um subtítulo por tela do painel, uma frase de 1 a 2 linhas dizendo para que serve, e os blocos daquela tela logo abaixo, cada um com uma legenda curta (a coluna "Legenda sugerida"). Mesma largura e posição das imagens já usadas no site (ver seção 0.1).
+**Como montar a página:** comece pelo bloco "Filtro de período" (00a e 00b) e explique que cada tela tem o seu filtro. Depois, um subtítulo por tela do painel, uma frase de 1 a 2 linhas dizendo para que serve, e os blocos daquela tela logo abaixo, cada um com uma legenda curta (a coluna "Legenda sugerida"). Mesma largura e posição das imagens já usadas no site (ver seção 0.1).
 
 | Tela | Arquivo | Legenda sugerida |
 |---|---|---|
-| Filtro de período | `00a_filtro_de_periodo_barra_lateral.png` | Filtro de período na barra lateral: datas inicial e final e os atalhos Tudo, 90 d e 30 d. Vale para todas as telas. |
-| Filtro de período | `00b_filtro_aplicado_visao_geral.png` | Visão geral com o período dos últimos 90 dias: o período em vigor aparece no topo e os números mudam. |
+| Filtro de período | `00a_filtro_de_periodo_calendario.png` | Filtro de período no topo da tela, com o calendário em português: data inicial e final e os atalhos Tudo, Últimos 90 dias e Últimos 30 dias. Cada tela de atendimentos tem o seu. |
+| Filtro de período | `00b_filtro_aplicado_visao_geral.png` | Visão geral com os últimos 90 dias escolhidos: os números mudam conforme o período. |
 | Visão geral | `01a_visao_geral_indicadores_e_distritos.png` | Totais de atendimentos e equipes e o preenchimento de cada distrito. |
 | Visão geral | `01b_visao_geral_territorio.png` | Unidades por distrito sanitário e equipes por tipo (dados reais do CNES). |
 | Mapas | `02a_mapa_por_distrito.png` | Preenchimento por Distrito 1 a 8, com a tabela ao lado. |
@@ -379,7 +379,7 @@ Os prints são **blocos focados, um por funcionalidade** (não a página inteira
 | Equidade e qualidade | `03f_equidade_comparar_profissionais.png` | Evolução mensal comparando ACS, enfermeiro e médico, com a tabela de resumo. |
 | Equipes | `04a_equipes_filtros_e_faixas.png` | Filtros e quantidade de equipes por faixa (baixa, moderada, alta). |
 | Equipes | `04b_equipes_ranking.png` | Ranking das equipes com menor preenchimento, para priorizar apoio. |
-| Equipes | `04c_equipes_com_periodo.png` | O mesmo ranking filtrado por período (últimos 90 dias). |
+| Equipes | `04c_equipes_com_periodo.png` | As Equipes com o período dos últimos 90 dias aplicado. |
 | Risco (ML) | `05a_risco_indicadores_do_modelo.png` | Equipes em risco alto no mês previsto e as métricas do modelo, com o aviso de dado sintético. |
 | Risco (ML) | `05b_risco_equipes_a_priorizar.png` | Equipes ordenadas pela probabilidade de baixo preenchimento. |
 | Risco (ML) | `05c_risco_qualidade_do_modelo.png` | Comparação do modelo com as referências simples e o que mais pesa na previsão. |
