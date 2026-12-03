@@ -1,8 +1,35 @@
 # Atualização final do Google Site (um arquivo só)
 
-Este é o **único arquivo** a seguir para atualizar o Google Site do EquiDados. Ele reúne tudo o que faltava: equipe, nuvem, PNS, Mapa de Empatia, Benchmarking e as páginas dos quatro temas (Machine Learning, Inferência Estatística, Banco de Dados e Cloud), com o texto pronto e os prints de cada uma. Os arquivos anteriores de pendências e de temas foram incorporados aqui e removidos.
+Este é o **único arquivo** a seguir para terminar a atualização do Google Site do EquiDados. Ele lista **só o que ainda falta**: a explicação do Machine Learning na prática, as páginas dos temas Inferência Estatística, Banco de Dados e Cloud, e duas conferências do grupo (Mapa de Empatia e Benchmarking). O texto está pronto e os prints estão indicados.
 
-Base: leitura das 17 páginas do site em 03/12/2026. Já estão corretos no site, **não mexer**: nuvem concluída na Fase 5, "mais de 390 testes automáticos" e a Fase 2 com 4 wireframes.
+## O que já está no site (conferido em 03/12/2026, **não mexer**)
+
+Releitura das 16 páginas abertas do site, todas com acesso normal:
+
+| Já feito | Onde |
+|---|---|
+| Lucas Barreto Rodrigues de Barros e Pedro Soares Pereira como "Cloud e Infraestrutura" | Equipe |
+| Fase 5 com a publicação em nuvem concluída e os dois como responsáveis | Ciclo de Vida do projeto |
+| Fonte "PNS 2019" e frase sobre pessoas lésbicas, gays e bissexuais | A aplicação completa |
+| Seção "Onde o sistema roda" (Render, Neon, GitHub e Docker) | A aplicação completa |
+| PNS 2019 na parte de Estatística (área técnica) | Dashboards |
+| Parâmetros da PNS: 2,5% de LGB no Recife, 1,1% "não sabe", 2,3% "recusou" e 0,1% "outra" | Machine Learning, "Sobre os dados" |
+| Texto sobre a documentação técnica de cada área no repositório | Links |
+| "Mais de 390 testes automáticos" e nuvem concluída | Ciclo de Vida, Cronograma, SWOT |
+
+## O que falta
+
+| Passo | Página | O que fazer |
+|---|---|---|
+| A1 | Sobre o Projeto > A aplicação completa | Uma frase de ligação para as páginas novas |
+| A2 | Machine Learning | Quadro "Em resumo" e seção "Como o ML funciona na prática" (9 prints) |
+| A3 | Mapa de Empatia e Personas | Conferência do grupo |
+| A4 | Benchmarking | Conferência do grupo |
+| B1 | **Nova:** Inferência Estatística | Criar a página, com 4 prints |
+| B2 | **Nova:** Banco de Dados | Criar a página, com 3 prints |
+| B3 | **Nova:** Cloud | Criar a página, com 1 diagrama |
+
+**Posição das páginas novas no menu:** logo depois de Machine Learning. O menu atual é: Sobre o Projeto (com 4 subpáginas) · Wireframes · Dashboards · Ciclo de Vida do projeto · Matriz CSD · Machine Learning · Benchmarking · Analise SWOT · Mapa de Empatia e Personas · Cronograma do Projeto · Equipe · Links. Depois de aplicar, fica: `... Matriz CSD · Machine Learning · Inferência Estatística · Banco de Dados · Cloud · Benchmarking ...`
 
 ## Regras (valem para tudo)
 
@@ -21,75 +48,22 @@ Base: leitura das 17 páginas do site em 03/12/2026. Já estão corretos no site
 1. Fazer o backup: **Duplicar site** (nome `equidados-BACKUP-03-12-2026`).
 2. Anotar a versão atual no **Histórico de versões**.
 
-## Ordem de execução
-
-| Passo | Página | O que fazer |
-|---|---|---|
-| A1 | Equipe | Incluir Lucas e Pedro |
-| A2 | Ciclo de Vida do projeto (Fase 5) | Detalhar a nuvem e citar os responsáveis |
-| A3 | Sobre o Projeto > A aplicação completa | PNS na parte de dados e frase de ligação |
-| A4 | Machine Learning | PNS e população LGBTQ em "Sobre os dados" |
-| A5 | Machine Learning | Quadro "Em resumo" e seção "Como o ML funciona na prática" (9 prints) |
-| A6 | Dashboards | PNS na parte de Estatística |
-| A7 | Mapa de Empatia e Personas | Conferir e atualizar com os usuários do sistema |
-| A8 | Benchmarking | Conferir as referências |
-| A9 | Links | Opcional: texto sobre os READMEs |
-| B1 | **Nova:** Inferência Estatística | Criar a página, com 4 prints |
-| B2 | **Nova:** Banco de Dados | Criar a página, com 3 prints |
-| B3 | **Nova:** Cloud | Criar a página, com 1 diagrama |
-
-**Posição das páginas novas no menu:** logo depois de Machine Learning, nesta ordem: `... Matriz CSD · Machine Learning · Inferência Estatística · Banco de Dados · Cloud · Benchmarking ...`
-
 ---
 
 # Parte A. Páginas que já existem
 
-## A1. Equipe
-- **Onde:** página **Equipe**.
-- **Situação hoje:** estão listados Anna Clara F. (Gerente de Projeto/UX), Fabiana Lima (Engenheira de Dados/QA), José Bruno (Desenvolvedor), Felipe Saraiva (UX/UI) e Rodrigo A. (Desenvolvedor).
-- **Ação:** acrescentar **dois cartões ou linhas**, iguais aos dos outros membros, com:
-  - **Lucas Barreto Rodrigues de Barros**, papel: **Cloud e Infraestrutura**
-  - **Pedro Soares Pereira**, papel: **Cloud e Infraestrutura**
-- **Decisão do grupo (03/12/2026):** os dois entram como **Cloud e Infraestrutura** (responsáveis pela parte de nuvem). Usar exatamente esse papel.
-- **Contatos:** copiar o formato dos outros cartões. Se não houver contato institucional dos dois, deixar sem contato.
-- **Conferir:** a página mostra 7 pessoas, na mesma ordem e no mesmo estilo.
-
-## A2. Ciclo de Vida do projeto, Fase 5
-- **Onde:** `/ciclo-de-vida-do-projeto`, Fase 5 (Entrega).
-- **Situação hoje:** "Publicação em nuvem (Render): concluída, com acesso restrito a pessoas autorizadas." Está correto, mas curto.
-- **Ação:** trocar o item por:
-
-> **Publicação em nuvem: concluída.** Painel, API, site do cliente e MLflow no Render, banco de dados no Neon e testes automáticos e rotinas mensais no GitHub, com acesso restrito a pessoas autorizadas. **Responsáveis: Lucas Barreto Rodrigues de Barros e Pedro Soares Pereira (Cloud e Infraestrutura).**
-
-- **Atenção:** os nomes e o papel devem ser iguais aos da página Equipe (A1).
-- **Conferir:** a Fase 5 continua com os itens de documentação e a pendência "o cliente ainda não liberou o PEC/e-SUS real".
-
-## A3. Sobre o Projeto > A aplicação completa
-- **Onde:** `/sobre-o-projeto/a-aplicação-completa`, seção que descreve as fontes de dados (Pública, Dados estatísticos e PEC).
-- **Situação hoje:** a PNS não aparece em nenhuma página do site.
-- **Ação:** no item **Dados estatísticos**, acrescentar ao final:
-
-> Os atendimentos sintéticos seguem as proporções do Censo 2022 e da Pesquisa Nacional de Saúde (PNS 2019), do IBGE. A PNS traz, por exemplo, a proporção de pessoas lésbicas, gays e bissexuais, que o Censo não informa.
-
-- **Link opcional:** transformar "Pesquisa Nacional de Saúde (PNS 2019)" em link para `https://www.ibge.gov.br/estatisticas/sociais/saude/9160-pesquisa-nacional-de-saude.html`.
-- **Frase de ligação (na mesma página, depois da seção "Como foi entregue"):** acrescentar, no lugar de qualquer texto longo sobre nuvem, uma frase curta:
+## A1. Sobre o Projeto > A aplicação completa: frase de ligação
+- **Onde:** `/sobre-o-projeto/a-aplicação-completa`, no **final da seção "Onde o sistema roda"**, que já existe.
+- **Situação hoje:** a seção já explica Render, Neon, GitHub e Docker, mas não aponta para páginas próprias dos temas.
+- **Ação:** acrescentar **uma frase**, sem alterar o resto da seção:
 
 > A nuvem, o banco de dados e a inferência estatística têm página própria no menu: Cloud, Banco de Dados e Inferência Estatística.
 
-- **Atenção:** **não** criar a seção "Onde o sistema roda" nesta página. O assunto Cloud fica na página própria (B3).
+- **Atenção:** **não** reescrever nem duplicar a seção "Onde o sistema roda". Só acrescentar a frase.
+- **Conferir:** a frase aparece uma única vez e os nomes batem com os do menu.
 
-## A4. Machine Learning, "Sobre os dados": PNS e população LGBTQ
-- **Onde:** `/machine-learning`, seção **Sobre os dados**.
-- **Situação hoje:** a seção diz só "dados sintéticos (54.406 atendimentos), ancorados nas 415 equipes reais do CNES".
-- **Ação:** acrescentar, **depois** da frase atual, um parágrafo:
-
-> Os atendimentos sintéticos foram gerados com as proporções do Censo 2022 e da Pesquisa Nacional de Saúde (PNS 2019). Para orientação sexual e identidade de gênero, que o Censo não traz, o parâmetro vem da PNS: a proporção estimada de pessoas lésbicas, gays e bissexuais no Recife é de 2,5%. As respostas "não sabe" e "recusou" também seguem a PNS (1,1% e 2,3%, respectivamente), e a categoria "outra" fica em 0,1%. A PNS pesquisa adultos (18 anos ou mais); a base sintética aplica essas proporções a quem tem 10 anos ou mais, como define a regra da Secretaria. Todos esses parâmetros ficam num único arquivo, cada um com a sua fonte, e podem ser alterados. Como os dados são sintéticos, esses números provam a técnica, mas não descrevem o Recife.
-
-- **Atenção:** o assunto "1,8% de LGB no Brasil" fica **fora do site** (decisão do grupo, 03/12/2026): não escrever esse número. Usar só os números do parágrafo acima, que vêm do arquivo de parâmetros (`params/modelo_aula09.py`).
-- **Conferir:** o texto novo não contradiz "Os números não representam o Recife".
-
-## A5. Machine Learning: resumo e como funciona na prática
-**Ação 1:** no **topo** da página (antes do conteúdo atual), acrescentar o quadro "Em resumo". Em seguida, aplicar a seção "Como o ML funciona na prática", descrita logo abaixo, com os 9 prints.
+## A2. Machine Learning: resumo e como funciona na prática
+**Ação 1:** no **topo** da página (logo abaixo do título "Machine Learning (Solução)" e da imagem de cabeçalho, antes de "O problema"), acrescentar o quadro "Em resumo". Em seguida, aplicar a seção "Como o ML funciona na prática", descrita logo abaixo, com os 9 prints.
 
 **Título do quadro:** `Em resumo`
 
@@ -101,8 +75,8 @@ Base: leitura das 17 páginas do site em 03/12/2026. Já estão corretos no site
 > **Como.** Comparamos 6 modelos, com validação que respeita o tempo, e escolhemos a regressão logística. Ela quase empata com uma regra simples (0,964 contra 0,966), e dizemos isso abertamente.
 > **Quanto.** 415 equipes e cerca de 54 mil atendimentos sintéticos, 6 modelos, 5 experimentos e 3 modelos registrados. Custo zero.
 
-- **Ação 2. Onde:** `/machine-learning`. Criar uma **nova seção** chamada `Como o ML funciona na prática`, **depois** dos resultados (AUC) e **antes** de "Sobre os dados". Não apagar nada que já existe na página.
-- **Situação hoje:** a página explica o problema, os 6 modelos e os resultados, mas **não mostra o ML funcionando** dentro da aplicação, e não tem nenhum print.
+- **Ação 2. Onde:** `/machine-learning`. Criar uma **nova seção** chamada `Como o ML funciona na prática`, **depois** da seção "O que isso significa" e **antes** de "Sobre os dados". Não apagar nada que já existe na página.
+- **Situação hoje:** a página tem as seções O problema, A pergunta, A abordagem, O resultado, Controle negativo, O que isso significa, Sobre os dados, Limites e Visão do todo, mas **não mostra o ML funcionando** dentro da aplicação e só tem a imagem de cabeçalho, sem prints de tela.
 - **Prints:** estão em `docs/site/prints/`. Os 3 primeiros já existiam (tela Risco do painel). Os 6 do grupo `07` são novos: 3 do dashboard de ML e 3 do MLflow. Inserir na ordem da tabela, cada um logo abaixo do passo a que pertence.
 
 | Ordem | Arquivo | Passo | Texto alternativo (acessibilidade) |
@@ -142,15 +116,7 @@ Base: leitura das 17 páginas do site em 03/12/2026. Já estão corretos no site
 - **Atenção (prints):** o MLflow dos prints é uma cópia local, com a mesma estrutura do publicado. Os prints do MLflow estão em inglês porque a interface do MLflow é assim. Não colar prints de telas com endereços de acesso.
 - **Conferir:** a seção tem 9 imagens com texto alternativo, os números batem com os prints e a página continua com "Sobre os dados" logo depois.
 
-## A6. Dashboards: PNS na parte de Estatística
-- **Onde:** não existe página "Estatística". Colocar na página **Dashboards**, no bloco que descreve a **Estatística** e a **Validação/Conciliação** (área técnica).
-- **Ação:** acrescentar ao final do bloco:
-
-> Na validação, os dados sintéticos são comparados com as referências do Censo 2022 e da Pesquisa Nacional de Saúde (PNS 2019): teste z com intervalo de Wilson, categoria por categoria, e qui-quadrado, variável por variável.
-
-- **Conferir:** o texto bate com o que a página já diz sobre Validação e Conciliação.
-
-## A7. Mapa de Empatia e Personas
+## A3. Mapa de Empatia e Personas
 - **Onde:** `/mapa-de-empatia-e-personas`.
 - **Situação hoje:** a página tem só imagens, sem texto. A leitura automática **não consegue** dizer para quais usuários elas foram feitas. A página Ciclo de Vida cita três personas: **gestora, técnico de dados, profissional de saúde**.
 - **O que fazer (pessoa do grupo):**
@@ -163,7 +129,7 @@ Base: leitura das 17 páginas do site em 03/12/2026. Já estão corretos no site
 - **Atenção:** esse texto é uma **sugestão**. Só publicar se o grupo concordar com a ligação entre personas e papéis.
 - **Acessibilidade:** acrescentar texto alternativo a cada imagem.
 
-## A8. Benchmarking
+## A4. Benchmarking
 - **Onde:** `/benchmarking`.
 - **Situação hoje:** compara o Painel e-SUS APS (Ministério da Saúde/SISAPS), os estudos de ML RIDDLE e STEER, um estudo do medRxiv e painéis estaduais e municipais (Ponta Porã, CIAS/MG, Observatório UFMS). A síntese diz que nenhum junta as três populações-alvo e que nenhum usa modelo preditivo de risco de não preenchimento.
 - **O que fazer (pessoa do grupo):** conferir, uma a uma, se:
@@ -171,11 +137,6 @@ Base: leitura das 17 páginas do site em 03/12/2026. Já estão corretos no site
   2. os **nomes e as datas** das publicações estão corretos;
   3. a **síntese** ainda vale (se algum benchmark novo juntar as três populações ou usar modelo preditivo, ajustar a frase).
 - **Não alterar** nada sem conferir a fonte. A leitura automática não valida o conteúdo das publicações externas.
-
-## A9. Links (opcional)
-- **Onde:** página **Links**.
-- **Ação opcional:** acrescentar, **sem mexer no link atual do repositório**, um texto curto: "No repositório, cada área tem um README próprio: Machine Learning, Inferência estatística, Banco de dados e Cloud."
-- **Atenção:** o link do GitHub **não muda**. O repositório do site é `fccbl/etl-equidade-saude-recife`. Estes READMEs novos só chegam lá depois do envio ao `fccbl`.
 
 ---
 
@@ -339,22 +300,21 @@ Base: leitura das 17 páginas do site em 03/12/2026. Já estão corretos no site
 
 **Atenção:**
 - **Não** escrever endereços dos serviços, nem imagens de telas do Render ou do Neon (têm dados da conta).
-- O papel "Cloud e Infraestrutura" de Lucas e Pedro deve ser o mesmo da página **Equipe** (item A1).
-- Na página **A aplicação completa**, só entra a frase de ligação do item A3.
+- O papel "Cloud e Infraestrutura" de Lucas e Pedro deve ser o mesmo da página **Equipe**, que já está atualizada.
+- Na página **A aplicação completa**, só entra a frase de ligação do item A1.
 
 ---
 
 ## Verificação final (o agente confere lendo o site publicado)
 
-- O menu tem **3 páginas novas** (Inferência Estatística, Banco de Dados e Cloud), logo depois de Machine Learning, e as demais 17 páginas estão intactas e na mesma ordem.
-- A página **Equipe** mostra as 7 pessoas e nenhum texto entre colchetes.
-- "Pesquisa Nacional de Saúde" aparece em A aplicação completa, Machine Learning, Dashboards e Inferência Estatística.
-- A **Fase 5** do Ciclo de Vida cita Lucas e Pedro como responsáveis pela nuvem.
-- A página **Machine Learning** tem o quadro "Em resumo" no topo, a seção "Como o ML funciona na prática" com os 9 prints na ordem da tabela, e "Sobre os dados" logo depois.
+- O menu tem **3 páginas novas** (Inferência Estatística, Banco de Dados e Cloud), logo depois de Machine Learning, e as demais 16 páginas do menu estão intactas e na mesma ordem.
+- A página **Machine Learning** tem o quadro "Em resumo" no topo, a seção "Como o ML funciona na prática" com os 9 prints na ordem da tabela, e "Sobre os dados" logo depois (com os parâmetros da PNS que já existiam).
 - Cada página nova tem as 7 seções (o quê, por quê, quem, onde, quando, como, quanto) e os prints da tabela, todos com texto alternativo.
+- A página **Cloud** cita Lucas e Pedro com o mesmo papel da página Equipe.
+- "Pesquisa Nacional de Saúde" continua em A aplicação completa, Machine Learning e Dashboards, e agora aparece também em Inferência Estatística.
 - O número **1,8%** não aparece em nenhuma página.
 - Nenhuma imagem mostra e-mail, nome de pessoa ou endereço de acesso, e nenhuma página tem `onrender.com`.
-- O link do GitHub na página Links continua o mesmo.
+- O link do GitHub na página Links continua o mesmo, e a página Equipe continua com as 7 pessoas.
 - Cores, fontes e estilo de título iguais aos das páginas vizinhas.
 - Todos os textos dizem que os dados são sintéticos e não representam o Recife.
 
@@ -367,15 +327,10 @@ Se algo sair errado, voltar à versão anotada no Histórico de versões ou rest
 | Passo | Responsável | Data e hora | Situação |
 |---|---|---|---|
 | Backup | | | |
-| A1 Equipe | | | |
-| A2 Ciclo de Vida | | | |
-| A3 A aplicação completa | | | |
-| A4 ML: Sobre os dados | | | |
-| A5 ML: resumo e prática | | | |
-| A6 Dashboards | | | |
-| A7 Mapa de Empatia | | | |
-| A8 Benchmarking | | | |
-| A9 Links | | | |
+| A1 A aplicação completa | | | |
+| A2 Machine Learning | | | |
+| A3 Mapa de Empatia | | | |
+| A4 Benchmarking | | | |
 | B1 Inferência Estatística | | | |
 | B2 Banco de Dados | | | |
 | B3 Cloud | | | |
