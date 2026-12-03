@@ -45,6 +45,6 @@
 | Mudar deploy, variáveis ou rotinas agendadas | Cloud | `render.yaml`, `.github/workflows/` |
 
 ## Se o CI quebrar
-- **`password authentication failed` ou `permission denied` na etapa "Migrar o banco de teste":** o segredo `NEON_DATABASE_URL_CI` aponta para uma branch de teste apagada ou sem privilégios. Veja [cloud/README.md](cloud/README.md#ci-e-banco-de-teste).
+- **`password authentication failed` ou `permission denied` na etapa "Migrar o banco de teste":** o segredo `NEON_DATABASE_URL_CI` aponta para uma branch de teste apagada ou sem privilégios. Veja [cloud/README.md](../cloud/GUIA_TECNICO.md#ci-e-banco-de-teste).
 - **Teste de validação com muitos testes fora da tolerância:** a branch de teste está desatualizada em relação à produção.
 - **Dois CIs ao mesmo tempo:** os testes de banco rodam um por vez; um pode esperar o outro.
