@@ -40,7 +40,7 @@
 | Treinar, trocar ou avaliar um modelo | ML | [ml/README.md](../ml/README.md) |
 | Mudar parâmetros ou cenários do dado sintético | Inferência | [inferencia/README.md](../inferencia/README.md) |
 | Mudar uma tela do painel | `src/app/paginas/` | menu em `streamlit_app.py` |
-| Criar ou mudar rota da API | Cloud | [cloud/README.md](cloud/README.md) |
+| Criar ou mudar rota da API | Cloud | [cloud/GUIA_TECNICO.md](../cloud/GUIA_TECNICO.md) |
 | Mudar o site do cliente | Cloud | `web/` |
 | Mudar deploy, variáveis ou rotinas agendadas | Cloud | `render.yaml`, `.github/workflows/` |
 

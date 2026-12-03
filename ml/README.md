@@ -37,7 +37,7 @@ O ponto que mais importa é este: **o modelo funciona, mas quase não ganha de u
 
 ## Quanto
 
-- **Dados:** 415 equipes e cerca de 54 mil atendimentos sintéticos, que viram uma tabela de equipe por mês.
+- **Dados:** 415 equipes e cerca de 54 mil atendimentos sintéticos, que viram uma tabela de equipe por mês. Os atendimentos seguem as proporções do Censo 2022 e da [Pesquisa Nacional de Saúde (PNS 2019)](https://www.ibge.gov.br/estatisticas/sociais/saude/9160-pesquisa-nacional-de-saude.html), por exemplo a proporção de pessoas lésbicas, gays e bissexuais, que o Censo não traz.
 - **Modelos:** 6 comparados, 5 experimentos e 3 modelos guardados no MLflow.
 - **Tempo:** a comparação completa leva cerca de 1 minuto.
 - **Custo:** zero. Tudo roda em planos gratuitos, e quem só quer avaliar o trabalho nem precisa de banco de dados, porque os dados de ML estão versionados junto do código.

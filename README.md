@@ -4,7 +4,7 @@
 |---|---|
 | **Instituição** | CESAR School (Projeto 3, com Machine Learning, Banco de Dados e Inferência Estatística) |
 | **Cliente** | Secretaria de Saúde do Recife |
-| **Equipe** | Rodrigo Aguiar ([@Rodrigo300511](https://github.com/Rodrigo300511)) · Anna Clara F. · Fabiana Lima · José Bruno · Felipe Saraiva |
+| **Equipe** | Rodrigo Aguiar ([@Rodrigo300511](https://github.com/Rodrigo300511)) · Anna Clara F. · Fabiana Lima · José Bruno · Felipe Saraiva · Lucas Barreto Rodrigues de Barros · Pedro Soares Pereira |
 | **Site do projeto** | https://sites.google.com/cesar.school/equidados/sobre-o-projeto |
 
 ## A ideia
@@ -27,19 +27,20 @@ Um cuidado que vale para tudo: **o foco é sempre a equipe**. O sistema nunca av
 
 O ponto de partida são os dados públicos do Recife e do Brasil: o cadastro das unidades e equipes (CNES), o Censo e o portal Dados Recife. Eles são atualizados todo mês e só entram no sistema depois de conferidos.
 
-Os atendimentos em si vêm do prontuário eletrônico (PEC), que é sigiloso e ainda não chegou até nós. Por isso, hoje o painel funciona com **dados estatísticos**: atendimentos criados por computador, que seguem as proporções do Censo 2022 e da Pesquisa Nacional de Saúde (PNS 2019) sobre as equipes reais. Eles servem para provar que a solução funciona, **mas não dizem nada sobre o Recife de verdade**. O painel avisa isso em todas as telas, e quando o dado real chegar, o mesmo sistema passa a funcionar com ele.
+Os atendimentos em si vêm do prontuário eletrônico (PEC), que é sigiloso e ainda não chegou até nós. Por isso, hoje o painel funciona com **dados estatísticos**: atendimentos criados por computador, que seguem as proporções do Censo 2022 e da [Pesquisa Nacional de Saúde (PNS 2019)](https://www.ibge.gov.br/estatisticas/sociais/saude/9160-pesquisa-nacional-de-saude.html) sobre as equipes reais. Eles servem para provar que a solução funciona, **mas não dizem nada sobre o Recife de verdade**. O painel avisa isso em todas as telas, e quando o dado real chegar, o mesmo sistema passa a funcionar com ele.
 
 Tudo fica guardado em um banco de dados em nuvem, e o painel, a API, o site e o modelo conversam com ele de forma controlada. Só pessoas autorizadas entram no painel, e cada pessoa vê apenas o que o seu perfil permite.
 
 ## Cada área tem a sua história
 
-A solução tem três áreas de estudo, e cada uma tem um texto próprio explicando o que é, por que está assim e como funciona:
+A solução tem quatro áreas, e cada uma tem um texto próprio explicando o que é, por que está assim e como funciona:
 
 | Área | A pergunta que responde | Leia |
 |---|---|---|
 | **Machine Learning** | Quais equipes vão precisar de ajuda no mês que vem? | [ml/](ml/README.md) |
 | **Inferência estatística** | Podemos confiar nos números que o painel mostra? | [inferencia/](inferencia/README.md) |
 | **Banco de dados** | Como os dados são organizados, protegidos e atualizados? | [banco_de_dados/](banco_de_dados/README.md) |
+| **Cloud** | Onde cada peça roda e como o código chega ao ar? | [cloud/](cloud/README.md) |
 
 ## Para quem quer ir além
 

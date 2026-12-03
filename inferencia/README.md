@@ -8,7 +8,7 @@ Este texto explica a parte de estatística do projeto em sete perguntas: o quê,
 
 ## Por quê
 
-Sem o dado real do prontuário, o painel roda sobre atendimentos criados por computador. Antes de tirar qualquer conclusão, é preciso saber se esses dados reproduzem a realidade conhecida, isto é, as proporções do Censo 2022 e da Pesquisa Nacional de Saúde (PNS 2019). E, mesmo com dados bons, uma taxa calculada com poucos atendimentos balança muito. Sem essa conferência, alguém poderia tomar como fato um número que é só sorte.
+Sem o dado real do prontuário, o painel roda sobre atendimentos criados por computador. Antes de tirar qualquer conclusão, é preciso saber se esses dados reproduzem a realidade conhecida, isto é, as proporções do Censo 2022 e da [Pesquisa Nacional de Saúde (PNS 2019)](https://www.ibge.gov.br/estatisticas/sociais/saude/9160-pesquisa-nacional-de-saude.html). E, mesmo com dados bons, uma taxa calculada com poucos atendimentos balança muito. Sem essa conferência, alguém poderia tomar como fato um número que é só sorte.
 
 ## Quem
 

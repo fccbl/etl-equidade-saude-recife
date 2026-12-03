@@ -20,7 +20,7 @@ Esta é a **versão 2**, separada da v1: pasta, repositório git e banco própri
 | Usar os sites (usuário final) | [docs/manual/MANUAL_DO_USUARIO.pdf](manual/MANUAL_DO_USUARIO.pdf) |
 | Entender como está construído e conferir os requisitos da Etapa 06 | [docs/projeto/ENTREGA_ETAPA_06.md](projeto/ENTREGA_ETAPA_06.md) |
 | Rodar no meu computador | [Como rodar](#como-rodar) e [docs/projeto/VALIDACAO_LOCAL.md](projeto/VALIDACAO_LOCAL.md) |
-| Publicar (Render, Neon, login Google) | [docs/cloud/PUBLICACAO.md](cloud/PUBLICACAO.md) |
+| Publicar (Render, Neon, login Google) | [cloud/PUBLICACAO.md](../cloud/PUBLICACAO.md) |
 | Conferir os números com o relatório do professor | [inferencia/PARA_O_PROFESSOR.md](../inferencia/PARA_O_PROFESSOR.md) |
 | Importar dados reais do PEC | [banco_de_dados/FORMATO_IMPORTACAO_PEC.md](../banco_de_dados/FORMATO_IMPORTACAO_PEC.md) |
 | Usar a API de leitura e importação | [API de leitura (/v1)](#api-de-leitura-v1) |
@@ -113,7 +113,7 @@ equidade-saude-recife-v2/
 │   └── mock_service/     gerador de dados sintéticos, cenários, carga no schema mock e API HTTP do mock
 ├── web/                  tela web do cliente (HTML, CSS e JS puros; lê só a API /v1)
 ├── tests/                pytest (parâmetros, gerador, banco, importador, API, ML, páginas, atualização, LGPD, acesso)
-├── docs/                 documentação por área: ml/, banco_de_dados/ (na raiz), cloud/ (+ projeto/, manual/, relatorio/, apresentacao/); índice em docs/README.md
+├── docs/                 documentação por área: ml/, banco_de_dados/ e cloud/ (na raiz) (+ projeto/, manual/, relatorio/, apresentacao/); índice em docs/README.md
 ├── inferencia/           inferência estatística: validacao/ (scripts do professor, cópia fiel), sql/ (consultas do Neon), guias
 ├── ml/                   Machine Learning: módulos (painel, modelo, executar...), dashboard/, notebooks/, data/, docs/; leia ml/README.md
 ├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)
