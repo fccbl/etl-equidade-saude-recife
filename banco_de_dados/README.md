@@ -37,7 +37,7 @@ O banco fica na nuvem, no serviço Neon (Postgres). O código que o cria e mant�
 
 ## Quanto
 
-- **Estrutura:** 4 áreas (fonte pública, estatística, PEC e aplicação) e 18 migrações até hoje.
+- **Estrutura:** 4 áreas (fonte pública, estatística, PEC e aplicação) e 19 migrações até hoje.
 - **Dados:** 415 equipes reais do CNES e cerca de 54 mil atendimentos sintéticos. A atualização cobre 8 conjuntos de dados públicos.
 - **Limites de defasagem:** cadastro de unidades (CNES) em até 45 dias; Censo e Dados Recife em até 365 dias.
 - **Custo:** zero. O plano gratuito do Neon dá 1 GB e até 10 cópias de teste, e apagar uma cópia não afeta a produção.

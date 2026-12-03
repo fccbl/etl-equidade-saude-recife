@@ -128,6 +128,70 @@ with st.container(border=True):
                "barra mais longa = variável de que o modelo mais depende. `*_hist` = média da equipe até o mês; `acs_hist` = proporção de atendimentos de ACS.",
                "importância não é causa.")
 
+st.subheader("KPI justo: preenchimento comparado com o esperado")
+kpi = dados.ml_kpi_justo(fonte, int(ex["id_execucao"]))
+resumo_kpi = (ex["metricas"] or {}).get("kpi") or {}
+if kpi.empty:
+    st.info(f"Esta execução do modelo é anterior ao KPI justo. Rode `python -m ml.executar --fonte {fonte}` para gerá-lo.",
+            icon=":material/model_training:", title="KPI justo ainda não calculado")
+else:
+    st.caption(":material/info: **O que mostra:** o índice de preenchimento de cada equipe comparado com o que seria **esperado para o contexto dela** "
+               "(proporção de ACS, de idosos e de crianças, volume de atendimentos e mês). **Como ler:** cada ponto é uma equipe; abaixo de zero, "
+               "a equipe preenche menos do que o esperado; acima, mais. A equipe só aparece como *abaixo* ou *acima do esperado* quando o intervalo de 95% "
+               "exclui zero, e equipes com poucos atendimentos são puxadas para perto de zero. **Cuidado:** é uma comparação entre **equipes**, "
+               "não avalia pessoas, e com dados sintéticos demonstra a técnica.")
+    f1, f2 = st.columns(2)
+    dist_kpi = f1.multiselect("Distrito", sorted(kpi["distrito"].dropna().unique()), placeholder="Todos", key="kpi_distrito")
+    sit_kpi = f2.multiselect("Situação", ["abaixo do esperado", "dentro do esperado", "acima do esperado"], placeholder="Todas", key="kpi_situacao")
+    kv = kpi[kpi["distrito"].isin(dist_kpi)] if dist_kpi else kpi
+    kv = kv[kv["situacao"].isin(sit_kpi)] if sit_kpi else kv
+    comp_rank = resumo_kpi.get("comparacao_rankings") or {}
+    with st.container(horizontal=True):
+        st.metric("Equipes no filtro", f"{len(kv)} de {len(kpi)}", border=True)
+        st.metric("Abaixo do esperado", int((kv["situacao"] == "abaixo do esperado").sum()), border=True,
+                  help="O intervalo de 95% do KPI fica inteiro abaixo de zero.")
+        st.metric("Acima do esperado", int((kv["situacao"] == "acima do esperado").sum()), border=True,
+                  help="O intervalo de 95% do KPI fica inteiro acima de zero.")
+        if comp_rank.get("spearman_postos") is not None:
+            st.metric("Correlação de postos bruto × ajustado", formatar_dec(comp_rank["spearman_postos"], 3), border=True,
+                      help="Perto de 1: nesta base o ajuste muda pouco o ranking, porque o mix de ACS é parecido entre as equipes.")
+    cores = alt.Scale(domain=["abaixo do esperado", "dentro do esperado", "acima do esperado"], range=["#E53935", "#9E9E9E", "#26A69A"])
+    kg = kv.assign(kpi_pp=100 * kv["kpi_ajustado"].astype(float), ic_baixo_pp=100 * kv["ic_baixo"].astype(float),
+                   ic_alto_pp=100 * kv["ic_alto"].astype(float), observado=kv["observado"].astype(float), esperado=kv["esperado"].astype(float))
+    with st.container(border=True):
+        st.markdown("**KPI ajustado de cada equipe** (pontos percentuais em relação ao esperado)")
+        st.altair_chart(alt.Chart(kg).mark_circle(size=40, opacity=.75).encode(
+            x=alt.X("atendimentos:Q", title="atendimentos da equipe no período", scale=alt.Scale(zero=False)),
+            y=alt.Y("kpi_pp:Q", title="KPI ajustado (p.p. em relação ao esperado)"), color=alt.Color("situacao:N", scale=cores, title=None),
+            tooltip=["codigo_equipe", "nome_equipe", "distrito", "situacao", alt.Tooltip("kpi_pp:Q", format=".1f"),
+                     alt.Tooltip("ic_baixo_pp:Q", format=".1f"), alt.Tooltip("ic_alto_pp:Q", format=".1f"),
+                     alt.Tooltip("observado:Q", format=".1%"), alt.Tooltip("esperado:Q", format=".1%")]),
+            alt="KPI ajustado de cada equipe em função do número de atendimentos")
+    st.dataframe(
+        kg.assign(observado=100 * kg["observado"], esperado=100 * kg["esperado"])
+          [["posicao_ajustada", "codigo_equipe", "nome_equipe", "distrito", "atendimentos", "observado", "esperado", "kpi_pp", "situacao"]]
+          .rename(columns={"posicao_ajustada": "Posição", "codigo_equipe": "INE", "nome_equipe": "Equipe", "distrito": "Distrito",
+                           "atendimentos": "Atendimentos", "observado": "Índice observado", "esperado": "Índice esperado",
+                           "kpi_pp": "KPI ajustado (p.p.)", "situacao": "Situação"}),
+        hide_index=True, alt="KPI justo por equipe, da mais abaixo do esperado para a mais acima",
+        column_config={"Índice observado": st.column_config.NumberColumn(format="%.0f%%"),
+                       "Índice esperado": st.column_config.NumberColumn(format="%.0f%%"),
+                       "KPI ajustado (p.p.)": st.column_config.NumberColumn(format="%.1f")})
+    coef = resumo_kpi.get("coeficientes_contexto")
+    if coef:
+        with st.expander("Como o KPI é calculado e o que o contexto explica"):
+            nomes = {"acs": "% de ACS", "idoso": "% de 60 anos ou mais", "crianca": "% de menores de 10 anos", "ln_n": "log do volume",
+                     "indice_mes": "tendência do mês"}
+            st.markdown("Uma regressão linear do índice de cada equipe em cada mês sobre o contexto; a **média dos resíduos da equipe** (ponderada "
+                        "pelo volume) é o KPI, com encolhimento para equipes de pouco volume. Efeito de cada variável no índice "
+                        "(pontos percentuais por unidade):")
+            st.bar_chart(pd.Series({nomes.get(k, k): 100 * v for k, v in coef.items()}, name="p.p."), horizontal=True)
+            valid = resumo_kpi.get("validade_preditiva")
+            if valid:
+                st.dataframe(pd.DataFrame(valid).rename(columns={"medida": "Medida", "auc": "AUC para prever o mês seguinte"}),
+                             hide_index=True, alt="Poder preditivo do KPI ajustado e do índice bruto",
+                             column_config={"AUC para prever o mês seguinte": st.column_config.NumberColumn(format="%.3f")})
+
 st.subheader("Rastreio no MLflow")
 base_ml = mlflow_rastreio.url_base()
 if base_ml:

@@ -268,6 +268,16 @@ def ml_predicoes(fonte: str, id_execucao: int) -> pd.DataFrame:
         WHERE p.id_execucao = :i ORDER BY p.posicao""", i=id_execucao)
 
 
+@st.cache_data(ttl=TTL, show_spinner=False)
+def ml_kpi_justo(fonte: str, id_execucao: int) -> pd.DataFrame:
+    """KPI justo de cada equipe na execucao de ML (vazio se a execucao e anterior a migracao 019)."""
+    return _ler(fonte, """
+        SELECT k.codigo_equipe, e.nome_equipe, e.unidade, e.distrito_sanitario_codigo AS distrito, k.atendimentos, k.meses,
+               k.observado, k.esperado, k.kpi_ajustado, k.ic_baixo, k.ic_alto, k.situacao, k.posicao_bruta, k.posicao_ajustada
+        FROM app.ml_kpi_equipe k LEFT JOIN v_equipes e ON e.codigo_equipe = k.codigo_equipe
+        WHERE k.id_execucao = :i ORDER BY k.posicao_ajustada""", i=id_execucao)
+
+
 # ---------------------------------------------------------------- atualizacao dos dados publicos
 @st.cache_data(ttl=300, show_spinner=False)
 def atualizacoes() -> pd.DataFrame:

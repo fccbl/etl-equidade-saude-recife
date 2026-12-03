@@ -81,7 +81,7 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 >
 > `[IMAGEM 4]`
 >
-> **5. KPI justo.** Uma equipe com poucos agentes comunitários ou muitos atendimentos pode ter um índice baixo só pelo contexto em que trabalha. O KPI justo compara cada equipe com o índice esperado para o seu contexto, e só marca "abaixo" ou "acima" quando o intervalo de 95% exclui zero. Nesta base sintética, 153 equipes ficam abaixo do esperado e 180 acima.
+> **5. KPI justo.** Uma equipe com poucos agentes comunitários ou muitos atendimentos pode ter um índice baixo só pelo contexto em que trabalha. O KPI justo compara cada equipe com o índice esperado para o seu contexto, e só marca "abaixo" ou "acima" quando o intervalo de 95% exclui zero. Na tela Risco, é possível filtrar por distrito e por situação. Nesta base sintética, 152 equipes ficam abaixo do esperado e 180 acima.
 >
 > `[IMAGEM 5]`
 >
@@ -99,7 +99,7 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 | 2 | `05b_risco_equipes_a_priorizar.png` | Tela Risco do painel com o controle de capacidade de apoio, a probabilidade mínima, os filtros de distrito, unidade e equipe, os indicadores de equipes em risco alto, o gráfico das 15 equipes de maior risco, a distribuição das probabilidades e a lista de equipes. |
 | 3 | `05a_risco_indicadores_do_modelo.png` | Tela Risco do painel com o aviso de dado sintético e os indicadores do modelo: mês previsto, equipes em risco alto, nota no teste e controle negativo. |
 | 4 | `05c_risco_qualidade_do_modelo.png` | Tela Risco do painel com a qualidade do modelo comparada com a regra simples da média histórica. |
-| 5 | `07c_ml_kpi_justo_por_equipe.png` | Dashboard de ML com o KPI justo: cada ponto é uma equipe, em vermelho abaixo do esperado, em cinza dentro do esperado e em verde acima do esperado. |
+| 5 | `05d_risco_kpi_justo.png` | Tela Risco do painel com o KPI justo: indicadores de equipes abaixo e acima do esperado e gráfico em que cada ponto é uma equipe, em vermelho abaixo do esperado, em cinza dentro do esperado e em verde acima do esperado. |
 | 6 | `07d_mlflow_experimentos.png` | Lista dos experimentos registrados no MLflow: validação cruzada, busca de hiperparâmetros, avaliação no teste final, KPI justo e risco de baixo preenchimento. |
 | 7 | `07e_mlflow_execucoes_comparadas.png` | Execuções do experimento de avaliação no teste final no MLflow, uma por modelo e uma por regra simples. |
 | 8 | `07f_mlflow_modelos_registrados.png` | Modelos registrados no MLflow: risco-melhor, risco-logit e risco-hgb. |
@@ -222,7 +222,7 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 > `[IMAGEM 3]`
 >
 > `[Título] Quanto`
-> 4 áreas (fonte pública, estatística, PEC e aplicação) e 18 passos de migração até hoje. 415 equipes reais do CNES e cerca de 54 mil atendimentos sintéticos. A atualização cobre 8 conjuntos de dados públicos. O cadastro de unidades (CNES) pode ficar até 45 dias sem atualizar, e o Censo e o Dados Recife até 365. Custo zero: o plano gratuito do Neon dá 1 GB e até 10 cópias de teste.
+> 4 áreas (fonte pública, estatística, PEC e aplicação) e 19 passos de migração até hoje. 415 equipes reais do CNES e cerca de 54 mil atendimentos sintéticos. A atualização cobre 8 conjuntos de dados públicos. O cadastro de unidades (CNES) pode ficar até 45 dias sem atualizar, e o Censo e o Dados Recife até 365. Custo zero: o plano gratuito do Neon dá 1 GB e até 10 cópias de teste.
 
 **Imagens:**
 
