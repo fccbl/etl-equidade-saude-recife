@@ -18,9 +18,9 @@ Base: leitura das 17 páginas do site em 03/12/2026. As correções anteriores (
 
 | ID | Página | O que falta | Quem decide |
 |---|---|---|---|
-| P1 | Equipe | Incluir Lucas Barreto Rodrigues de Barros e Pedro Soares Pereira como Desenvolvedores | Decidido |
+| P1 | Equipe | Incluir Lucas Barreto Rodrigues de Barros e Pedro Soares Pereira como Cloud e Infraestrutura | Decidido |
 | P2 | Sobre o Projeto > A aplicação completa | Nova seção "Onde roda (Cloud)" | Pode aplicar |
-| P3 | Ciclo de Vida do projeto (Fase 5) | Detalhar a nuvem (sem citar responsáveis) | Pode aplicar |
+| P3 | Ciclo de Vida do projeto (Fase 5) | Detalhar a nuvem e citar os responsáveis | Decidido |
 | P4 | Sobre o Projeto > A aplicação completa | Referência à PNS na parte de dados | Pode aplicar |
 | P5 | Machine Learning, "Sobre os dados" | PNS e parâmetros sobre a população LGBTQ | Pode aplicar |
 | P6 | Dashboards ou A aplicação completa | Referência à PNS na parte de Estatística | Pode aplicar |
@@ -36,9 +36,9 @@ Base: leitura das 17 páginas do site em 03/12/2026. As correções anteriores (
 - **Onde:** página **Equipe**.
 - **Situação hoje:** estão listados Anna Clara F. (Gerente de Projeto/UX), Fabiana Lima (Engenheira de Dados/QA), José Bruno (Desenvolvedor), Felipe Saraiva (UX/UI) e Rodrigo A. (Desenvolvedor).
 - **Ação:** acrescentar **dois cartões ou linhas**, iguais aos dos outros membros, com:
-  - **Lucas Barreto Rodrigues de Barros**, papel: **Desenvolvedor**
-  - **Pedro Soares Pereira**, papel: **Desenvolvedor**
-- **Decisão do grupo (03/12/2026):** os dois são **desenvolvedores**. Eles **não** entram como responsáveis por Cloud, e nenhuma página cita responsável por essa parte.
+  - **Lucas Barreto Rodrigues de Barros**, papel: **Cloud e Infraestrutura**
+  - **Pedro Soares Pereira**, papel: **Cloud e Infraestrutura**
+- **Decisão do grupo (03/12/2026):** os dois entram como **Cloud e Infraestrutura** (responsáveis pela parte de nuvem). Usar exatamente esse papel.
 - **Contatos:** copiar o formato dos outros cartões. Se não houver contato institucional dos dois, deixar sem contato.
 - **Conferir:** a página mostra 7 pessoas, na mesma ordem e no mesmo estilo.
 
@@ -63,9 +63,9 @@ Base: leitura das 17 páginas do site em 03/12/2026. As correções anteriores (
 - **Situação hoje:** "Publicação em nuvem (Render): concluída, com acesso restrito a pessoas autorizadas." Está correto, mas curto.
 - **Ação:** trocar o item por:
 
-> **Publicação em nuvem: concluída.** Painel, API, site do cliente e MLflow no Render, banco de dados no Neon e testes automáticos e rotinas mensais no GitHub, com acesso restrito a pessoas autorizadas.
+> **Publicação em nuvem: concluída.** Painel, API, site do cliente e MLflow no Render, banco de dados no Neon e testes automáticos e rotinas mensais no GitHub, com acesso restrito a pessoas autorizadas. **Responsáveis: Lucas Barreto Rodrigues de Barros e Pedro Soares Pereira (Cloud e Infraestrutura).**
 
-- **Atenção:** não citar responsáveis pela nuvem (decisão do grupo).
+- **Atenção:** os nomes e o papel devem ser iguais aos da página Equipe (P1).
 - **Conferir:** a Fase 5 continua com os itens de documentação e a pendência "o cliente ainda não liberou o PEC/e-SUS real".
 
 ## P4. A aplicação completa: PNS na parte de dados

@@ -13,7 +13,7 @@ Um painel que só roda no computador de uma pessoa não serve à Secretaria. Ao 
 ## Quem
 
 - **Quem usa:** quem acessa o painel, a API e o site, sempre pessoas autorizadas. O acesso ao painel é por login Google, e cada pessoa vê só o que o seu perfil permite.
-- **Quem constrói e mantém:** o grupo do projeto. O dono do banco é quem aplica as mudanças que tocam a produção, e cada uma fica registrada.
+- **Quem constrói e mantém:** o grupo do projeto, com Lucas Barreto Rodrigues de Barros e Pedro Soares Pereira como responsáveis por Cloud e Infraestrutura. O dono do banco é quem aplica as mudanças que tocam a produção, e cada uma fica registrada.
 
 ## Onde
 
