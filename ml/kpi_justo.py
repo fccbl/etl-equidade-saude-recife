@@ -30,14 +30,8 @@ LIMIAR = 0.50
 EXP_KPI = "equidados-ml-4-kpi-justo"
 
 
-def contexto_mensal(caminho: Path | str = ATENDIMENTOS_CSV) -> pd.DataFrame:
-    """Uma linha por equipe x mes: indice composto (comp), volume (n) e as variaveis de contexto."""
-    a = pd.read_csv(caminho, parse_dates=["data_hora_atendimento"], dtype={"codigo_equipe": str, "distrito_sanitario_codigo": str})
-    comum = pd.DataFrame({
-        "equipe": a["codigo_equipe"], "distrito": a["distrito_sanitario_codigo"], "mes": a["data_hora_atendimento"].dt.strftime("%Y-%m"),
-        "prof": a["profissional_tipo"], "idade": a["idade"], "raca": a["raca_cor"].notna().astype(int),
-        "defi": a["tem_deficiencia"].notna().astype(int), "ori": a["deseja_informar_orientacao_sexual"].notna().astype(int),
-        "gen": a["deseja_informar_identidade_genero"].notna().astype(int)})
+def contexto_de_atendimentos(comum: pd.DataFrame) -> pd.DataFrame:
+    """Uma linha por equipe x mes a partir do formato comum de ml.painel (equipe, distrito, mes, prof, idade, raca, defi, ori, gen)."""
     m = agregar_mensal(comum)
     m["crianca"] = comum.assign(c=(comum["idade"] < 10).astype(float)).groupby(["equipe", "mes"])["c"].mean()
     m["ln_n"] = np.log(m["n"])
@@ -46,6 +40,17 @@ def contexto_mensal(caminho: Path | str = ATENDIMENTOS_CSV) -> pd.DataFrame:
     m["indice_mes"] = m["mes"].map({x: i for i, x in enumerate(meses)})
     m["distrito"] = m["equipe"].map(comum.drop_duplicates("equipe").set_index("equipe")["distrito"])
     return m
+
+
+def contexto_mensal(caminho: Path | str = ATENDIMENTOS_CSV) -> pd.DataFrame:
+    """Uma linha por equipe x mes: indice composto (comp), volume (n) e as variaveis de contexto (le o CSV do mock, sem banco)."""
+    a = pd.read_csv(caminho, parse_dates=["data_hora_atendimento"], dtype={"codigo_equipe": str, "distrito_sanitario_codigo": str})
+    comum = pd.DataFrame({
+        "equipe": a["codigo_equipe"], "distrito": a["distrito_sanitario_codigo"], "mes": a["data_hora_atendimento"].dt.strftime("%Y-%m"),
+        "prof": a["profissional_tipo"], "idade": a["idade"], "raca": a["raca_cor"].notna().astype(int),
+        "defi": a["tem_deficiencia"].notna().astype(int), "ori": a["deseja_informar_orientacao_sexual"].notna().astype(int),
+        "gen": a["deseja_informar_identidade_genero"].notna().astype(int)})
+    return contexto_de_atendimentos(comum)
 
 
 @dataclass

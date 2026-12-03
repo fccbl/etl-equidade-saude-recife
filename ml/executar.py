@@ -17,6 +17,7 @@ from sqlalchemy import text
 from params import modelo_aula09 as P
 from src.core.config import FONTES
 from src.core.datasource import metadados, obter_engine
+from ml import kpi_justo as K
 from ml.modelo import CAPACIDADE, SEMENTE, VERSAO_MODELO, avaliar, prever_proximo_mes
 from ml.painel import construir_painel, de_gerador, de_view
 from src.mock_service.gerador import gerar
@@ -64,17 +65,31 @@ def controle_negativo(equipes: pd.DataFrame | None = None) -> dict:
             "auc_media": float(np.mean(aucs)), "prevalencia_media": float(np.mean(prevs))}
 
 
+def _kpi_justo(atend: pd.DataFrame, meses: list[str]) -> dict:
+    """KPI justo por equipe + resumo (coeficientes, comparacao de rankings, validade preditiva nos dois ultimos meses)."""
+    ctx = K.contexto_de_atendimentos(atend)
+    k = K.calcular(ctx)
+    alvos = meses[-2:] if len(meses) >= 3 else []
+    validade = K.validade_preditiva(ctx, alvos) if alvos else pd.DataFrame(columns=["medida", "auc"])
+    return {"equipes": k.equipes,
+            "resumo": {"coeficientes_contexto": {c: float(v) for c, v in k.coeficientes.items()},
+                       "comparacao_rankings": {a: _limpo(b) for a, b in K.comparar_rankings(k).items()},
+                       "validade_preditiva": _registros(validade), "meses_alvo_validade": alvos}}
+
+
 def executar(fonte: str, persistir: bool = True, com_controle: bool = True, com_mlflow: bool = True) -> dict:
     if fonte not in FONTES:
         raise ValueError(fonte)
-    painel = construir_painel(carregar_atendimentos(fonte))
+    atend = carregar_atendimentos(fonte)
+    painel = construir_painel(atend)
     res = avaliar(painel)
     previsao = prever_proximo_mes(painel, res.modelo_final, res.colunas)
     meses = sorted(painel.meta["mes"].unique())
     mes_previsto = (pd.Period(meses[-1], freq="M") + 1).strftime("%Y-%m")        # mes seguinte ao ultimo observado
     meta = metadados(fonte)
     controle = controle_negativo() if com_controle else None
-    saida = {"fonte": fonte, "resultado": res, "previsao": previsao, "mes_previsto": mes_previsto, "controle": controle}
+    kpi = _kpi_justo(atend, meses)
+    saida = {"fonte": fonte, "resultado": res, "previsao": previsao, "mes_previsto": mes_previsto, "controle": controle, "kpi": kpi}
     if not persistir:
         return saida
 
@@ -86,7 +101,7 @@ def executar(fonte: str, persistir: bool = True, com_controle: bool = True, com_
         run_mlflow = rastreio.registrar_execucao(saida, VERSAO_MODELO, parametros,
                                                  {"sintetico": bool(meta["sintetico"]), "referencia": meta.get("referencia") or ""})
     metricas = {"modelos": _registros(res.metricas), "controle_negativo": controle,
-                "n_treino": res.n_treino, "n_teste": res.n_teste, "capacidade": CAPACIDADE}
+                "n_treino": res.n_treino, "n_teste": res.n_teste, "capacidade": CAPACIDADE, "kpi": kpi["resumo"]}
     ref = f"cenario {meta['cenario']}, semente {meta['semente']}" if meta.get("cenario") else (meta.get("referencia") or "")
     with obter_engine(fonte).begin() as con:
         id_exec = con.execute(text(
@@ -101,6 +116,12 @@ def executar(fonte: str, persistir: bool = True, com_controle: bool = True, com_
                          "VALUES (:i, :e, :p, :pos, :r, :c)"),
                     [{"i": id_exec, "e": r.equipe, "p": float(r.probabilidade), "pos": int(r.posicao), "r": bool(r.risco_alto),
                       "c": _limpo(r.comp_t)} for r in previsao.itertuples()])
+        con.execute(text("INSERT INTO app.ml_kpi_equipe (id_execucao, codigo_equipe, atendimentos, meses, observado, esperado, kpi_ajustado, "
+                         "erro_padrao, ic_baixo, ic_alto, situacao, posicao_bruta, posicao_ajustada) VALUES (:i, :e, :a, :m, :o, :x, :k, :s, "
+                         ":lo, :hi, :si, :pb, :pa)"),
+                    [{"i": id_exec, "e": r.equipe, "a": int(r.atendimentos), "m": int(r.meses), "o": float(r.observado), "x": float(r.esperado),
+                      "k": float(r.kpi_ajustado), "s": float(r.erro_padrao), "lo": float(r.ic_baixo), "hi": float(r.ic_alto),
+                      "si": r.situacao, "pb": int(r.posicao_bruta), "pa": int(r.posicao_ajustada)} for r in kpi["equipes"].itertuples()])
     saida["id_execucao"], saida["mlflow_run_id"] = int(id_exec), run_mlflow
     return saida
 

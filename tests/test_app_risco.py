@@ -51,8 +51,10 @@ def test_pagina_de_risco_mostra_o_rastreio_no_mlflow(monkeypatch):
     assert at.metric                                                                      # o resto da pagina segue funcionando
 
 
-def _metrica(at, rotulo):
-    return next(m for m in at.metric if m.label == rotulo).value
+def _metrica(at, rotulo, ultima=False):
+    """Valor da metrica; `ultima` pega a ultima com o rotulo (a tela tem 'Equipes no filtro' na lista de risco e no KPI justo)."""
+    achadas = [m for m in at.metric if m.label == rotulo]
+    return (achadas[-1] if ultima else achadas[0]).value
 
 
 def test_capacidade_de_apoio_muda_quantas_equipes_ficam_em_risco_alto():
@@ -82,3 +84,29 @@ def test_filtro_de_distrito_reduz_a_lista():
     at.multiselect(key="risco_distrito").select(at.multiselect(key="risco_distrito").options[0]).run()
     assert not at.exception, [e.value for e in at.exception]
     assert 0 < int(_metrica(at, "Equipes no filtro").split(" de ")[0]) < total
+
+
+def _garantir_execucao_com_kpi():
+    """O banco de teste pode ter so execucoes de antes da migracao 019 (sem KPI): treina uma, como o test_ml ja faz."""
+    from src.app import dados
+    ex = dados.ml_execucao("mock")
+    if ex is not None and not dados.ml_kpi_justo("mock", int(ex["id_execucao"])).empty:
+        return
+    from ml.executar import executar
+    executar("mock", com_controle=False, com_mlflow=False)
+    dados.ml_execucao.clear()
+
+
+def test_kpi_justo_aparece_na_tela_e_os_filtros_funcionam():
+    _garantir_execucao_com_kpi()
+    at = abrir("mock")
+    assert not at.exception, [e.value for e in at.exception]
+    assert "KPI justo: preenchimento comparado com o esperado" in [s.value for s in at.subheader]
+    abaixo = int(_metrica(at, "Abaixo do esperado"))
+    acima = int(_metrica(at, "Acima do esperado"))
+    total = int(_metrica(at, "Equipes no filtro", ultima=True).split(" de ")[1])
+    assert abaixo > 0 and acima > 0 and abaixo + acima <= total
+    at.multiselect(key="kpi_situacao").select("abaixo do esperado").run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert int(_metrica(at, "Equipes no filtro", ultima=True).split(" de ")[0]) == abaixo
+    assert int(_metrica(at, "Acima do esperado")) == 0
