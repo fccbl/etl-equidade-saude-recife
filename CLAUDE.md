@@ -119,7 +119,7 @@ Fluxo: **receber → validar → staging → publicar | descartar | reverter**, 
 - O app lê só **lotes ativos** (via `v_atendimentos`). Reverter = desativar o lote; nada é apagado.
 - O staging guarda a linha crua só até publicar ou descartar.
 - `sincronizar_territorio` copia do `api` para o `pec` o território que falta (idempotente).
-- Formato do arquivo: [docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md](docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md).
+- Formato do arquivo: [banco_de_dados/FORMATO_IMPORTACAO_PEC.md](banco_de_dados/FORMATO_IMPORTACAO_PEC.md).
 
 ### 3.8 Fontes públicas (`src/extract/`, `src/etl/`)
 `atualizar_api.py` extrai 8 conjuntos (CNES, IBGE, Dados Recife), **valida antes de aceitar**: arquivo vazio, JSON inválido, queda de mais de 10% de registros ou, no detalhe do CNES, menos de 98% do esperado → **rejeitado** (o arquivo é removido, o anterior vale). Conteúdo idêntico (hash do JSON canônico) → `sem_mudanca`. Cada execução fica em `app.fonte_atualizacao`. Depois, `carregar_api.py` carrega no banco. `src/core/frescor.py` mede a idade (CNES 45 dias; Censo e Dados Recife 365) e `--verificar` sai com código 1 se defasado. Agendamento no GitHub: dia 5 de cada mês (`atualizar-fontes.yml`) e toda segunda (`frescor-semanal.yml`). O workflow faz commit dos arquivos novos de `data/bronze` (autor `github-actions[bot]`). **Depois de atualizar o CNES, regere o mock**, que fica ancorado nas equipes antigas.

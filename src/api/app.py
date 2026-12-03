@@ -124,7 +124,7 @@ def listar_lotes(usuario: str = Depends(exigir_importacao), engine=Depends(engin
 
 
 @lotes.post("", status_code=201)
-def enviar_lote(resposta: Response, arquivo: UploadFile = File(..., description="CSV UTF-8 desidentificado (docs/banco-de-dados/FORMATO_IMPORTACAO_PEC.md)"),
+def enviar_lote(resposta: Response, arquivo: UploadFile = File(..., description="CSV UTF-8 desidentificado (banco_de_dados/FORMATO_IMPORTACAO_PEC.md)"),
                 usuario: str = Depends(exigir_importacao), engine=Depends(engine_importacao)) -> dict:
     """Recebe e VALIDA o arquivo. Nada e publicado: use POST /v1/lotes/{id}/publicar. 201 validado, 409 duplicado, 422 rejeitado."""
     conteudo = arquivo.file.read(MAX_ARQUIVO_BYTES + 1)

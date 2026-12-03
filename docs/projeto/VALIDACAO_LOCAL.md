@@ -101,7 +101,7 @@ Deve mostrar **só a tela "Acesso restrito"** (sem páginas), ou recusar iniciar
 5. No repositório → *Settings → Secrets and variables → Actions*: `NEON_DATABASE_URL_V2` (conexão do dono do banco da v2) e, se quiser,
    `NEON_DATABASE_URL_CI` (de uma **branch de teste** do Neon, porque os testes criam e removem dados).
 6. *Actions → Atualizar fontes públicas → Run workflow*, para ver o primeiro ciclo funcionando.
-7. Para colocar no ar, siga `docs/cloud/PUBLICACAO.md`.
+7. Para colocar no ar, siga `cloud/PUBLICACAO.md`.
 
 ## 9. O que só você consegue validar
 Já validado por mim em 20/11/2026: o app num navegador (todas as páginas), o `docker build` e a execução do contêiner em produção.

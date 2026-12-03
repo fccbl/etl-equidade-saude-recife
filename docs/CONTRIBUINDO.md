@@ -35,16 +35,16 @@
 ## Onde mexer para cada tipo de pedido
 | Preciso... | Área | Comece por |
 |---|---|---|
-| Criar ou alterar tabela, view, função, trigger | Banco de dados | [banco-de-dados/README.md](banco-de-dados/README.md) |
+| Criar ou alterar tabela, view, função, trigger | Banco de dados | [banco_de_dados/GUIA_TECNICO.md](../banco_de_dados/GUIA_TECNICO.md) |
 | Mudar o formato do arquivo do PEC | Banco de dados | `src/importer/contrato.py` |
 | Treinar, trocar ou avaliar um modelo | ML | [ml/README.md](../ml/README.md) |
-| Mudar parâmetros ou cenários do dado sintético | Inferência | [inferencia/README.md](inferencia/README.md) |
+| Mudar parâmetros ou cenários do dado sintético | Inferência | [inferencia/README.md](../inferencia/README.md) |
 | Mudar uma tela do painel | `src/app/paginas/` | menu em `streamlit_app.py` |
-| Criar ou mudar rota da API | Cloud | [cloud/README.md](cloud/README.md) |
+| Criar ou mudar rota da API | Cloud | [cloud/GUIA_TECNICO.md](../cloud/GUIA_TECNICO.md) |
 | Mudar o site do cliente | Cloud | `web/` |
 | Mudar deploy, variáveis ou rotinas agendadas | Cloud | `render.yaml`, `.github/workflows/` |
 
 ## Se o CI quebrar
-- **`password authentication failed` ou `permission denied` na etapa "Migrar o banco de teste":** o segredo `NEON_DATABASE_URL_CI` aponta para uma branch de teste apagada ou sem privilégios. Veja [cloud/README.md](cloud/README.md#ci-e-banco-de-teste).
+- **`password authentication failed` ou `permission denied` na etapa "Migrar o banco de teste":** o segredo `NEON_DATABASE_URL_CI` aponta para uma branch de teste apagada ou sem privilégios. Veja [cloud/README.md](../cloud/GUIA_TECNICO.md#ci-e-banco-de-teste).
 - **Teste de validação com muitos testes fora da tolerância:** a branch de teste está desatualizada em relação à produção.
 - **Dois CIs ao mesmo tempo:** os testes de banco rodam um por vez; um pode esperar o outro.

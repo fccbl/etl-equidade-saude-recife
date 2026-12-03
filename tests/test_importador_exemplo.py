@@ -52,7 +52,7 @@ def test_guia_e_cabecalho_acompanham_o_contrato():
     assert set(E.ORDEM) == set(C.COLUNAS) and len(E.ORDEM) == len(C.COLUNAS)
     assert {c for c, obrigatoria, *_ in E.GUIA if obrigatoria} == set(C.OBRIGATORIAS)
     assert [c for c, *_ in E.GUIA] == E.ORDEM
-    modelo = Path(__file__).resolve().parents[1] / "docs" / "banco-de-dados" / "modelo_importacao_pec.csv"
+    modelo = Path(__file__).resolve().parents[1] / "banco_de_dados" / "modelo_importacao_pec.csv"
     assert modelo.read_text(encoding="utf-8").strip().split(",") == E.ORDEM
 
 
