@@ -27,6 +27,7 @@ Base: leitura das 17 páginas do site em 03/12/2026. As correções anteriores (
 | P7 | Mapa de Empatia e Personas | Conferir e atualizar com os novos usuários | Grupo |
 | P8 | Benchmarking | Conferir as referências | Grupo |
 | P9 | Links | Opcional: apontar o README do repositório | Grupo |
+| P10 | Machine Learning | Nova seção "Como o ML funciona na prática", com 9 prints | Pode aplicar |
 
 > Observação sobre o menu: o site **não tem** páginas chamadas "Banco de Dados" nem "Estatística". Esses assuntos estão dentro de **A aplicação completa**, **Dashboards** e **Machine Learning**. As correções abaixo usam essas páginas e não criam nenhuma nova.
 
@@ -127,12 +128,56 @@ Base: leitura das 17 páginas do site em 03/12/2026. As correções anteriores (
 - **Ação opcional:** acrescentar, **sem mexer no link atual do repositório**, um texto curto: "No repositório, cada área tem um README próprio: Machine Learning, Inferência estatística, Banco de dados e Cloud."
 - **Atenção:** o link do GitHub **não muda**. O repositório do site é `fccbl/etl-equidade-saude-recife`. Estes READMEs novos só chegam lá depois do envio ao `fccbl`.
 
+## P10. Machine Learning: como o ML funciona na prática (com prints)
+
+- **Onde:** `/machine-learning`. Criar uma **nova seção** chamada `Como o ML funciona na prática`, **depois** dos resultados (AUC) e **antes** de "Sobre os dados". Não apagar nada que já existe na página.
+- **Situação hoje:** a página explica o problema, os 6 modelos e os resultados, mas **não mostra o ML funcionando** dentro da aplicação, e não tem nenhum print.
+- **Prints:** estão em `docs/site/prints/`. Os 3 primeiros já existiam (tela Risco do painel). Os 6 do grupo `07` são novos: 3 do dashboard de ML e 3 do MLflow. Inserir na ordem da tabela, cada um logo abaixo do passo a que pertence.
+
+| Ordem | Arquivo | Passo | Texto alternativo (acessibilidade) |
+|---|---|---|---|
+| 1 | `07b_ml_modelos_comparados_e_baselines.png` | 2 | Gráfico e tabela comparando 6 modelos e 3 regras simples pelo AUC no teste final; a regressão logística, escolhida, aparece em destaque e nenhum modelo supera a média histórica. |
+| 2 | `07a_ml_previsoes_equipes_a_priorizar.png` | 3 | Dashboard de ML com a lista de equipes a priorizar no mês seguinte, com controle de capacidade de apoio, número de equipes em risco alto e probabilidade de cada uma. |
+| 3 | `05a_risco_indicadores_do_modelo.png` | 4 | Tela Risco do painel com os indicadores do modelo e o aviso de dado sintético. |
+| 4 | `05b_risco_equipes_a_priorizar.png` | 4 | Tela Risco do painel com as equipes a priorizar, com o distrito e a chance de baixo preenchimento. |
+| 5 | `05c_risco_qualidade_do_modelo.png` | 4 | Tela Risco do painel com a qualidade do modelo comparada com a regra simples da média histórica. |
+| 6 | `07c_ml_kpi_justo_por_equipe.png` | 5 | Dashboard de ML com o KPI justo: cada ponto é uma equipe, em vermelho abaixo do esperado, em cinza dentro do esperado e em verde acima do esperado. |
+| 7 | `07d_mlflow_experimentos.png` | 6 | Lista dos experimentos registrados no MLflow: validação cruzada, busca de hiperparâmetros, avaliação no teste final, KPI justo e risco de baixo preenchimento. |
+| 8 | `07e_mlflow_execucoes_comparadas.png` | 6 | Execuções do experimento de avaliação no teste final no MLflow, uma por modelo e uma por regra simples. |
+| 9 | `07f_mlflow_modelos_registrados.png` | 6 | Modelos registrados no MLflow: risco-melhor, risco-logit e risco-hgb. |
+
+- **Texto novo (colar, com os prints entre os passos):**
+
+> **Como o ML funciona na prática**
+>
+> **1. Dos atendimentos para uma tabela por equipe e por mês.** O modelo não olha para pessoas. Ele olha para cada equipe de Saúde da Família, mês a mês: o quanto preencheu de raça/cor, deficiência, orientação sexual e identidade de gênero. Cada linha da tabela é uma equipe em um mês, e as características usam só o passado.
+>
+> **2. Comparação de modelos.** Treinamos 6 tipos de modelo e comparamos com 3 regras simples, que servem de régua. A validação respeita o tempo: treinamos com os meses anteriores e testamos nos dois últimos meses, com 830 casos de equipe por mês. O gráfico abaixo mostra o resultado, com a margem de erro de cada modelo. A regressão logística, escolhida, tem nota 0,964. A regra "a equipe continua como foi em média até aqui" tem 0,966. Ou seja, nenhum modelo supera a regra simples, porque o índice de um mês explica quase tudo do mês seguinte.
+>
+> **3. A previsão.** O modelo escolhido dá, para cada equipe, a chance de ficar abaixo de 50% de preenchimento no mês seguinte. No dashboard, quem planeja a capacitação define quantas equipes consegue apoiar por mês, e a lista mostra as equipes de maior risco. Com a capacidade de 20% das equipes, são 83 das 415 equipes em risco alto.
+>
+> **4. Como aparece no painel.** A tela Risco do painel mostra a mesma lista, com os indicadores do modelo e a comparação com a regra simples. Ela apenas lê o último resultado gravado: nada é treinado quando a página é aberta. A tela também avisa que o modelo praticamente empata com a história da equipe.
+>
+> **5. KPI justo.** Uma equipe com poucos agentes comunitários ou muitos atendimentos pode ter um índice baixo só pelo contexto em que trabalha. O KPI justo compara cada equipe com o índice esperado para o seu contexto, e só marca "abaixo" ou "acima" quando o intervalo de 95% exclui zero. Nesta base sintética, 153 equipes ficam abaixo do esperado e 180 acima.
+>
+> **6. Tudo registrado.** Cada teste fica guardado no MLflow, com os resultados e os modelos, para qualquer pessoa conferir como chegamos aos números. São 5 experimentos e 3 modelos registrados.
+>
+> **Um cuidado.** Os dados são sintéticos. Esses resultados provam a técnica, mas não dizem nada sobre o Recife de verdade. Como controle, geramos dados em que a equipe não influencia nada, e a nota do modelo caiu para 0,51: ele não inventa padrão onde não existe.
+
+- **Atenção (números):**
+  - Os números vêm das telas dos prints. **Não trocar** por outros sem conferir.
+  - A tela **Risco** do painel pode mostrar o AUC do teste final com milésimos diferentes (0,962) do estudo de comparação (0,964): são dois treinos de configurações levemente diferentes, e os dois "praticamente empatam" com a média histórica. O texto acima usa o do estudo (0,964), que é o mesmo da página.
+  - O tema "1,8% de LGB" continua **fora** do site.
+- **Atenção (prints):** o MLflow dos prints é uma cópia local, com a mesma estrutura do publicado. Os prints do MLflow estão em inglês porque a interface do MLflow é assim. Não colar prints de telas com endereços de acesso.
+- **Conferir:** a seção tem 9 imagens com texto alternativo, os números batem com os prints e a página continua com "Sobre os dados" logo depois.
+
 ## Verificação final
 
 - A página **Equipe** mostra as 7 pessoas e **nenhum** texto entre colchetes.
 - "Pesquisa Nacional de Saúde" aparece em A aplicação completa, Machine Learning e Dashboards.
 - A página **A aplicação completa** tem a seção "Onde roda" e não cita endereços de acesso.
 - O número **1,8%** não aparece em nenhuma página.
+- A página **Machine Learning** tem a seção "Como o ML funciona na prática", com os 9 prints na ordem da tabela, cada um com texto alternativo.
 - O link do GitHub na página Links continua o mesmo.
 - O menu e as 17 páginas estão intactos, e as cores e fontes são iguais às vizinhas.
 
@@ -154,4 +199,5 @@ Se algo sair errado, voltar à versão anotada no Histórico de versões ou rest
 | P7 | | | |
 | P8 | | | |
 | P9 | | | |
+| P10 | | | |
 | Verificação final | | | |
