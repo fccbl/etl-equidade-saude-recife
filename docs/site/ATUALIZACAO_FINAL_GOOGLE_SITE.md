@@ -6,7 +6,7 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 
 | # | Página | Tipo | Imagens |
 |---|---|---|---|
-| T1 | Machine Learning | Acrescentar duas partes | 9 |
+| T1 | Machine Learning | Acrescentar duas partes | 8 |
 | T2 | Inferência Estatística | **Criar página** | 4 |
 | T3 | Banco de Dados | **Criar página** | 3 |
 | T4 | Cloud | **Criar página** | 1 |
@@ -47,7 +47,7 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 - **Parte 1, "Em resumo":** no topo, logo abaixo do título "Machine Learning (Solução)" e da imagem de cabeçalho, antes de "O problema".
 - **Parte 2, "Como o ML funciona na prática":** depois da seção "O que isso significa" e antes de "Sobre os dados".
 
-**Ação:** inserir as duas partes com os textos abaixo e as 9 imagens nos pontos indicados.
+**Ação:** inserir as duas partes com os textos abaixo e as 8 imagens nos pontos indicados.
 
 **Texto, parte 1 (título `Em resumo`):**
 
@@ -57,7 +57,7 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 >
 > **Quem.** Quem planeja capacitações na Secretaria usa. A unidade analisada é sempre a equipe, nunca pessoas ou profissionais.
 >
-> **Onde.** Na tela Risco do painel, que apenas lê o último resultado gravado. Os experimentos ficam registrados no MLflow.
+> **Onde.** Na tela Risco do painel, que lê o último resultado gravado e deixa ajustar a capacidade de apoio. Os experimentos ficam registrados no MLflow.
 >
 > **Quando.** O modelo prevê o mês seguinte ao último dado. O treino é manual e roda de novo quando entra dado novo.
 >
@@ -73,21 +73,21 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 >
 > `[IMAGEM 1]`
 >
-> **3. A previsão.** O modelo escolhido dá, para cada equipe, a chance de ficar abaixo de 50% de preenchimento no mês seguinte. No dashboard, quem planeja a capacitação define quantas equipes consegue apoiar por mês, e a lista mostra as equipes de maior risco. Com a capacidade de 20% das equipes, são 83 das 415 equipes em risco alto.
+> **3. A previsão, na tela Risco do painel.** O modelo escolhido dá, para cada equipe, a chance de ficar abaixo de 50% de preenchimento no mês seguinte. Na tela Risco, quem planeja a capacitação define quantas equipes consegue apoiar por mês (controle de capacidade, de 5% a 50%), pode exigir uma probabilidade mínima e filtrar por distrito, unidade ou equipe. Com a capacidade de 20% das equipes, são 83 das 415 equipes em risco alto. O painel mostra os indicadores, as 15 equipes de maior risco, a distribuição das probabilidades e a lista completa.
 >
-> `[IMAGEM 2]`
+> `[IMAGENS 2 e 3]`
 >
-> **4. Como aparece no painel.** A tela Risco do painel mostra a mesma lista, com os indicadores do modelo e a comparação com a regra simples. Ela apenas lê o último resultado gravado: nada é treinado quando a página é aberta. A tela também avisa que o modelo praticamente empata com a história da equipe.
+> **4. Quão bem o modelo funciona.** A mesma tela mostra a qualidade do modelo comparada com a regra simples da média histórica. Ela apenas lê o último resultado gravado: nada é treinado quando a página é aberta. A tela também avisa que o modelo praticamente empata com a história da equipe.
 >
-> `[IMAGENS 3, 4 e 5]`
+> `[IMAGEM 4]`
 >
 > **5. KPI justo.** Uma equipe com poucos agentes comunitários ou muitos atendimentos pode ter um índice baixo só pelo contexto em que trabalha. O KPI justo compara cada equipe com o índice esperado para o seu contexto, e só marca "abaixo" ou "acima" quando o intervalo de 95% exclui zero. Nesta base sintética, 153 equipes ficam abaixo do esperado e 180 acima.
 >
-> `[IMAGEM 6]`
+> `[IMAGEM 5]`
 >
 > **6. Tudo registrado.** Cada teste fica guardado no MLflow, com os resultados e os modelos, para qualquer pessoa conferir como chegamos aos números. São 5 experimentos e 3 modelos registrados.
 >
-> `[IMAGENS 7, 8 e 9]`
+> `[IMAGENS 6, 7 e 8]`
 >
 > **Um cuidado.** Os dados são sintéticos. Esses resultados provam a técnica, mas não dizem nada sobre o Recife de verdade. Como controle, geramos dados em que a equipe não influencia nada, e a nota do modelo caiu para 0,51: ele não inventa padrão onde não existe.
 
@@ -96,18 +96,17 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 | # | Arquivo | Texto alternativo |
 |---|---|---|
 | 1 | `07b_ml_modelos_comparados_e_baselines.png` | Gráfico e tabela comparando 6 modelos e 3 regras simples pelo AUC no teste final; a regressão logística, escolhida, aparece em destaque e nenhum modelo supera a média histórica. |
-| 2 | `07a_ml_previsoes_equipes_a_priorizar.png` | Dashboard de ML com a lista de equipes a priorizar no mês seguinte, com controle de capacidade de apoio, número de equipes em risco alto e probabilidade de cada uma. |
-| 3 | `05a_risco_indicadores_do_modelo.png` | Tela Risco do painel com os indicadores do modelo e o aviso de dado sintético. |
-| 4 | `05b_risco_equipes_a_priorizar.png` | Tela Risco do painel com as equipes a priorizar, com o distrito e a chance de baixo preenchimento. |
-| 5 | `05c_risco_qualidade_do_modelo.png` | Tela Risco do painel com a qualidade do modelo comparada com a regra simples da média histórica. |
-| 6 | `07c_ml_kpi_justo_por_equipe.png` | Dashboard de ML com o KPI justo: cada ponto é uma equipe, em vermelho abaixo do esperado, em cinza dentro do esperado e em verde acima do esperado. |
-| 7 | `07d_mlflow_experimentos.png` | Lista dos experimentos registrados no MLflow: validação cruzada, busca de hiperparâmetros, avaliação no teste final, KPI justo e risco de baixo preenchimento. |
-| 8 | `07e_mlflow_execucoes_comparadas.png` | Execuções do experimento de avaliação no teste final no MLflow, uma por modelo e uma por regra simples. |
-| 9 | `07f_mlflow_modelos_registrados.png` | Modelos registrados no MLflow: risco-melhor, risco-logit e risco-hgb. |
+| 2 | `05b_risco_equipes_a_priorizar.png` | Tela Risco do painel com o controle de capacidade de apoio, a probabilidade mínima, os filtros de distrito, unidade e equipe, os indicadores de equipes em risco alto, o gráfico das 15 equipes de maior risco, a distribuição das probabilidades e a lista de equipes. |
+| 3 | `05a_risco_indicadores_do_modelo.png` | Tela Risco do painel com o aviso de dado sintético e os indicadores do modelo: mês previsto, equipes em risco alto, nota no teste e controle negativo. |
+| 4 | `05c_risco_qualidade_do_modelo.png` | Tela Risco do painel com a qualidade do modelo comparada com a regra simples da média histórica. |
+| 5 | `07c_ml_kpi_justo_por_equipe.png` | Dashboard de ML com o KPI justo: cada ponto é uma equipe, em vermelho abaixo do esperado, em cinza dentro do esperado e em verde acima do esperado. |
+| 6 | `07d_mlflow_experimentos.png` | Lista dos experimentos registrados no MLflow: validação cruzada, busca de hiperparâmetros, avaliação no teste final, KPI justo e risco de baixo preenchimento. |
+| 7 | `07e_mlflow_execucoes_comparadas.png` | Execuções do experimento de avaliação no teste final no MLflow, uma por modelo e uma por regra simples. |
+| 8 | `07f_mlflow_modelos_registrados.png` | Modelos registrados no MLflow: risco-melhor, risco-logit e risco-hgb. |
 
 **Conferir:**
 - O quadro "Em resumo" está no topo, e a seção "Como o ML funciona na prática" vem antes de "Sobre os dados".
-- As 9 imagens estão na ordem da tabela, cada uma com texto alternativo.
+- As 8 imagens estão na ordem da tabela, cada uma com texto alternativo.
 - Os números batem com os das imagens e com os que já estão na página (0,964, 0,966 e 0,51). A tela Risco pode mostrar 0,962 no teste final porque é outro treino, e isso não é erro. Usar o 0,964 do texto.
 - As imagens do MLflow estão em inglês porque a interface dele é assim.
 

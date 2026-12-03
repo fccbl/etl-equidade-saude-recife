@@ -1,4 +1,5 @@
 import altair as alt
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -58,10 +59,35 @@ st.subheader("Quais equipes priorizar")
 st.caption(":material/info: **O que mostra:** as equipes de Saúde da Família ordenadas pela probabilidade de terem **baixo preenchimento** (índice < 50%) no mês previsto. "
            "**Como ler:** a barra é a probabilidade estimada pelo modelo (quanto mais cheia, maior o risco); *Índice no último mês* é o preenchimento atual; "
            "*Risco alto* marca as equipes que cabem na capacidade de apoio. **Cuidado:** é uma priorização, não um diagnóstico: o apoio vale para a equipe, não para pessoas.")
-vista = filtros.cascata(pred, [("Distrito", "distrito"), ("Unidade", "unidade"), ("Equipe", "nome_equipe")], "risco")
-somente_alto = st.toggle("Somente risco alto", value=True, key="risco_alto")
+c_cap, c_prob = st.columns(2)
+cap_sel = c_cap.slider("Capacidade de apoio por mês (% das equipes)", 5, 50, cap, step=5, key="risco_capacidade",
+                       help="Quantas equipes a gestão consegue apoiar por mês. É um parâmetro de gestão, não um dado: "
+                            "muda só quantas equipes ficam marcadas como risco alto, não a probabilidade do modelo.")
+prob_min = c_prob.slider("Probabilidade mínima de baixo preenchimento", 0, 100, 0, step=5, format="%d%%", key="risco_prob_min")
+pred = pred.sort_values("posicao").reset_index(drop=True)
+pred["risco_alto"] = pred["posicao"] <= int(np.ceil(cap_sel / 100 * len(pred)))      # a posicao ja vem ordenada pela probabilidade
+vista = filtros.cascata(pred[100 * pred["probabilidade"] >= prob_min], [("Distrito", "distrito"), ("Unidade", "unidade"), ("Equipe", "nome_equipe")], "risco")
+somente_alto = st.toggle("Somente risco alto", value=False, key="risco_alto")
 if somente_alto:
     vista = vista[vista["risco_alto"]]
+with st.container(horizontal=True):
+    st.metric("Equipes no filtro", f"{len(vista)} de {len(pred)}", border=True)
+    st.metric("Em risco alto (capacidade)", f"{int(vista['risco_alto'].sum())}", border=True,
+              help=f"As {cap_sel}% de maior probabilidade do total de equipes.")
+    st.metric("Probabilidade média", formatar_dec(100 * vista["probabilidade"].mean(), 1) + "%" if len(vista) else "—", border=True)
+g1, g2 = st.columns(2)
+with g1, st.container(border=True):
+    st.markdown("**15 equipes de maior risco no filtro**")
+    top = vista.head(15).assign(rotulo=lambda x: x["codigo_equipe"] + " (D" + x["distrito"].fillna("?") + ")")
+    st.altair_chart(alt.Chart(top).mark_bar(color="#4a1d96").encode(
+        y=alt.Y("rotulo:N", sort="-x", title=None), x=alt.X("probabilidade:Q", title="probabilidade", axis=alt.Axis(format="%")),
+        tooltip=["nome_equipe", "distrito", alt.Tooltip("probabilidade:Q", format=".1%")]),
+        alt="As 15 equipes com maior probabilidade de baixo preenchimento")
+with g2, st.container(border=True):
+    st.markdown("**Distribuição das probabilidades**")
+    st.altair_chart(alt.Chart(vista).mark_bar(color="#0f8b7a").encode(
+        x=alt.X("probabilidade:Q", bin=alt.Bin(maxbins=20), title="probabilidade", axis=alt.Axis(format="%")), y=alt.Y("count()", title="equipes")),
+        alt="Histograma das probabilidades de baixo preenchimento")
 st.dataframe(
     vista.assign(probabilidade=100 * vista["probabilidade"], comp_ultimo=100 * vista["comp_ultimo"])
         [["posicao", "codigo_equipe", "nome_equipe", "unidade", "distrito", "probabilidade", "comp_ultimo", "risco_alto"]]
