@@ -2,6 +2,8 @@
 
 Este arquivo lista **o que ainda falta** no Google Site do EquiDados, com o texto pronto para colar. Ele **complementa** `PLANO_ATUALIZACAO_GOOGLE_SITE.md` e `CORRECOES_GOOGLE_SITE.md`. Em caso de conflito, vale este.
 
+**Atualização (03/12/2026):** as páginas dos quatro temas (Inferência Estatística, Banco de Dados, Machine Learning e Cloud) estão em `TEMAS_GOOGLE_SITE.md`. O item **P2** abaixo é **substituído** pela página Cloud descrita lá (na página A aplicação completa fica só uma frase de ligação). Os demais itens continuam valendo.
+
 Base: leitura das 17 páginas do site em 03/12/2026. As correções anteriores (nuvem concluída na Fase 5, "mais de 390 testes", Fase 2 sem recomendações territoriais) **já estão no site**.
 
 ## Regras para quem aplicar (pessoa ou plugin)
