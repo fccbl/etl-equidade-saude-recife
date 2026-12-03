@@ -86,7 +86,19 @@ def test_filtro_de_distrito_reduz_a_lista():
     assert 0 < int(_metrica(at, "Equipes no filtro").split(" de ")[0]) < total
 
 
+def _garantir_execucao_com_kpi():
+    """O banco de teste pode ter so execucoes de antes da migracao 019 (sem KPI): treina uma, como o test_ml ja faz."""
+    from src.app import dados
+    ex = dados.ml_execucao("mock")
+    if ex is not None and not dados.ml_kpi_justo("mock", int(ex["id_execucao"])).empty:
+        return
+    from ml.executar import executar
+    executar("mock", com_controle=False, com_mlflow=False)
+    dados.ml_execucao.clear()
+
+
 def test_kpi_justo_aparece_na_tela_e_os_filtros_funcionam():
+    _garantir_execucao_com_kpi()
     at = abrir("mock")
     assert not at.exception, [e.value for e in at.exception]
     assert "KPI justo: preenchimento comparado com o esperado" in [s.value for s in at.subheader]
