@@ -99,7 +99,7 @@ O filtro **Período dos atendimentos** fica no topo: o ranking e a evolução pa
 
 ### 4.8 Risco de baixo preenchimento
 Aponta, para o **mês seguinte**, as equipes com maior chance de preencher pouco. Serve para **priorizar apoio**, não para avaliar profissionais.
-- **Quais equipes priorizar:** a barra é a probabilidade estimada (quanto mais cheia, maior o risco). O botão **Somente risco alto** filtra a lista, e **Baixar lista (CSV)** salva o resultado.
+- **Quais equipes priorizar:** use **Capacidade de apoio por mês** (de 5% a 50% das equipes) para dizer quantas equipes a gestão consegue apoiar, **Probabilidade mínima** e os filtros de distrito, unidade e equipe para refinar. Os indicadores, o gráfico das 15 equipes de maior risco e a distribuição das probabilidades acompanham o filtro. Na lista, a barra é a probabilidade estimada (quanto mais cheia, maior o risco). O botão **Somente risco alto** filtra a lista, e **Baixar lista (CSV)** salva o resultado.
 - **Quão bem o modelo funciona:** mostra as métricas e os limites. Hoje o modelo praticamente empata com a média histórica da equipe, e a própria tela avisa isso. É uma demonstração.
 - **Rastreio no MLflow:** confere as métricas com o registro de experimentos. Se o servidor do MLflow estiver dormindo, a tela espera até 75 segundos. Se falhar, clique em **Tentar de novo**.
 

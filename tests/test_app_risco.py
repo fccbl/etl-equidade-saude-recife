@@ -49,3 +49,36 @@ def test_pagina_de_risco_mostra_o_rastreio_no_mlflow(monkeypatch):
     assert "Rastreio no MLflow" in [s.value for s in at.subheader]
     assert any("MLflow sem resposta" in (i.proto.title or "") for i in at.info)          # degrada com aviso, sem quebrar a pagina
     assert at.metric                                                                      # o resto da pagina segue funcionando
+
+
+def _metrica(at, rotulo):
+    return next(m for m in at.metric if m.label == rotulo).value
+
+
+def test_capacidade_de_apoio_muda_quantas_equipes_ficam_em_risco_alto():
+    at = abrir("mock")
+    total = int(_metrica(at, "Equipes no filtro").split(" de ")[1])
+    for pct in (5, 20, 50):
+        at.slider(key="risco_capacidade").set_value(pct).run()
+        assert not at.exception, [e.value for e in at.exception]
+        assert int(_metrica(at, "Em risco alto (capacidade)")) == -(-pct * total // 100)       # teto de pct% das equipes
+
+
+def test_probabilidade_minima_e_somente_risco_alto_reduzem_a_lista():
+    at = abrir("mock")
+    total = int(_metrica(at, "Equipes no filtro").split(" de ")[0])
+    at.slider(key="risco_prob_min").set_value(50).run()
+    assert not at.exception, [e.value for e in at.exception]
+    com_minimo = int(_metrica(at, "Equipes no filtro").split(" de ")[0])
+    assert 0 < com_minimo < total
+    at.slider(key="risco_prob_min").set_value(0).run()
+    at.toggle(key="risco_alto").set_value(True).run()
+    assert int(_metrica(at, "Equipes no filtro").split(" de ")[0]) == int(_metrica(at, "Em risco alto (capacidade)"))
+
+
+def test_filtro_de_distrito_reduz_a_lista():
+    at = abrir("mock")
+    total = int(_metrica(at, "Equipes no filtro").split(" de ")[0])
+    at.multiselect(key="risco_distrito").select(at.multiselect(key="risco_distrito").options[0]).run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert 0 < int(_metrica(at, "Equipes no filtro").split(" de ")[0]) < total
