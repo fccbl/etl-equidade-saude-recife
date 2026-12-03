@@ -18,9 +18,9 @@ Base: leitura das 17 páginas do site em 03/12/2026. As correções anteriores (
 
 | ID | Página | O que falta | Quem decide |
 |---|---|---|---|
-| P1 | Equipe | Incluir Lucas Barreto Rodrigues de Barros e Pedro Soares Pereira | Grupo (papéis) |
+| P1 | Equipe | Incluir Lucas Barreto Rodrigues de Barros e Pedro Soares Pereira como Desenvolvedores | Decidido |
 | P2 | Sobre o Projeto > A aplicação completa | Nova seção "Onde roda (Cloud)" | Pode aplicar |
-| P3 | Ciclo de Vida do projeto (Fase 5) | Detalhar a nuvem e citar os responsáveis | Grupo (papéis) |
+| P3 | Ciclo de Vida do projeto (Fase 5) | Detalhar a nuvem (sem citar responsáveis) | Pode aplicar |
 | P4 | Sobre o Projeto > A aplicação completa | Referência à PNS na parte de dados | Pode aplicar |
 | P5 | Machine Learning, "Sobre os dados" | PNS e parâmetros sobre a população LGBTQ | Pode aplicar |
 | P6 | Dashboards ou A aplicação completa | Referência à PNS na parte de Estatística | Pode aplicar |
@@ -35,9 +35,9 @@ Base: leitura das 17 páginas do site em 03/12/2026. As correções anteriores (
 - **Onde:** página **Equipe**.
 - **Situação hoje:** estão listados Anna Clara F. (Gerente de Projeto/UX), Fabiana Lima (Engenheira de Dados/QA), José Bruno (Desenvolvedor), Felipe Saraiva (UX/UI) e Rodrigo A. (Desenvolvedor).
 - **Ação:** acrescentar **dois cartões ou linhas**, iguais aos dos outros membros, com:
-  - **Lucas Barreto Rodrigues de Barros**, papel: **[PAPEL A CONFIRMAR]**
-  - **Pedro Soares Pereira**, papel: **[PAPEL A CONFIRMAR]**
-- **Atenção:** o papel de cada um precisa ser definido pelo grupo. A lista original perguntava se eles entram como responsáveis pela parte de **Cloud**. Se a resposta for sim, usar **"Cloud e Infraestrutura"** como papel. **Não publicar enquanto houver "[PAPEL A CONFIRMAR]" na tela.**
+  - **Lucas Barreto Rodrigues de Barros**, papel: **Desenvolvedor**
+  - **Pedro Soares Pereira**, papel: **Desenvolvedor**
+- **Decisão do grupo (03/12/2026):** os dois são **desenvolvedores**. Eles **não** entram como responsáveis por Cloud, e nenhuma página cita responsável por essa parte.
 - **Contatos:** copiar o formato dos outros cartões. Se não houver contato institucional dos dois, deixar sem contato.
 - **Conferir:** a página mostra 7 pessoas, na mesma ordem e no mesmo estilo.
 
@@ -60,11 +60,11 @@ Base: leitura das 17 páginas do site em 03/12/2026. As correções anteriores (
 
 - **Onde:** `/ciclo-de-vida-do-projeto`, Fase 5 (Entrega).
 - **Situação hoje:** "Publicação em nuvem (Render): concluída, com acesso restrito a pessoas autorizadas." Está correto, mas curto.
-- **Ação (depois de P1):** trocar o item por:
+- **Ação:** trocar o item por:
 
-> **Publicação em nuvem: concluída.** Painel, API, site do cliente e MLflow no Render, banco de dados no Neon e testes automáticos e rotinas mensais no GitHub, com acesso restrito a pessoas autorizadas. **Responsáveis: Lucas Barreto Rodrigues de Barros e Pedro Soares Pereira.**
+> **Publicação em nuvem: concluída.** Painel, API, site do cliente e MLflow no Render, banco de dados no Neon e testes automáticos e rotinas mensais no GitHub, com acesso restrito a pessoas autorizadas.
 
-- **Atenção:** **só** incluir a frase "Responsáveis" se o grupo confirmar (ver P1). Sem confirmação, usar apenas a primeira frase.
+- **Atenção:** não citar responsáveis pela nuvem (decisão do grupo).
 - **Conferir:** a Fase 5 continua com os itens de documentação e a pendência "o cliente ainda não liberou o PEC/e-SUS real".
 
 ## P4. A aplicação completa: PNS na parte de dados
@@ -85,7 +85,7 @@ Base: leitura das 17 páginas do site em 03/12/2026. As correções anteriores (
 
 > Os atendimentos sintéticos foram gerados com as proporções do Censo 2022 e da Pesquisa Nacional de Saúde (PNS 2019). Para orientação sexual e identidade de gênero, que o Censo não traz, o parâmetro vem da PNS: a proporção estimada de pessoas lésbicas, gays e bissexuais no Recife é de 2,5%. As respostas "não sabe" e "recusou" também seguem a PNS (1,1% e 2,3%, respectivamente), e a categoria "outra" fica em 0,1%. A PNS pesquisa adultos (18 anos ou mais); a base sintética aplica essas proporções a quem tem 10 anos ou mais, como define a regra da Secretaria. Todos esses parâmetros ficam num único arquivo, cada um com a sua fonte, e podem ser alterados. Como os dados são sintéticos, esses números provam a técnica, mas não descrevem o Recife.
 
-- **Atenção:** **não** escrever "1,8% de LGB no Brasil" como número fechado. Esse valor está em conferência com o professor (ver `inferencia/PARA_O_PROFESSOR.md`, item 2). Usar só os números do parágrafo acima, que vêm do arquivo de parâmetros (`params/modelo_aula09.py`).
+- **Atenção:** o assunto "1,8% de LGB no Brasil" fica **fora do site** (decisão do grupo, 03/12/2026): não escrever esse número. Usar só os números do parágrafo acima, que vêm do arquivo de parâmetros (`params/modelo_aula09.py`).
 - **Conferir:** o texto novo não contradiz "Os números não representam o Recife".
 
 ## P6. Referência à PNS na parte de Estatística
@@ -129,10 +129,10 @@ Base: leitura das 17 páginas do site em 03/12/2026. As correções anteriores (
 
 ## Verificação final
 
-- A página **Equipe** mostra as 7 pessoas e **nenhum** "[PAPEL A CONFIRMAR]".
+- A página **Equipe** mostra as 7 pessoas e **nenhum** texto entre colchetes.
 - "Pesquisa Nacional de Saúde" aparece em A aplicação completa, Machine Learning e Dashboards.
 - A página **A aplicação completa** tem a seção "Onde roda" e não cita endereços de acesso.
-- O número **1,8%** não aparece como fato.
+- O número **1,8%** não aparece em nenhuma página.
 - O link do GitHub na página Links continua o mesmo.
 - O menu e as 17 páginas estão intactos, e as cores e fontes são iguais às vizinhas.
 
