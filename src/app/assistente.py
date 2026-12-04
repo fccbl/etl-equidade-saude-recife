@@ -122,20 +122,6 @@ def _evolucao(d, fonte) -> Resposta:
                     t, ("linha", "Mês", "Raça/cor (%)", "Raça/cor registrada (%)"))
 
 
-def _profissional(d, fonte) -> Resposta:
-    pr = d.por_profissional(fonte)
-    t = pd.DataFrame({"Profissional": pr["profissional"], "Atendimentos": pr["atendimentos"],
-                      "Raça/cor (%)": [_pct(k, n) for k, n in zip(pr["perguntou_raca"], pr["atendimentos"])],
-                      "Deficiência (%)": [_pct(k, n) for k, n in zip(pr["perguntou_deficiencia"], pr["atendimentos"])],
-                      "Orientação 10+ (%)": [_pct(k, n) for k, n in zip(pr["perguntou_orientacao"], pr["atendimentos_10_mais"])]})
-    if t["Raça/cor (%)"].dropna().empty:
-        return _vazio("Não há atendimentos para comparar os profissionais.")
-    melhor = t.loc[t["Raça/cor (%)"].idxmax()]
-    return Resposta(f"Quem mais registra raça/cor é **{melhor['Profissional']}** ({formatar_pct(melhor['Raça/cor (%)'])}). "
-                    "O objetivo é entender onde o cadastro falha para apoiar a capacitação, não avaliar pessoas.",
-                    t, ("barra", "Profissional", "Raça/cor (%)", "Raça/cor registrada (%)"))
-
-
 def _deficiencia(d, fonte) -> Resposta:
     pd_ = d.por_distrito(fonte)
     t = pd.DataFrame({"Distrito": pd_["distrito"], "Com deficiência": pd_["com_deficiencia"], "Base (2+ anos)": pd_["deficiencia_base"],
@@ -188,9 +174,6 @@ PERGUNTAS: list[Pergunta] = [
              "risco previsão prever próximo mês modelo machine learning ml probabilidade futuro", "app.ml_predicao_equipe", _risco),
     Pergunta("evolucao", "Como evoluiu o preenchimento mês a mês?",
              "evolução evoluiu mês tempo tendência histórico melhorou piorou série", "v_atendimentos (por mês)", _evolucao),
-    Pergunta("profissional", "Quem mais pergunta: ACS, enfermeiro ou médico?",
-             "profissional acs enfermeiro médico medico quem pergunta registra agente comunitário", "v_atendimentos (por profissional)",
-             _profissional),
     Pergunta("deficiencia", "Qual a proporção de pessoas com deficiência em cada distrito?",
              "deficiência deficiente pcd proporção distrito pessoa com deficiência", "v_atendimentos (por distrito)", _deficiencia),
     Pergunta("orientacao_genero", "Em quantos atendimentos se perguntou orientação sexual e identidade de gênero?",

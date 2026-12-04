@@ -116,12 +116,6 @@ def resumo(fonte: str, ini: str | None = None, fim: str | None = None) -> dict:
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)
-def por_profissional(fonte: str, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
-    return _ler(fonte, f"SELECT profissional_tipo AS profissional, {_AGREGADOS} FROM v_atendimentos WHERE {_periodo()} "
-                       f"GROUP BY 1 ORDER BY 1", ini=ini, fim=fim)
-
-
-@st.cache_data(ttl=TTL, show_spinner=False)
 def por_distrito(fonte: str, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
     return _ler(fonte, f"""
         SELECT distrito_sanitario_codigo AS distrito, {_AGREGADOS},
@@ -220,14 +214,6 @@ def equipes_para_exemplo(fonte: str = "pec", quantas: int = 3) -> list[str]:
     d = _ler(fonte, "SELECT codigo_equipe FROM v_equipes WHERE tipo_equipe LIKE 'ESF%' AND data_desativacao IS NULL "
                     "ORDER BY codigo_equipe LIMIT :n", n=quantas)
     return d["codigo_equipe"].tolist()
-
-
-@st.cache_data(ttl=TTL, show_spinner=False)
-def equipes_por_profissional(fonte: str, ini: str | None = None, fim: str | None = None) -> pd.DataFrame:
-    """% de atendimentos de ACS por equipe (contexto para a tabela de equipes)."""
-    return _ler(fonte, f"""
-        SELECT codigo_equipe, round(100.0 * count(*) FILTER (WHERE profissional_tipo = 'ACS') / count(*), 1) AS pct_acs
-        FROM v_atendimentos WHERE {_periodo()} GROUP BY 1""", ini=ini, fim=fim)
 
 
 @st.cache_data(ttl=TTL, show_spinner=False)

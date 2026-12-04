@@ -17,14 +17,13 @@ def _dados(vazio_risco=False):
     agreg = {"atendimentos": 100, "perguntou_raca": 70, "perguntou_deficiencia": 80, "atendimentos_10_mais": 90,
              "perguntou_orientacao": 45, "recusou_orientacao": 5, "perguntou_genero": 30, "recusou_genero": 3}
     mensal = pd.DataFrame([{"mes": "2026-01", **agreg}, {"mes": "2026-02", **{**agreg, "perguntou_raca": 80}}])
-    prof = pd.DataFrame([{"profissional": "ACS", **agreg}, {"profissional": "Médico", **{**agreg, "perguntou_raca": 95}}])
     pdist = pd.DataFrame({"distrito": ["01", "02"], "com_deficiencia": [10, 5], "deficiencia_base": [100, 100]})
     pred = pd.DataFrame({"posicao": [1, 2, 3], "codigo_equipe": ["a", "b", "c"], "nome_equipe": ["A", "B", "C"], "unidade": ["US"] * 3,
                          "distrito": ["01"] * 3, "probabilidade": [0.9, 0.8, 0.1], "risco_alto": [True, True, False], "comp_ultimo": [0.3] * 3})
     atual = pd.DataFrame({"descricao": ["CNES", "IBGE"], "idade_dias": [10, 400], "limite_dias": [45, 365], "situacao": ["ok", "defasado"]})
     return SimpleNamespace(
         equipes=lambda f: eq, equidade_distrital=lambda f: de, resumo=lambda f: agreg, evolucao_mensal=lambda f, p=None: mensal,
-        por_profissional=lambda f: prof, por_distrito=lambda f: pdist, atualizacoes=lambda: atual,
+        por_distrito=lambda f: pdist, atualizacoes=lambda: atual,
         territorio=lambda f: {"unidades": 525, "equipes": 830, "esf_ativas": 415, "distritos": 8, "unidades_sem_distrito": 0},
         ml_execucao=lambda f: None if vazio_risco else {"id_execucao": 1, "mes_previsto": "2026-12", "sintetico": True},
         ml_predicoes=lambda f, i: pred)
@@ -36,7 +35,6 @@ def _dados(vazio_risco=False):
     ("pretos e pardos comparado ao censo", "pretos_pardos"),
     ("qual o risco para o próximo mês", "risco"),
     ("como evoluiu ao longo do tempo", "evolucao"),
-    ("enfermeiro ou médico, quem pergunta mais?", "profissional"),
     ("pessoas com deficiência por distrito", "deficiencia"),
     ("perguntaram orientação sexual e identidade de gênero?", "orientacao_genero"),
     ("os dados públicos estão desatualizados?", "atualizacao"),

@@ -79,22 +79,3 @@ def outliers_iqr(df: pd.DataFrame, grupo: str, coluna: str, fator: float = 1.5) 
 def opcoes_sem(opcoes: list[str], escolhida: str | None) -> list[str]:
     """Opcoes de um seletor sem o valor ja escolhido no outro (dois eixos nao podem ter a mesma variavel)."""
     return [o for o in opcoes if o != escolhida]
-
-
-def comparar_profissionais(evolucoes: dict[str, pd.DataFrame], k: str, n: str, inicio: str, fim: str) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Compara um campo entre profissionais. `evolucoes`: profissional -> evolucao mensal (colunas `mes`, `k`, `n`).
-
-    Devolve (serie mensal longa com taxa e IC, resumo do periodo por profissional com a taxa de todos os meses somados).
-    """
-    serie, resumo = [], []
-    for prof, ev in evolucoes.items():
-        e = ev[(ev["mes"] >= inicio) & (ev["mes"] <= fim)]
-        if e.empty:
-            continue
-        serie.append(adicionar_taxa(e.assign(_k=e[k], _n=e[n]), "_k", "_n").assign(profissional=prof)[["mes", "profissional", "taxa_pct", "_n", "taxa_ok"]]
-                     .rename(columns={"_n": "n"}))
-        soma = pd.DataFrame({"_k": [int(e[k].sum())], "_n": [int(e[n].sum())]})
-        resumo.append(adicionar_taxa(soma, "_k", "_n").assign(profissional=prof))
-    if not serie:
-        return pd.DataFrame(), pd.DataFrame()
-    return pd.concat(serie, ignore_index=True), pd.concat(resumo, ignore_index=True).rename(columns={"_k": "k", "_n": "n"})

@@ -116,7 +116,7 @@ equidade-saude-recife-v2/
 ├── docs/                 documentação por área: ml/, banco_de_dados/ e cloud/ (na raiz) (+ projeto/, manual/, relatorio/, apresentacao/); índice em docs/README.md
 ├── inferencia/           inferência estatística: validacao/ (scripts do professor, cópia fiel), sql/ (consultas do Neon), guias
 ├── ml/                   Machine Learning: módulos (painel, modelo, executar...), dashboard/, notebooks/, data/, docs/; leia ml/README.md
-├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H9)
+├── params/               parâmetros estatísticos únicos (aula 9, hipóteses H1–H10)
 ├── scripts/              checar_antes_do_push.py (verificador de pré-push), gerar_secrets.py
 ├── data/bronze/          dados brutos extraídos (sem dado pessoal; o workflow mensal guarda os arquivos novos aqui)
 ├── .github/workflows/    testes (CI), atualização mensal das fontes e alerta semanal de defasagem

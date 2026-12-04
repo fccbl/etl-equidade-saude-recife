@@ -51,7 +51,7 @@ def pg(arquivo: str, titulo: str, icone: str, ajuda: str, **kw) -> st.Page:
 # atras do "Modo tecnico", para nao assustar quem so quer ler os resultados.
 principal: list[st.Page] = [
     pg("visao_geral", "Visão geral", "dashboard", "Resumo do preenchimento por distrito e o território do Recife (CNES e Censo 2022).", default=True),
-    pg("equidade", "Equidade e qualidade", "balance", "Taxa de pergunta de raça/cor, deficiência, orientação e gênero, por profissional, distrito e mês."),
+    pg("equidade", "Equidade e qualidade", "balance", "Taxa de pergunta de raça/cor, deficiência, orientação e gênero, por distrito e mês, com a raça/cor comparada ao Censo 2022."),
     pg("mapas", "Mapas", "map", "Mapa por distrito (indicador à escolha) e mapa das unidades de saúde, coloridas pela faixa de preenchimento."),
     pg("equipes", "Equipes", "groups", "Equipes de Saúde da Família com menor taxa de preenchimento, para priorizar apoio e capacitação."),
     pg("risco", "Risco de baixo preenchimento", "warning", "Equipes com maior probabilidade de baixo preenchimento no próximo mês, com as métricas e os limites do modelo."),
@@ -71,6 +71,7 @@ tecnicas: list[st.Page] = [
     pg("metodologia", "Metodologia", "menu_book", "Definições, fontes, regras de qualidade e limites dos dados."),
     pg("estatistica", "Estatística", "query_stats", "Média, mediana, moda, variância, desvio padrão, distribuições, correlações e tendência das equipes, com filtros."),
     pg("assistente", "Assistente", "smart_toy", "Perguntas em texto ou prontas sobre os dados agregados, com gráfico, tabela e Excel. Sem IA generativa."),
+    pg("rastreio_mlflow", "Rastreio no MLflow", "science", "Confere os números da tela Risco com o treino registrado no MLflow (métricas, runs e modelos registrados)."),
     pg("consultas", "Consultas", "table_chart", "Visão vw_equidade_distrital (Etapa 04): indicadores por distrito, com filtro e comparação com a referência."),
     pg("consultas_avancadas", "Consultas avançadas", "manage_search", "As 4 consultas avançadas da Etapa 04 (anti join, full outer join e subconsultas), com parâmetros e o SQL à vista."),
 ]

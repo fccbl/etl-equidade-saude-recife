@@ -66,16 +66,14 @@ Mostra o resumo do preenchimento por **distrito sanitário**, com barras (barra 
 ![Visão geral](img/painel_visao_geral.png)
 
 ### 4.5 Equidade e qualidade
-Mostra a **taxa de pergunta** de cada campo (raça/cor, deficiência, orientação e gênero): quantos atendimentos tiveram o campo perguntado. Dá para ver por tipo de profissional (ACS, enfermeiro, médico), por distrito e mês a mês. Use o seletor **Indicador** para trocar o campo. O filtro **Período dos atendimentos**, no topo, vale para todos os gráficos e tabelas da tela. No fim da tela, **Baixar Excel** salva todas as tabelas.
+Mostra a **taxa de pergunta** de cada campo (raça/cor, deficiência, orientação e gênero): quantos atendimentos tiveram o campo perguntado. Dá para ver por distrito e mês a mês. A tela não compara tipos de profissional (ACS, enfermeiro, médico): nos dados estatísticos essa diferença é uma premissa da simulação, sem base real, e volta a ser analisada quando o dado do PEC chegar. Use o seletor **Indicador** para trocar o campo. O filtro **Período dos atendimentos**, no topo, vale para todos os gráficos e tabelas da tela. No fim da tela, **Baixar Excel** salva todas as tabelas.
 
 - **Raça/cor por distrito:** cada distrito tem uma coluna para cada raça/cor, lado a lado, com a mesma escala de 0 a 100%. O primeiro grupo, **Censo 2022** (mais claro), mostra a população do Recife para comparar.
-- **Evolução mensal:** em **Todos os campos**, escolha um profissional e veja as 4 linhas (raça/cor, deficiência, orientação, gênero). Em **Comparar profissionais**, escolha **um campo** e veja uma linha para ACS, enfermeiro e médico, com uma tabelinha da taxa no período escolhido. Os meses mostrados são os do período; se a data inicial ou final cair no meio de um mês, esse mês aparece só com os dias escolhidos.
+- **Evolução mensal:** as 4 linhas (raça/cor, deficiência, orientação, gênero), mês a mês, somando todos os atendimentos. Os meses mostrados são os do período; se a data inicial ou final cair no meio de um mês, esse mês aparece só com os dias escolhidos.
 
 ![Equidade e qualidade](img/painel_equidade.png)
 
 ![Raça/cor por distrito, ao lado do Censo 2022](img/painel_equidade_raca_cor_censo.png)
-
-![Evolução mensal comparando ACS, enfermeiro e médico](img/painel_equidade_comparar_profissionais.png)
 
 ### 4.6 Mapas
 Duas visões, no seletor **Ver**:
@@ -93,6 +91,11 @@ Os nomes aparecem no próprio mapa. No mapa por distrito, cada distrito mostra o
 ### 4.7 Equipes
 Lista as equipes de Saúde da Família com **menor preenchimento**, para decidir onde apoiar primeiro. Use os filtros em cascata no topo (Distrito, depois Unidade, depois Equipe: cada escolha reduz as opções seguintes) e **Limpar filtros** para voltar. Escolha uma equipe para ver a sua evolução mês a mês.
 
+Como ler os números do topo:
+- **Mínimo de atendimentos** é um filtro, não um total: equipes com menos atendimentos que isso no período ficam fora.
+- **Equipes na faixa baixa, moderada e alta** contam **equipes** (não atendimentos) de cada faixa de raça/cor, entre as que passaram no mínimo. Não dependem do botão de faixa.
+- **Equipes mostradas no ranking** são as equipes das faixas marcadas no botão **Faixa de raça/cor**: é o número de linhas da tabela.
+
 O filtro **Período dos atendimentos** fica no topo: o ranking e a evolução passam a considerar só esse período. Em períodos curtos cada equipe tem poucos atendimentos; se o ranking ficar vazio, a tela avisa. Nesse caso, diminua o **Mínimo de atendimentos** ou amplie o período.
 
 ![Equipes](img/painel_equipes.png)
@@ -102,7 +105,6 @@ Aponta, para o **mês seguinte**, as equipes com maior chance de preencher pouco
 - **Quais equipes priorizar:** use **Capacidade de apoio por mês** (de 5% a 50% das equipes) para dizer quantas equipes a gestão consegue apoiar, **Probabilidade mínima** e os filtros de distrito, unidade e equipe para refinar. Os indicadores, o gráfico das 15 equipes de maior risco e a distribuição das probabilidades acompanham o filtro. Na lista, a barra é a probabilidade estimada (quanto mais cheia, maior o risco). O botão **Somente risco alto** filtra a lista, e **Baixar lista (CSV)** salva o resultado.
 - **KPI justo:** compara o preenchimento de cada equipe com o que seria esperado para o contexto dela (proporção de ACS, de idosos e de crianças, volume e mês). Cada ponto do gráfico é uma equipe: abaixo de zero preenche menos do que o esperado, acima de zero preenche mais. Só aparece como *abaixo* ou *acima do esperado* quando o intervalo de 95% exclui zero. Dá para filtrar por distrito e por situação. É uma comparação entre equipes, não avalia pessoas.
 - **Quão bem o modelo funciona:** mostra as métricas e os limites. Hoje o modelo praticamente empata com a média histórica da equipe, e a própria tela avisa isso. É uma demonstração.
-- **Rastreio no MLflow:** confere as métricas com o registro de experimentos. Se o servidor do MLflow estiver dormindo, a tela espera até 75 segundos. Se falhar, clique em **Tentar de novo**.
 
 A tela só **lê** o último resultado gravado. Nada é treinado ao abrir a página. Esta é a única tela de atendimentos **sem filtro de período**: o modelo usa o histórico completo e prevê o mês seguinte ao último dado.
 
@@ -112,6 +114,7 @@ A tela só **lê** o último resultado gravado. Nada é treinado ao abrir a pág
 Ao ligar o **Modo técnico** na barra lateral, o menu ganha o grupo **Técnico**, voltado a quem estuda os dados e a metodologia. Dessas telas, só a **Estatística** tem o filtro de período.
 - **Metodologia:** definições, fontes, regras de qualidade e limites dos dados.
 - **Estatística:** média, mediana, moda, variância e desvio padrão da taxa de preenchimento das equipes, com sete análises: distribuição das equipes, dispersão por distrito (boxplot, com a lista das equipes atípicas), média e desvio por distrito, equipes por faixa de preenchimento (**clique em uma fatia da rosca** para ver as equipes daquela faixa; **Voltar ao gráfico** retorna), correlação entre dois indicadores (os dois eixos nunca podem ser o mesmo indicador), matriz de correlação (Pearson ou Spearman) e tendência mensal. Cada ponto é uma **equipe**. Use o **Indicador**, o **Período**, o **Mínimo de atendimentos por equipe** e o **Distrito** para filtrar, e **Baixar Excel** para salvar as medidas.
+- **Rastreio no MLflow:** confere os números da tela Risco com o registro do treino no MLflow, com botões para os experimentos e os modelos registrados. Se o servidor do MLflow estiver dormindo, a página espera até 75 segundos. Se falhar, clique em **Tentar de novo**.
 - **Assistente:** responde perguntas em texto ou prontas sobre os dados agregados, com gráfico, tabela e Excel. Ele reconhece **palavras-chave** e roda consultas prontas e de leitura: **não usa inteligência artificial generativa**, não envia nada para fora e nunca mostra dado individual.
 - **Consultas** e **Consultas avançadas:** a visão por distrito da Etapa 04, com filtro e comparação com a referência, e as quatro consultas avançadas (anti join, full outer join e subconsultas), com parâmetros e o SQL à vista.
 - **Validação** e **Conciliação:** conferem se os dados reproduzem as proporções de referência e colocam cada número do relatório ao lado do obtido dos órgãos. Dependem da versão instalada e podem não aparecer.
@@ -183,7 +186,7 @@ O MLflow guarda os **experimentos de Machine Learning**: parâmetros, métricas,
 - **Compare:** marque dois ou mais runs e clique em **Compare** para comparar modelos.
 - **Models:** os modelos registrados.
 
-Na tela **Risco**, os botões **Experimentos** e **Modelos registrados** abrem esta página. Ela tem tema escuro e é só de consulta: nada que você fizer aqui altera o painel. Se aparecer *Request error*, o servidor gratuito ainda está acordando: espere cerca de um minuto e recarregue.
+Na página técnica **Rastreio no MLflow**, os botões **Experimentos** e **Modelos registrados** abrem esta página. Ela tem tema escuro e é só de consulta: nada que você fizer aqui altera o painel. Se aparecer *Request error*, o servidor gratuito ainda está acordando: espere cerca de um minuto e recarregue.
 
 O servidor refaz os experimentos a cada nova versão do sistema. O roteiro completo de conferência está em `ml/docs/COMO_USAR_MLFLOW.md`.
 
@@ -197,7 +200,7 @@ O servidor refaz os experimentos a cada nova versão do sistema. O roteiro compl
 | "A conta ... não está autorizada" depois do login | O seu e-mail não está cadastrado. Peça a um administrador do projeto. |
 | O botão Importar dados não aparece | O seu perfil é analista. Só administrador e super administrador importam. |
 | O arquivo do PEC foi recusado | Leia a mensagem: ela indica linha e coluna. Corrija e envie de novo. |
-| A tela Risco avisa que o MLflow não respondeu | Clique em **Tentar de novo**. O servidor pode estar acordando. |
+| A página Rastreio no MLflow avisa que o MLflow não respondeu | Clique em **Tentar de novo**. O servidor pode estar acordando. |
 | O MLflow mostra *Request error* | Espere cerca de um minuto e recarregue a página. |
 | Aparece "Dados SINTÉTICOS" | É esperado hoje: os dados são estatísticos (sintéticos) e não representam o Recife. |
 | Taxas em cinza ou marcadas como instáveis | Há poucos atendimentos (menos de 30). Não use essas taxas para decidir. |

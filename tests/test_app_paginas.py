@@ -212,8 +212,8 @@ def test_mapa_de_distritos_so_oferece_distritos_com_atendimentos():
 
 
 def test_equidade_ignora_escolhas_de_outra_fonte():
-    """Trocar de fonte nao pode quebrar por uma escolha antiga (indicador ou profissional) que a nova fonte nao oferece."""
-    at = abrir("equidade.py", "mock", eq_indicador="Indicador que nao existe", eq_prof="Dentista")
+    """Trocar de fonte nao pode quebrar por uma escolha antiga (indicador) que a nova fonte nao oferece."""
+    at = abrir("equidade.py", "mock", eq_indicador="Indicador que nao existe")
     assert not at.exception, [e.value for e in at.exception]
 
 
@@ -245,10 +245,21 @@ def test_estatistica_rosca_mostra_tabela_da_faixa_e_volta():
     assert not any("Voltar ao gráfico" in b.label for b in at.button)
 
 
-def test_equidade_comparar_profissionais_roda_para_cada_campo():
-    at = abrir("equidade.py", eq_modo="Comparar profissionais")
+def test_equidade_nao_compara_tipos_de_profissional():
+    """O dado por tipo de profissional nao tem base real no mock (hipotese H10): a tela nao mostra essa comparacao."""
+    at = abrir("equidade.py")
     assert not at.exception, [e.value for e in at.exception]
-    for campo in ("Deficiência", "Orientação sexual (10+)"):
-        at.session_state["eq_campo_cmp"] = campo
-        at = at.run()
-        assert not at.exception, [e.value for e in at.exception]
+    assert not any("profissional" in s.value.lower() for s in at.subheader)
+    assert not any("rofissional" in (c.label or "") for c in at.segmented_control)
+    assert "Evolução mensal" in [s.value for s in at.subheader]
+
+
+def test_equipes_cartoes_contam_equipes_e_o_ranking_bate_com_a_tabela():
+    at = abrir("equipes.py", eqp_faixas=["Baixa"])
+    assert not at.exception, [e.value for e in at.exception]
+    rotulos = [m.label for m in at.metric]
+    assert {"Equipes na faixa baixa", "Equipes na faixa moderada", "Equipes na faixa alta", "Equipes mostradas no ranking"} <= set(rotulos)
+    mostradas = int(next(m for m in at.metric if m.label == "Equipes mostradas no ranking").value.replace(".", ""))
+    baixa = int(next(m for m in at.metric if m.label == "Equipes na faixa baixa").value.replace(".", ""))
+    assert mostradas == baixa == len(at.dataframe[0].value)
+    assert "% atend. de ACS" not in at.dataframe[0].value.columns

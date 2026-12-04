@@ -13,13 +13,14 @@ st.caption("Prioriza **equipes** (não pessoas) para apoio e capacitação, pelo
 
 ini, fim = ui.filtro_periodo(fonte, "equipes")
 ui.exigir_periodo(fonte, ini, fim)
-eq = dados.equipes(fonte, ini, fim).merge(dados.equipes_por_profissional(fonte, ini, fim), on="codigo_equipe", how="left")
+eq = dados.equipes(fonte, ini, fim)      # sem % de ACS: o dado por tipo de profissional nao tem base real no mock (hipotese H10)
 
 base = filtros.cascata(eq, [("Distrito", "distrito"), ("Unidade", "unidade"), ("Equipe", "nome_equipe")], "eqp")
 with st.container(horizontal=True, vertical_alignment="bottom"):
     faixas = st.pills("Faixa de raça/cor", ["Baixa", "Moderada", "Alta"], selection_mode="multi", default=["Baixa", "Moderada"], key="eqp_faixas")
     minimo = st.number_input("Mínimo de atendimentos", min_value=1, max_value=500, value=N_MINIMO, step=5, key="eqp_min",
-                             help="Equipes com menos atendimentos têm taxas instáveis e ficam fora do ranking.")
+                             help="Filtro, não total: equipes com menos atendimentos que isso no período ficam fora dos cartões e do ranking "
+                                  "(taxas com poucos atendimentos são instáveis).")
 
 visivel = base[base["total_atendimentos"] >= minimo]       # respeita distrito, unidade, equipe e o mínimo
 if visivel.empty:
@@ -33,19 +34,22 @@ sel = sel.sort_values(["completude_raca_cor_pct", "codigo_equipe"]).reset_index(
 contagem = visivel["faixa_raca_cor"].value_counts().reindex(["Baixa", "Moderada", "Alta"], fill_value=0)
 with st.container(horizontal=True):
     for faixa in contagem.index:
-        st.metric(f"Faixa {faixa.lower()}", formatar_int(contagem[faixa]), border=True, help="Equipes ESF com atendimentos no período.")
-    st.metric("Equipes no filtro", formatar_int(len(sel)), border=True)
+        st.metric(f"Equipes na faixa {faixa.lower()}", formatar_int(contagem[faixa]), border=True,
+                  help="Quantidade de equipes (não de atendimentos) nesta faixa, entre as que passaram no mínimo de atendimentos. "
+                       "Não depende do botão de faixa.")
+    st.metric("Equipes mostradas no ranking", formatar_int(len(sel)), border=True,
+              help="Equipes das faixas marcadas no botão acima. É o número de linhas da tabela abaixo.")
 
 st.subheader("Ranking")
 colunas = {"codigo_equipe": "INE", "nome_equipe": "Equipe", "unidade": "Unidade", "distrito": "Distrito",
-           "total_atendimentos": "Atendimentos", "pct_acs": "% atend. de ACS", "completude_raca_cor_pct": "Raça/cor",
+           "total_atendimentos": "Atendimentos", "completude_raca_cor_pct": "Raça/cor",
            "completude_deficiencia_pct": "Deficiência", "taxa_pergunta_orientacao_10_mais_pct": "Orientação (10+)",
            "taxa_pergunta_identidade_genero_10_mais_pct": "Gênero (10+)", "faixa_raca_cor": "Faixa"}
 barra = lambda t: st.column_config.ProgressColumn(t, min_value=0, max_value=100, format="%.0f%%")
 evento = st.dataframe(
     sel[list(colunas)].rename(columns=colunas), hide_index=True, on_select="rerun", selection_mode="single-row", key="eqp_tabela",
     column_config={"Raça/cor": barra("Raça/cor"), "Deficiência": barra("Deficiência"), "Orientação (10+)": barra("Orientação (10+)"),
-                   "Gênero (10+)": barra("Gênero (10+)"), "% atend. de ACS": st.column_config.NumberColumn(format="%.0f%%")},
+                   "Gênero (10+)": barra("Gênero (10+)")},
     alt="Ranking das equipes de saúde da família pela taxa de preenchimento de raça/cor, deficiência, orientação e gênero")
 st.caption(":material/info: **O que mostra:** cada linha é uma equipe, ordenada da menor para a maior taxa de raça/cor; as barras são a parcela dos atendimentos "
            "em que o campo foi perguntado (Sim ou Não). **Como ler:** barra cheia = campo perguntado quase sempre; barra curta = candidata a apoio. "

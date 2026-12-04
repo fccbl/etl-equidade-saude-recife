@@ -15,9 +15,9 @@ from params import modelo_aula09 as P
 from src.mock_service.cenarios import CENARIOS, Cenario
 
 MESES = [f"2026-{m:02d}" for m in range(1, 9)]
-PROFISSIONAIS = ["ACS", "Enfermeiro", "Médico"]
-PESO_PROFISSIONAL = [0.60, 0.25, 0.15]
-EFEITO_PROFISSIONAL_FIXO = [None, 0.0, 0.2]          # ACS vem do cenario
+PROFISSIONAIS = P.PROFISSIONAIS                      # H10 (premissa sem fonte empirica): pesos e efeitos ficam em params
+PESO_PROFISSIONAL = P.PESO_PROFISSIONAL
+EFEITO_PROFISSIONAL_FIXO = P.EFEITO_PROFISSIONAL_FIXO  # ACS vem do cenario
 FAIXAS_IDADE = [(0, 9), (10, 17), (18, 59), (60, 95)]
 PESO_IDADE = [0.12, 0.10, 0.55, 0.23]
 # logit da chance base de perguntar cada campo
