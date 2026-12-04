@@ -11,17 +11,19 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 | T3 | Banco de Dados | **Criar página** | 2 |
 | T4 | Cloud | **Criar página** | 0 |
 | T5 | A aplicação completa | Acrescentar uma frase | 0 |
-| T6 | Mapa de Empatia e Personas | Conferência do grupo | 0 |
+| T6 | Mapa de Empatia e Personas | Acrescentar texto (Camila, Rafael e Josiane) | 0 a 1 (Josiane, se faltar) |
 | T7 | Benchmarking | Conferência do grupo | 0 |
+| T8 | Dashboards → **Aplicação** | **Renomear** e deixar só a aplicação final | 23 (8 trocadas, 1 nova, 2 apagadas) |
+| T9 | Ciclo de Vida e Wireframes | Ligar a linha do tempo e os wireframes à página Aplicação | 0 |
 
-**Ordem de execução:** T1, T2, T3, T4, T5, T6, T7. A frase de T5 só entra depois que as páginas de T2 a T4 existirem.
+**Ordem de execução:** T1, T2, T3, T4, T5, T6, T7, T8, T9. A frase de T5 só entra depois que as páginas de T2 a T4 existirem, e T9 só depois de T8 (cita o nome novo).
 
-**Posição final do menu** (as 3 páginas novas ficam logo depois de Machine Learning):
-`... Matriz CSD · Machine Learning · Inferência Estatística · Banco de Dados · Cloud · Benchmarking ...`
+**Posição final do menu** (Dashboards vira Aplicação, no mesmo lugar; as 3 páginas novas ficam logo depois de Machine Learning):
+`... Wireframes · Aplicação · Ciclo de Vida do projeto · Matriz CSD · Machine Learning · Inferência Estatística · Banco de Dados · Cloud · Benchmarking ...`
 
 ## Regras
 
-1. **Exceção autorizada pelo grupo (03/12/2026):** criar **só 3 páginas novas** (T2, T3 e T4). Não criar mais nada, e não apagar, renomear nem mover páginas existentes.
+1. **Exceções autorizadas pelo grupo (03/12/2026):** criar **só 3 páginas novas** (T2, T3 e T4) e **renomear só a página Dashboards para Aplicação** (T8). Não criar mais nada, e não apagar, renomear nem mover outras páginas.
 2. Pedir confirmação antes de **Publicar** e fazer **uma tarefa por vez**.
 3. **Não alterar o link do GitHub** da página Links (`https://github.com/fccbl/etl-equidade-saude-recife`).
 4. Não escrever endereços do painel, da API ou do MLflow: o acesso é restrito a pessoas autorizadas. O link da PNS (IBGE) pode ser escrito.
@@ -57,7 +59,7 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 >
 > **Quem.** Quem planeja capacitações na Secretaria usa. A unidade analisada é sempre a equipe, nunca pessoas ou profissionais.
 >
-> **Onde.** Na tela Risco do painel, que lê o último resultado gravado e deixa ajustar a capacidade de apoio. Os experimentos também ficam registrados no MLflow, e a tela Risco confere os números com ele.
+> **Onde.** Na tela Risco do painel, que lê o último resultado gravado e deixa ajustar a capacidade de apoio. Os experimentos também ficam registrados no MLflow, e uma página da área técnica, Rastreio no MLflow, confere os números do painel com ele.
 >
 > **Quando.** O modelo prevê o mês seguinte ao último dado. O treino é manual e roda de novo quando entra dado novo.
 >
@@ -81,7 +83,7 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 >
 > `[IMAGEM 4]`
 >
-> **5. Tudo registrado.** Cada teste fica guardado no MLflow, com os resultados e os modelos, para qualquer pessoa conferir como chegamos aos números. São 5 experimentos e 3 modelos registrados. No fim da tela Risco, um bloco compara os números da tela com os do MLflow.
+> **5. Tudo registrado.** Cada teste fica guardado no MLflow, com os resultados e os modelos, para qualquer pessoa conferir como chegamos aos números. São 5 experimentos e 3 modelos registrados. Na área técnica do painel, a página Rastreio no MLflow compara os números da tela Risco com os do MLflow.
 >
 > **Um cuidado.** Os dados são sintéticos. Esses resultados provam a técnica, mas não dizem nada sobre o Recife de verdade. Como controle, geramos dados em que a equipe não influencia nada, e a nota do modelo caiu para 0,51: ele não inventa padrão onde não existe.
 
@@ -299,21 +301,45 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 
 **Página:** `/mapa-de-empatia-e-personas` (já existe).
 
-**Tipo:** conferência feita **por uma pessoa do grupo**. A página tem só 3 imagens, e a leitura automática não consegue ver o conteúdo delas. A página Ciclo de Vida cita as personas **gestora, técnico de dados e profissional de saúde**.
+**Tipo:** acrescentar um texto que liga as **três personas** ao sistema. As imagens dos mapas **não mudam**.
+
+**As três personas e o seu lugar no sistema** (decisão do grupo):
+
+| Persona | Quem é | No sistema |
+|---|---|---|
+| **Camila** | Gestora | **Administradora geral**: decide quem tem acesso ao painel, responde pelos dados e pela área técnica, acompanha o painel e decide onde começar a capacitação |
+| **Rafael** | Técnico de dados | **Administrador**: importa os dados do PEC, que trazem os registros feitos pela Josiane (valida, publica ou desfaz), e usa o painel para montar a lista de equipes a apoiar |
+| **Josiane** | Profissional da Equipe de Saúde da Família | **Não usa o painel.** É quem registra os dados no atendimento; o sistema mede o preenchimento **da equipe** dela para levar capacitação, **nunca a avalia individualmente** |
 
 **Ação:**
-1. Abrir as 3 imagens e conferir se cada uma corresponde a um usuário **do sistema atual**: **analista** (vê o painel), **administrador** (importa os dados) e **administrador geral** (gerencia usuários, dados e a área técnica).
-2. Se as imagens forem das personas antigas, atualizar os mapas ou acrescentar uma legenda ligando cada persona ao seu papel no sistema.
+1. Conferir se a página tem os **três** mapas: Camila, Rafael e Josiane. Se faltar o da Josiane, inserir a imagem dela (o grupo já a tem) depois dos outros dois.
+2. Colar o texto abaixo **acima das imagens**.
+3. Colocar o texto alternativo em cada imagem (tabela abaixo).
 
-**Texto (sugestão, acima das imagens):**
+**Texto (acima das imagens):**
 
-> Os mapas de empatia foram feitos para os públicos do projeto e agora estão ligados aos papéis do sistema: a **gestora** acompanha o painel como analista; o **técnico de dados** cuida da importação e da área técnica como administrador; o **profissional de saúde** é quem registra os dados nos atendimentos e é beneficiado pela capacitação.
+> Os mapas de empatia foram feitos para as três pessoas que o EquiDados atende, e cada uma tem um lugar no sistema.
+>
+> **Camila, a gestora,** é a **administradora geral**: decide quem tem acesso ao painel e responde pelos dados, que são sigilosos, e pela área técnica. Acompanha o painel e, com a lista que o Rafael prepara, decide onde começar a capacitação.
+>
+> **Rafael, o técnico de dados,** é o **administrador**: importa os dados do prontuário eletrônico, que trazem o que a Josiane registra em cada atendimento. Cada arquivo passa por validações antes de entrar, e uma importação errada pode ser desfeita. Depois, ele usa o painel para ver onde o preenchimento está baixo e monta a lista de equipes que mais precisam de apoio.
+>
+> **Josiane, a profissional da Equipe de Saúde da Família,** não tem acesso ao painel, por decisão do projeto: é ela quem pergunta e registra raça/cor, deficiência, orientação sexual e identidade de gênero no atendimento. Ela sente que o tempo de consulta é curto, tem insegurança para fazer perguntas sensíveis e não recebe retorno sobre o que registra. O EquiDados olha sempre para a **equipe**, nunca para a pessoa: serve para levar orientação prática a quem mais precisa, e não para cobrar ou ranquear profissionais. O que ela registra chega ao sistema pela importação do Rafael, e o retorno volta para ela pela capacitação que a Camila prioriza para a equipe e pelo site do projeto, que mostra os números agregados.
 
-**Imagens:** as 3 que já existem. Acrescentar texto alternativo a cada uma.
+**Imagens:** as que já existem, mais a da Josiane se ainda não estiver na página.
+
+| Imagem | Texto alternativo |
+|---|---|
+| Camila | Mapa de empatia da persona Camila, gestora, administradora geral do sistema: o que pensa e sente, vê, ouve, fala e faz, suas dores e necessidades. |
+| Rafael | Mapa de empatia da persona Rafael, técnico de dados, administrador que importa os dados do prontuário: o que pensa e sente, vê, ouve, fala e faz, suas dores e necessidades. |
+| Josiane | Mapa de empatia da persona Josiane, profissional da Equipe de Saúde da Família: sente que a consulta é curta e tem insegurança com perguntas sensíveis; ouve a orientação de preencher tudo, sem orientação de como perguntar; dores: falta de tempo, de orientação prática e de retorno; necessidades: orientação clara sobre a importância e a forma de coletar os dados e retorno real para o público atendido. |
 
 **Conferir:**
-- O grupo concorda com a ligação entre personas e papéis. **Só publicar o texto sugerido com essa concordância.**
-- As imagens e a legenda dizem a mesma coisa.
+- A página tem os três mapas (Camila, Rafael e Josiane), cada um com texto alternativo.
+- O texto diz que a Josiane **não tem acesso ao painel** e que o sistema **não avalia profissionais**.
+- Camila aparece como **administradora geral** e Rafael como **administrador** (importação), nunca o contrário.
+- O caminho do dado está claro: Josiane registra, Rafael importa, Camila decide a capacitação, e o retorno volta para a equipe da Josiane.
+- Se o mapa da Camila ou do Rafael tiver algo que contradiga o papel (por exemplo, Camila "importando arquivos" ou Rafael "liberando acessos"), **parar e avisar**: o mapa precisa de ajuste antes de publicar.
 
 ---
 
@@ -338,9 +364,94 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 
 ---
 
+## T8. Dashboards → Aplicação
+
+**Página:** `/dashboards` (já existe). O endereço pode continuar o mesmo; muda o **nome** da página no menu e no título.
+
+**Por quê:** a página hoje mistura o protótipo (dados fictícios) com o painel final. O protótipo já está na página Wireframes, e esta página passa a mostrar **só a aplicação entregue**. Não confundir com a subpágina "A aplicação completa", de Sobre o Projeto, que explica a arquitetura e não muda aqui.
+
+**Ação:**
+1. **Renomear** a página de `Dashboards` para `Aplicação` (Páginas › ⋮ › Propriedades › Nome) e trocar o título no topo da página para `Aplicação`. Não mover a página.
+2. Trocar a chamada abaixo do banner, "Conheça os nossos Dashboards", por **"Conheça a aplicação EquiDados"**. A imagem do banner fica.
+3. **Apagar** a seção "Onde começamos: o protótipo" inteira: o texto e as 5 imagens (Indicadores de Preenchimento, os dois Mapas de Concentração, Ranking de Equipes e Inconsistências no Registro de Orientação Sexual).
+4. Trocar o título "Onde estamos: o painel final" por **`O que a aplicação mostra`** e o texto dele pelo texto abaixo.
+5. Nas subseções por tela, fazer as trocas de imagem da tabela "Imagens" e ajustar os textos de Equidade e qualidade, Equipes e Risco.
+6. No fim da página, acrescentar a seção **`Quem acessa o quê`**.
+
+**Texto de abertura (abaixo de `O que a aplicação mostra`):**
+
+> O EquiDados é um painel web com login Google. Cada pessoa vê só o que o seu perfil permite, e o foco é sempre a **equipe** de Saúde da Família: o sistema nunca avalia pessoas nem faz ranking de profissionais. As imagens abaixo usam **dados sintéticos** (fonte "Dados estatísticos"): mostram como a aplicação funciona, mas os números não representam o Recife. Quando o dado real do prontuário (PEC) for importado, as mesmas telas passam a mostrar a realidade.
+
+**Textos por tela** (uma frase abaixo do subtítulo; as subseções Filtro de período, Visão geral, Mapas e Estatística mantêm o texto atual):
+
+> **Equidade e qualidade.** Mostra em quantos atendimentos cada campo foi perguntado (raça/cor, deficiência, orientação sexual e identidade de gênero), por distrito e mês, e compara a raça/cor registrada com o Censo 2022.
+>
+> **Equipes.** Mostra quantas equipes estão em cada faixa de preenchimento (baixa, moderada e alta) e o ranking das que mais precisam de apoio. O "mínimo de atendimentos" é um filtro: equipes com poucos atendimentos no período ficam fora, porque a taxa delas é instável.
+>
+> **Risco (Machine Learning).** Indica as equipes com maior chance de baixo preenchimento no mês seguinte. Quem planeja define quantas equipes consegue apoiar, e a tela mostra também a qualidade do modelo e o KPI justo, que compara cada equipe com o esperado para o seu contexto.
+
+**Seção nova no fim (título `Quem acessa o quê`):**
+
+> - **Analista:** as 5 telas do painel (Visão geral, Equidade e qualidade, Mapas, Equipes e Risco).
+> - **Administrador:** também importa os dados do prontuário (Importar dados), com validação antes de publicar e a opção de desfazer.
+> - **Administrador geral:** também cadastra usuários e cuida dos dados e da área técnica (Estatística, Metodologia, Assistente, Consultas, Validação, Conciliação e Rastreio no MLflow).
+>
+> As personas Camila (administradora geral) e Rafael (administrador) estão na página Mapa de Empatia e Personas.
+
+**Imagens** (arquivos em `docs/site/prints/`; manter as que não estão na tabela):
+
+| Subseção | Arquivo | O que fazer | Texto alternativo |
+|---|---|---|---|
+| Equidade e qualidade | `03a_equidade_taxa_de_pergunta.png` | **Trocar** pela nova | Tela Equidade e qualidade: taxa de pergunta de raça/cor, deficiência, orientação sexual e identidade de gênero, e a recusa em informar orientação e gênero entre os perguntados. |
+| Equidade e qualidade | imagem "Quem pergunta: por tipo de profissional" (ACS, enfermeiro, médico) | **Apagar** | |
+| Equidade e qualidade | `03c_equidade_por_distrito_mapa_e_tabela.png` | **Trocar** pela nova | Tela Equidade e qualidade: taxa de pergunta por distrito sanitário, no mapa e na tabela, com intervalo de confiança. |
+| Equidade e qualidade | `03d_equidade_raca_cor_ao_lado_do_censo.png` | **Trocar** pela nova | Tela Equidade e qualidade: raça/cor registrada em cada distrito, ao lado da proporção do Censo 2022. |
+| Equidade e qualidade | `03e_equidade_evolucao_mensal.png` | **Trocar** pela nova | Tela Equidade e qualidade: evolução mensal da taxa de pergunta dos quatro campos. |
+| Equidade e qualidade | imagem "Evolução mensal comparando ACS, enfermeiro e médico" | **Apagar** | |
+| Equipes | `04a_equipes_filtros_e_faixas.png` | **Trocar** pela nova | Tela Equipes: filtros de período, distrito, unidade, equipe, faixa e mínimo de atendimentos, e a quantidade de equipes em cada faixa de preenchimento. |
+| Equipes | `04b_equipes_ranking.png` | **Trocar** pela nova | Tela Equipes: ranking das equipes com menor preenchimento, para priorizar apoio. |
+| Equipes | `04c_equipes_com_periodo.png` | **Trocar** pela nova | Tela Equipes com o período dos últimos 90 dias aplicado: as quantidades mudam com o período. |
+| Risco (Machine Learning) | `05d_risco_kpi_justo.png` | **Acrescentar** depois da última imagem de Risco | Tela Risco: KPI justo, com as equipes abaixo, dentro e acima do esperado para o seu contexto. |
+| Estatística (área técnica) | `06d_estatistica_correlacao.png` | **Trocar** pela nova | Tela Estatística: correlação entre o preenchimento de deficiência e o de raça/cor nas equipes, e a matriz de correlação. |
+
+Para trocar uma imagem: clicar nela › ⋮ › **Substituir imagem** › Enviar, e depois colocar o texto alternativo. Assim a posição e o tamanho continuam os mesmos.
+
+**Conferir:**
+- O menu mostra **Aplicação** no lugar de Dashboards, na mesma posição, e o título da página é Aplicação.
+- A seção do protótipo sumiu, e o protótipo continua na página Wireframes.
+- A página não tem nenhuma imagem ou texto com **ACS, enfermeiro ou médico** comparados (o dado de profissional não tem base real).
+- A palavra "Dashboards" não aparece mais na página.
+- A página tem 23 imagens, além do banner, todas telas do painel e com texto alternativo.
+
+---
+
+## T9. Ciclo de Vida e Wireframes: ligar à página Aplicação
+
+**Páginas:** `/ciclo-de-vida-do-projeto` e `/wireframes` (já existem). Fazer **depois** de T8.
+
+**Ação no Ciclo de Vida (a linha do tempo do projeto):**
+1. Na **Fase 3: Desenvolvimento**, no fim da lista "O que aconteceu", acrescentar o item:
+   > - A **aplicação EquiDados** reúne tudo em um painel com login: as 5 telas para quem acompanha, a importação do PEC para o administrador e a área técnica para o administrador geral. Veja a página Aplicação.
+2. Ainda na Fase 3, nos **Entregáveis**, trocar "painel" por **"a aplicação (painel)"**.
+3. Uniformizar "Concluída" na Fase 5 para **"concluída"**, como nas Fases 3 e 4.
+
+**Ação nos Wireframes:**
+1. Usar Ctrl+F por `Dashboards`. Onde a página disser "Veja a página Dashboards", trocar por **"Veja a página Aplicação"**.
+2. Não mexer nas imagens dos wireframes.
+
+**Texto:** só os trechos acima.
+
+**Imagens:** nenhuma.
+
+**Conferir:**
+- A Fase 3 cita a página Aplicação uma única vez.
+- Nenhuma página do site cita mais "página Dashboards" (Ctrl+F em Ciclo de Vida, Wireframes, Sobre o Projeto e A aplicação completa).
+
+---
+
 ## Verificação final (conferir lendo o site publicado)
 
-- O menu tem **3 páginas novas** (Inferência Estatística, Banco de Dados e Cloud), logo depois de Machine Learning, e as demais páginas estão intactas e na mesma ordem.
+- O menu tem **3 páginas novas** (Inferência Estatística, Banco de Dados e Cloud), logo depois de Machine Learning, e **Aplicação** no lugar de Dashboards. As demais páginas estão intactas e na mesma ordem.
 - Machine Learning tem o quadro "Em resumo" no topo e a seção "Como o ML funciona na prática" antes de "Sobre os dados".
 - Cada página nova tem as 7 seções (O quê, Por quê, Quem, Onde, Quando, Como, Quanto), e todas as imagens têm texto alternativo.
 - A página Cloud cita Lucas e Pedro com o mesmo papel da página Equipe.
@@ -350,6 +461,8 @@ Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Ca
 - O link do GitHub na página Links continua o mesmo.
 - Cores, fontes e estilo de título iguais aos das páginas vizinhas.
 - Todos os textos dizem que os dados são sintéticos e não representam o Recife.
+- Nenhuma página compara ACS, enfermeiro e médico, e o MLflow aparece como página da área técnica (Rastreio no MLflow), não como parte da tela Risco.
+- O Mapa de Empatia liga Camila à administração geral, Rafael à administração e diz que a Josiane não tem acesso ao painel.
 
 ## Rollback
 
@@ -367,4 +480,6 @@ Se algo sair errado, voltar à versão anotada no Histórico de versões ou rest
 | T5 A aplicação completa | | | |
 | T6 Mapa de Empatia | | | |
 | T7 Benchmarking | | | |
+| T8 Aplicação | | | |
+| T9 Ciclo de Vida e Wireframes | | | |
 | Verificação final | | | |
