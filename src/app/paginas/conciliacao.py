@@ -17,13 +17,6 @@ with st.container(horizontal=True):
     st.metric("Método diferente", int(contagem.get(METODO, 0)), border=True, help="O relatório usou outro método, por escolha.")
     st.metric("Referência externa", int(contagem.get(EXTERNA, 0)), border=True, help="Parâmetro de publicação, que não vem de API.")
 
-abertos = tabela[tabela["situacao"] == ABERTO]
-if len(abertos):
-    with st.container(border=True):
-        st.markdown("**Perguntas para o professor**")
-        for r in abertos.itertuples():
-            st.markdown(f"- **{r.indicador}:** {r.nota or 'sem explicação registrada'}")
-
 st.subheader("Linha a linha")
 blocos = list(dict.fromkeys(tabela["bloco"]))
 escolha = st.pills("Bloco", blocos, selection_mode="multi", default=blocos, key="conc_blocos")
