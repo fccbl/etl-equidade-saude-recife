@@ -91,10 +91,11 @@ class TestComBanco:
         assert por["População total"].situacao == por["Pessoas com deficiência"].situacao == C.BATE
         assert por["Razão de sexo (homens por 100 mulheres)"].situacao == C.BATE
 
-    def test_pendencias_conhecidas_estao_registradas_com_pergunta(self, linhas):
+    def test_pendencias_conhecidas_estao_registradas_sem_perguntas_ao_professor(self, linhas):
         abertos = {l.indicador for l in linhas if l.situacao == C.ABERTO}
         assert abertos == {"Dificuldade permanente: enxergar", "LGB no Brasil (PNS 2019)"}
-        assert all("PERGUNTA" in l.nota for l in linhas if l.situacao == C.ABERTO)
+        assert all(l.nota for l in linhas if l.situacao == C.ABERTO)                         # explicadas na tabela
+        assert not any("PERGUNTA" in l.nota or "professor" in l.nota.lower() for l in linhas)  # a tela não traz perguntas ao professor
         conhecidas = {l.indicador for l in linhas if l.situacao == C.CONHECIDA}
         assert conhecidas == {"Soma das 5 categorias × total oficial", "Adultos 18+ no município: aproximação × valor exato"}
 

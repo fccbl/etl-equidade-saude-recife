@@ -94,7 +94,7 @@ def montar(con) -> list[Linha]:
         padrao = PADRAO_TIPO_DB[tipo]
         db = next((p for t, p, e in deficiencia if not e and padrao in t.lower()), None)
         senao = (ABERTO, "O relatório cita 71.401 (SIDRA 10133); a tabela 10127, que o pipeline extrai, dá 71.402. "
-                         "PERGUNTA: de onde vem o 71.401? A diferença é de 1 pessoa e não altera nenhum teste.") if tipo == "Enxergar" else (ABERTO, "")
+                         "A diferença é de 1 pessoa e não altera nenhum teste.") if tipo == "Enxergar" else (ABERTO, "")
         linhas.append(_l(B, f"Dificuldade permanente: {tipo.lower()}", valor, db, "SIDRA 10127 (censo_deficiencia)", senao=senao))
 
     # ---------------------------------------------------------------- C. territorio (Censo por bairro -> distrito)
@@ -120,8 +120,8 @@ def montar(con) -> list[Linha]:
     # ---------------------------------------------------------------- D. referencia racial por distrito (metodo)
     D = "Pretos e pardos por distrito (método)"
     nota_d = ("O relatório aplicou a proporção do Recife inteiro (60,79%) a todos os distritos, porque não havia fonte por distrito. "
-              "Agora há (Censo 2022 por bairro) e a proporção varia bastante. Decisão pendente com o professor: manter o método do "
-              "relatório ou usar a variação real no mock.")
+              "Agora há (Censo 2022 por bairro) e a proporção varia bastante. O cenário base segue o método do relatório; "
+              "o cenário base_territorial usa a variação real de cada distrito.")
     for cod in PROFESSOR_ADULTOS_DISTRITO:
         linhas.append(_l(D, f"Pretos e pardos: Distrito {cod}", negra_prof, float(por_dist.loc[cod, "pct_pretos_pardos"]),
                          "IBGE, agregados por bairro (denominador: quem declarou cor ou raça)", fixa=METODO, nota=nota_d))
@@ -132,8 +132,8 @@ def montar(con) -> list[Linha]:
         _l(E, "Não informa/recusa (PNS 2019)", 3.4, None, "PNS 2019: não sabe 1,1% + recusou 2,3% (publicação)", fixa=EXTERNA),
         _l(E, "LGB no Recife (PNS 2019)", 2.5, None, "PNS 2019, capital (publicação)", fixa=EXTERNA),
         _l(E, "LGB no Brasil (PNS 2019)", 1.8, None, "PNS 2019 (publicação)", fixa=ABERTO,
-           nota="PERGUNTA: o slide 5 da aula 9 mostra homo 1,2% + bi 0,7% = 1,9%, e o fator usa 1,8%. Confirmar se 1,8% é a soma exata das "
-                "taxas por sexo (1,4+0,5 e 0,9+0,8 ponderadas) ou um arredondamento."),
+           nota="O slide 5 da aula 9 mostra homo 1,2% + bi 0,7% = 1,9%, e o fator usa 1,8%; a diferença de 0,1 p.p. pode vir do "
+                "arredondamento das taxas por sexo (1,4+0,5 e 0,9+0,8, ponderadas)."),
         _l(E, "Transgênero (Spizzirri et al. 2021)", 0.69, None, "Spizzirri et al., Sci. Reports 2021 (publicação)", fixa=EXTERNA),
         _l(E, "Não-binário (Spizzirri et al. 2021)", 1.19, None, "Spizzirri et al., Sci. Reports 2021 (publicação)", fixa=EXTERNA),
     ]

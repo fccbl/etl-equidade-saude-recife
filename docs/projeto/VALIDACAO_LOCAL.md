@@ -44,7 +44,7 @@ Na barra lateral, escolha o usuário em "Entrar como". Como **analista** a pági
 | **Equipes** | Faixas de raça/cor (≥ 30 atendimentos): Baixa 32 · Moderada 203 · Alta 180. Clicar numa linha abre a evolução mensal. |
 | **Risco** | Mês previsto 2026-09 · 83 de 415 equipes em risco alto · AUC ~0,96 · **AUC do controle negativo ~0,51** · texto dizendo que o modelo praticamente empata com a média histórica. |
 | **Validação** | 26 testes · 1 fora da tolerância (Deficiência · Auditiva, p ≈ 0,04, esperado pelo acaso: 26 testes a 5% rejeitam ~1,3 por sorte) · os 4 testes globais (χ²) não rejeitam. A referência de deficiência respeita a idade (Censo 2022 por faixa etária). |
-| **Conciliação** | Bate 24 · Diferença conhecida 2 · Em aberto 2 · Método diferente 8 · Referência externa 4. Caixa "Perguntas para o professor" com o 71.401. |
+| **Conciliação** | Bate 24 · Diferença conhecida 2 · Em aberto 2 · Método diferente 8 · Referência externa 4. A coluna Observação explica cada diferença (o 71.401 fica em aberto, sem pergunta na tela). |
 | **Metodologia** | Tabela de rastreabilidade (Etapa 04, aulas 9 e 10) e botões para baixar os scripts originais. |
 
 Troque o seletor **Fonte de dados** para *Pública* e *PEC*: as páginas de equidade explicam que não há atendimentos nessas fontes.
