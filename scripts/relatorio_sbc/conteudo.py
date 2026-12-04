@@ -3,11 +3,9 @@
 As tabelas ("tab") sao montadas em gerar.py a partir dos CSVs de ml/data/resultados/ (numeros exatos, sem digitar)."""
 
 TITULO = "EquiDados: priorização de equipes de Saúde da Família pelo preenchimento de campos de equidade com aprendizado de máquina"
-AUTORES = ["Anna Clara F.", "Fabiana Lima", "José Bruno", "Felipe Saraiva", "Rodrigo Aguiar",
-           "Lucas Barreto Rodrigues de Barros", "Pedro Soares Pereira"]   # da página Equipe do Google Sites
+AUTORES = ["Anna Clara F.", "Fabiana Lima", "José Bruno", "Felipe Saraiva", "Rodrigo Aguiar"]   # autores do artigo de ML (decisão do grupo)
 INSTITUICAO = ["CESAR School", "Recife, PE — Brasil"]
-EMAILS = ["acfa2@cesar.school, fccbl@cesar.school, jbcv@cesar.school", "fsb@cesar.school, rja@cesar.school",
-          "lbrb2@cesar.school, psp2@cesar.school"]
+EMAILS = []   # o grupo preferiu identificar os autores só pelos nomes, sem e-mails
 
 ABSTRACT = ("This paper presents EquiDados, a machine learning solution that helps the Recife Health Secretariat prioritize Family Health "
             "teams by how completely they record race/color, disability, sexual orientation and gender identity. We predict whether a team's "
@@ -143,6 +141,17 @@ BLOCOS = [
           "<b>sem banco</b>: o conjunto de dados de ML fica em <c>ml/data/</c> e é regenerável com um comando. Isso permite que a avaliação do "
           "trabalho seja feita sem acesso a segredos. O código de ML fica em <c>ml/</c>: construção do painel, treino e avaliação, comparação "
           "de modelos, KPI justo e rastreamento."),
+    ("p", "<b>Orquestração da ingestão e da preparação.</b> Os dados passam por etapas encadeadas, cada uma com um comando. (i) <b>Ingestão:</b> "
+          "<c>src/etl/atualizar_api.py</c> extrai oito conjuntos públicos (CNES, IBGE e Dados Recife) para a camada bruta (<c>data/bronze</c>) e "
+          "<b>valida antes de aceitar</b>: arquivo vazio, JSON inválido, queda de mais de 10% dos registros ou, no detalhe do CNES, menos de 98% do "
+          "esperado fazem o arquivo ser rejeitado, e o anterior continua valendo; conteúdo idêntico é marcado como sem mudança. Cada execução fica "
+          "registrada no banco. (ii) <b>Agendamento:</b> um fluxo do GitHub Actions roda a ingestão todo dia 5 do mês, e outro confere toda "
+          "segunda-feira se algum conjunto passou da idade máxima (45 dias para o CNES; 365 para Censo e Dados Recife). (iii) <b>Geração:</b> "
+          "<c>ml/exportar_dataset.py</c> lê as equipes ativas do CNES e gera os atendimentos sintéticos com semente fixa. (iv) <b>Preparação:</b> "
+          "<c>ml/painel.py</c> agrega os atendimentos no painel equipe × mês, com as variáveis calculadas só com o passado, e trata os faltantes "
+          "dentro dos <i>pipelines</i> de modelagem. (v) <b>Treino e registro:</b> <c>ml/executar.py</c> treina, grava o resultado no banco e "
+          "registra no MLflow. Na construção da imagem Docker do MLflow, <c>ml/semear_mlflow.py</c> repete a geração, a preparação e o treino "
+          "sem banco, registrando direto no MLflow."),
     ("h2", "4.3. Análise exploratória"),
     ("p", "A análise exploratória (notebook <c>01_eda.ipynb</c>) documenta a leitura dos dados, o dicionário, as regras de tratamento, as estatísticas "
           "descritivas e oito visualizações, cada uma acompanhada de interpretação. Os resultados estão na Seção 5.1."),
