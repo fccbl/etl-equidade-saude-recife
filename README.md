@@ -16,8 +16,8 @@
 | José Bruno Cavalcante Vasconcelos | [@jbcvasconcelos](https://github.com/jbcvasconcelos) | Desenvolvedor |
 | Felipe Saraiva | [@felipesaraivab](https://github.com/felipesaraivab) | UX/UI |
 | Rodrigo Aguiar | [@Rodrigo300511](https://github.com/Rodrigo300511) | Desenvolvedor |
-| Lucas Barreto Rodrigues de Barros | (a informar) | Cloud e Infraestrutura |
-| Pedro Soares Pereira | (a informar) | Cloud e Infraestrutura |
+| Lucas Barreto Rodrigues de Barros | (sem commits; atuou no Render e no login Google) | Cloud e Infraestrutura |
+| Pedro Soares Pereira | (sem commits; atuou no Render e no login Google) | Cloud e Infraestrutura |
 
 ## A ideia
 
