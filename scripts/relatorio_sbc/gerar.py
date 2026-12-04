@@ -105,6 +105,7 @@ def tabelas() -> dict:
         ["equidados-risco-baixo-preenchimento", "Pipeline que alimenta a página Risco do aplicativo", "6"]], [5.4, 6.6, 1.4])
     t["t_espec"] = (["Requisito", "Onde é atendido"], [
         ["Leitura de dados, estatísticas descritivas e tratamento", "Seções 4.1 e 5.1; notebook ml/notebooks/01_eda.ipynb; ml/painel.py"],
+        ["Orquestração da ingestão e da preparação dos dados", "Seção 4.2: ingestão validada, agendamento no GitHub Actions, geração e painel"],
         ["Mínimo de 5 visualizações com interpretação", "Seção 5.1 (figuras com interpretação); notebooks 01 e 02"],
         ["Holdout, validação cruzada e Leave-One-Out", "Seção 4.4: holdout e validação cruzada temporais; LOO descartado, com justificativa"],
         ["Random Search e Grid Search", "Seções 4.5 e 5.2; ml/comparar_modelos.py"],

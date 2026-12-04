@@ -2,7 +2,7 @@
 
 Artigo no formato SBC (A4, coluna única, Times 12, margens 3,5/2,5/3,0 cm, sem cabeçalho nem número de página):
 
-- `EquiDados_Relatorio_SBC.pdf`: versão para entregar (22 páginas, 12 figuras e 9 tabelas). O Apêndice A (Tabela 9) liga cada requisito da especificação de Machine Learning I ao ponto do trabalho em que é atendido.
+- `EquiDados_Relatorio_SBC.pdf`: versão para entregar (23 páginas, 12 figuras e 9 tabelas). O Apêndice A (Tabela 9) liga cada requisito da especificação de Machine Learning I ao ponto do trabalho em que é atendido.
 - `EquiDados_Relatorio_SBC.docx`: a mesma versão, editável. **O DOCX não foi aberto no Word**: confira a paginação ao abrir.
 - `figuras/`: extraídas dos notebooks executados (`ml/notebooks/01_eda.ipynb` e `02_modelagem.ipynb`).
 
