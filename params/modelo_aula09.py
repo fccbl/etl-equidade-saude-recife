@@ -13,7 +13,7 @@ import pandas as pd
 VERSAO_PARAMETROS = "aula09-2026.2"   # .2: deficiencia sorteada pela taxa da faixa etaria (Censo 2022, SIDRA 10125)
 
 # --------------------------------------------------------------------------
-# Hipoteses nomeadas (aula 9, slide 15; H9 e nova da v2)
+# Hipoteses nomeadas (aula 9, slide 15; H9 e H10 sao novas da v2)
 # --------------------------------------------------------------------------
 HIPOTESES = {
     "H1": ("Recusa de genero = recusa de orientacao", 0.034),
@@ -25,7 +25,18 @@ HIPOTESES = {
     "H7": ("Nao-Binario e Outro: media dos perfis masc e fem", None),
     "H8": ("Informar genero e orientacao sao independentes", None),
     "H9": ("Proporcoes de adultos (PNS, 18+) aplicadas a quem tem 10 anos ou mais", None),
+    # H10: premissa da simulacao, SEM fonte empirica (nenhum dado publico do Recife diz quem pergunta mais). O painel nao
+    # mostra comparacao por profissional por causa disso; o ML e o KPI justo usam a proporcao de ACS como contexto.
+    "H10": ("Tipo de profissional muda a chance de perguntar: ACS pergunta menos (efeito do cenario, -0,9 em logit no base), "
+            "enfermeiro e a referencia e medico +0,2; atendimentos 60% ACS, 25% enfermeiro, 15% medico. Premissa, sem fonte empirica",
+            None),
 }
+
+# H10: tipos de profissional, peso de cada um nos atendimentos e efeito fixo (logit) sobre a chance de perguntar.
+# O efeito do ACS vem do cenario (src/mock_service/cenarios.py), para os cenarios variarem a forca da hipotese.
+PROFISSIONAIS = ["ACS", "Enfermeiro", "Médico"]
+PESO_PROFISSIONAL = [0.60, 0.25, 0.15]
+EFEITO_PROFISSIONAL_FIXO = [None, 0.0, 0.2]
 
 # --------------------------------------------------------------------------
 # Referencias numericas

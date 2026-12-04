@@ -158,9 +158,9 @@ def test_mudar_as_datas_no_widget_filtra_a_pagina(limites):
     campo = next(d for d in at.date_input if d.key == "per_equipes")
     campo.set_value((limites[0], _meio(limites))).run()
     assert not at.exception, [e.value for e in at.exception]
-    soma = sum(int(m.value.replace(".", "")) for m in at.metric if m.label.startswith("Faixa"))
+    soma = sum(int(m.value.replace(".", "")) for m in at.metric if m.label.startswith("Equipes na faixa"))
     todas = abrir("equipes.py", None, eqp_min=1)
-    soma_todas = sum(int(m.value.replace(".", "")) for m in todas.metric if m.label.startswith("Faixa"))
+    soma_todas = sum(int(m.value.replace(".", "")) for m in todas.metric if m.label.startswith("Equipes na faixa"))
     assert 0 < soma <= soma_todas
 
 
@@ -196,11 +196,6 @@ def test_equipes_com_periodo_curto_explica_quando_ninguem_atinge_o_minimo(limite
     ultimos = (limites[1] - timedelta(days=29), limites[1])
     at = abrir("equipes.py", ultimos)                           # minimo padrao de 30 atendimentos por equipe
     assert not at.exception and any("Nenhuma equipe tem" in i.body for i in at.info)
-
-
-def test_equidade_comparar_profissionais_respeita_o_periodo(limites):
-    at = abrir("equidade.py", (_meio(limites), limites[1]), eq_modo="Comparar profissionais")
-    assert not at.exception, [e.value for e in at.exception]
 
 
 def test_filtro_na_fonte_sem_atendimentos_nao_aparece():

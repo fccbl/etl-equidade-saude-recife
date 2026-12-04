@@ -7,7 +7,7 @@ from dataclasses import dataclass
 class Cenario:
     nome: str
     descricao: str
-    efeito_acs: float = -0.9          # efeito (em logit) de ser atendimento de ACS sobre a chance de perguntar
+    efeito_acs: float = -0.9          # efeito (em logit) de ser atendimento de ACS sobre a chance de perguntar (hipotese H10)
     sigma_equipe: float = 0.8         # desigualdade entre equipes (efeito latente)
     sigma_distrito: float = 0.3       # desigualdade entre distritos (efeito latente)
     ruido_campo: float = 0.4          # variacao persistente da equipe em cada campo (alem do efeito comum)

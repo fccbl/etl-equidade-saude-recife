@@ -31,7 +31,7 @@ elif pronta and pronta != st.session_state.get("ass_pronta_ant"):        # escol
     st.session_state["ass_pronta_ant"] = pronta
 
 if st.session_state.get("ass_nao_entendi"):
-    st.warning("Não reconheci essa pergunta. Tente com palavras como *equipe*, *distrito*, *risco*, *profissional*, *deficiência* "
+    st.warning("Não reconheci essa pergunta. Tente com palavras como *equipe*, *distrito*, *risco*, *deficiência* "
                "ou *atualização*, ou escolha uma das perguntas prontas acima.", icon=":material/help:", title="Não entendi")
 
 if st.session_state.get("ass_id"):

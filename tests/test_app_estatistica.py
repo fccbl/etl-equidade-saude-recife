@@ -56,14 +56,3 @@ def test_opcoes_sem_tira_a_variavel_do_outro_eixo():
     from src.app.estatistica import opcoes_sem
     assert opcoes_sem(["a", "b", "c"], "b") == ["a", "c"]
     assert opcoes_sem(["a", "b"], None) == ["a", "b"]
-
-
-def test_comparar_profissionais_taxa_por_periodo_e_serie():
-    import pandas as pd
-    from src.app.estatistica import comparar_profissionais
-    ev = lambda k: pd.DataFrame({"mes": ["2026-01", "2026-02", "2026-03"], "k": [k, k, k], "n": [100, 100, 100]})
-    serie, resumo = comparar_profissionais({"ACS": ev(50), "Médico": ev(80)}, "k", "n", "2026-02", "2026-03")
-    assert sorted(serie["profissional"].unique()) == ["ACS", "Médico"] and set(serie["mes"]) == {"2026-02", "2026-03"}
-    por_prof = resumo.set_index("profissional")
-    assert por_prof.loc["ACS", "taxa_pct"] == 50.0 and por_prof.loc["Médico", "n"] == 200
-    assert comparar_profissionais({}, "k", "n", "2026-01", "2026-03")[0].empty
