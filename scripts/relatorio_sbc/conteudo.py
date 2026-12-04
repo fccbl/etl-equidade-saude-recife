@@ -3,9 +3,11 @@
 As tabelas ("tab") sao montadas em gerar.py a partir dos CSVs de ml/data/resultados/ (numeros exatos, sem digitar)."""
 
 TITULO = "EquiDados: priorização de equipes de Saúde da Família pelo preenchimento de campos de equidade com aprendizado de máquina"
-AUTORES = ["Anna Clara F.", "Fabiana Lima", "José Bruno", "Felipe Saraiva", "Rodrigo Aguiar"]   # da página Equipe do Google Sites
+AUTORES = ["Anna Clara F.", "Fabiana Lima", "José Bruno", "Felipe Saraiva", "Rodrigo Aguiar",
+           "Lucas Barreto Rodrigues de Barros", "Pedro Soares Pereira"]   # da página Equipe do Google Sites
 INSTITUICAO = ["CESAR School", "Recife, PE — Brasil"]
-EMAILS = ["acfa2@cesar.school, fccbl@cesar.school, jbcv@cesar.school", "fsb@cesar.school, rja@cesar.school"]
+EMAILS = ["acfa2@cesar.school, fccbl@cesar.school, jbcv@cesar.school", "fsb@cesar.school, rja@cesar.school",
+          "lbrb2@cesar.school, psp2@cesar.school"]
 
 ABSTRACT = ("This paper presents EquiDados, a machine learning solution that helps the Recife Health Secretariat prioritize Family Health "
             "teams by how completely they record race/color, disability, sexual orientation and gender identity. We predict whether a team's "
@@ -123,9 +125,12 @@ BLOCOS = [
     ("p", "<b>Atendimentos sintéticos.</b> O dado real de atendimento (PEC) é sigiloso. Geramos 54.406 atendimentos fictícios de janeiro a agosto de "
           "2026 sobre as 415 equipes reais, com proporções de raça/cor, deficiência e orientação sexual calibradas no Censo 2022 [IBGE 2022], na "
           "Pesquisa Nacional de Saúde 2019 [IBGE 2020] e em Spizzirri et al. [2021] para identidade de gênero. Cada equipe tem um nível próprio de "
-          "preenchimento e há efeitos do tipo de profissional (ACS perguntam menos), do distrito e do mês (o preenchimento melhora ao longo do tempo), o "
+          "preenchimento e há efeitos do distrito, do mês (o preenchimento melhora ao longo do tempo) e do tipo de profissional, o "
           "que torna o problema aprendível. A geração usa semente fixa e é inteiramente reprodutível. Cada atendimento tem equipe, distrito, "
-          "data, tipo de atendimento, tipo de profissional, idade e os campos da ficha (Tabela 1)."),
+          "data, tipo de atendimento, tipo de profissional, idade e os campos da ficha (Tabela 1). O efeito do profissional (ACS perguntam menos "
+          "que enfermeiros e médicos) é uma <b>premissa da simulação, sem fonte empírica</b>: nenhum dado público do Recife informa quem "
+          "pergunta mais. Ela está registrada como a hipótese H10 no módulo de parâmetros e, por isso, o aplicativo não mostra comparações "
+          "por tipo de profissional."),
     ("tab", "t_dados", "Principais variáveis do conjunto de atendimentos sintéticos"),
     ("p", "<b>Painel equipe × mês.</b> Para a modelagem, os atendimentos são agregados em um painel com uma linha por equipe e mês t. As variáveis usam "
           "<b>somente informação até t</b>: índice do mês, índice do mês anterior, média histórica e média dos três últimos meses; taxas históricas de "
@@ -178,7 +183,9 @@ BLOCOS = [
           "e modelos; o modelo escolhido pela validação cruzada vai para o <i>Model Registry</i> como <c>equidados-risco-melhor</c>, com assinatura "
           "de entrada e saída."),
     ("h2", "4.9. Dashboard, contêineres e reprodutibilidade"),
-    ("p", "O dashboard de ML (Streamlit) lê os resultados pré-calculados e roda sem banco. Um arquivo <c>docker-compose.yml</c> sobe três serviços: o "
+    ("p", "O dashboard da solução é o próprio aplicativo EquiDados (Streamlit, com login), que lê o resultado do modelo gravado no banco. Como o "
+          "aplicativo depende de banco e de credenciais, existe também uma versão de ML que roda sem banco, lendo os resultados pré-calculados, "
+          "para a avaliação ser reproduzida sem segredos. Um arquivo <c>docker-compose.yml</c> sobe três serviços: o "
           "servidor MLflow, já populado com os experimentos ao construir a imagem, o dashboard e o JupyterLab com os notebooks. Um único comando, "
           "<c>docker compose up --build</c>, reproduz o ambiente. Há ainda testes automatizados executados a cada <i>push</i> em integração contínua."),
     ("h2", "4.10. Considerações éticas"),
@@ -273,12 +280,20 @@ BLOCOS = [
           "<i>run</i> filho com seus parâmetros e métricas, o que permite auditar a busca inteira na interface do MLflow."),
     ("tab", "t_mlflow", "Experimentos registrados no MLflow"),
     ("h2", "5.7. Dashboard"),
-    ("p", "O dashboard de ML tem cinco abas. <b>Previsões</b> mostra as equipes a priorizar no mês seguinte, com filtro de distrito, probabilidade mínima e "
+    ("p", "No aplicativo, a tela <b>Risco de baixo preenchimento</b> reúne o resultado do modelo para quem planeja a capacitação: o mês previsto, "
+          "os indicadores do modelo e o controle negativo; um controle de <b>capacidade de apoio</b> (de 5% a 50% das equipes) que recalcula quantas "
+          "ficam em risco alto, com probabilidade mínima e filtros de distrito, unidade e equipe; o gráfico das 15 equipes de maior risco, a "
+          "distribuição das probabilidades e a lista exportável; a comparação com as referências simples e a importância das variáveis; e o "
+          "<b>KPI justo</b>, com filtros de distrito e situação. A tela apenas lê o último treino gravado: nada é treinado ao abri-la. A conferência "
+          "dos números com o MLflow fica numa página própria da área técnica, <b>Rastreio no MLflow</b>, que compara sete métricas e abre os "
+          "experimentos e os modelos registrados. O aplicativo lê os atendimentos do banco e, por isso, o KPI justo dele pode diferir em uma ou "
+          "outra equipe dos números deste texto, calculados sobre o conjunto versionado em <c>ml/data/</c>."),
+    ("p", "A versão de ML sem banco, usada na reprodução por Docker, tem cinco abas. <b>Previsões</b> mostra as equipes a priorizar no mês seguinte, com filtro de distrito, probabilidade mínima e "
           "um controle de capacidade de apoio (de 5% a 50% das equipes) que recalcula na hora quantas ficam em risco alto; traz gráfico das 15 maiores "
           "probabilidades, histograma e tabela exportável. <b>Modelos e métricas</b> compara modelos e baselines por AUC (com intervalo), AUC precisão-revocação, "
           "revocação e precisão, mais a validação cruzada e todas as combinações da busca. <b>KPI justo</b> filtra por distrito e situação, mostra o gráfico de "
           "KPI por volume e os efeitos do contexto. <b>Métricas do Projeto 3</b> traz as taxas de preenchimento de raça/cor, deficiência, orientação sexual "
-          "e identidade de gênero por mês e por distrito, com filtros de período, profissional e distrito. A aba <b>Sobre</b> resume problema, método, "
+          "e identidade de gênero por mês e por distrito, com filtros de período e distrito. A aba <b>Sobre</b> resume problema, método, "
           "resultado e limitações."),
     ("h2", "5.8. Reprodutibilidade"),
     ("p", "O comando <c>docker compose up --build</c> constrói e sobe o servidor MLflow (porta 5000), o dashboard (8501) e os notebooks (8888, acessível "
@@ -300,6 +315,9 @@ BLOCOS = [
     ("p", "<b>KPI justo.</b> O ajuste foi validado em simulação controlada, mas, no conjunto sintético, o contexto é parecido entre equipes e o ajuste muda "
           "pouco. Adotá-lo como KPI oficial deve depender de testar com o dado real. Além disso, escolher quais variáveis são “contexto” é uma decisão "
           "de gestão, não só técnica: descontar o distrito, por exemplo, esconderia diferenças territoriais que a gestão talvez queira enxergar."),
+    ("p", "<b>Premissa do tipo de profissional.</b> A proporção de atendimentos de ACS entra no modelo e no KPI justo como contexto, e no "
+          "conjunto sintético ela pesa porque o gerador assume que ACS perguntam menos (hipótese H10). Essa premissa não tem fonte empírica; com o "
+          "dado real, a importância dessa variável pode cair, sumir ou se inverter."),
     ("p", "<b>Deficiência.</b> A deficiência foi mantida fora do alvo e das variáveis preditoras; usá-la como contexto da equipe, já que a taxa agora varia com a idade, é trabalho futuro."),
     ("p", "<b>Uso responsável.</b> O modelo e o KPI priorizam equipes para apoio e capacitação. Eles não devem avaliar profissionais individuais nem ser "
           "usados para punir; a lição de [Obermeyer et al. 2019] é que a definição do alvo e do proxy decide quem é beneficiado."),
@@ -314,7 +332,13 @@ BLOCOS = [
           "ajuste de contexto se comportam como no conjunto sintético; (ii) incluir variáveis que o histórico não resume, como rotatividade de "
           "profissionais, capacitações recentes e campanhas; (iii) um segundo modelo, de recomendação de serviços por distrito segundo o perfil da "
           "população atendida, que só faz sentido com dado real, porque no conjunto sintético orientação e gênero não variam por distrito; (iv) monitoramento "
-          "e recalibração periódica; e (v) estudo de impacto: apoiar as equipes priorizadas melhora o preenchimento?"),
+          "e recalibração periódica; (v) estudo de impacto: apoiar as equipes priorizadas melhora o preenchimento?; e (vi) evoluir o Assistente do "
+          "aplicativo, hoje baseado em perguntas e respostas fixas por palavras-chave, para consultas menos estáticas."),
+
+    ("h1", "Apêndice A. Atendimento à especificação"),
+    ("p", "A Tabela 9 liga cada requisito da especificação do projeto de Machine Learning I ao ponto do trabalho e do repositório "
+          "em que ele é atendido."),
+    ("tab", "t_espec", "Requisitos da especificação e onde são atendidos"),
 
     ("h1", "Referências"),
     ("ref", "Bergmeir, C. e Benítez, J. M. (2012) “On the use of cross-validation for time series predictor evaluation”, Information Sciences, v. 191, p. 192–213."),
