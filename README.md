@@ -4,8 +4,20 @@
 |---|---|
 | **Instituição** | CESAR School (Projeto 3, com Machine Learning, Banco de Dados e Inferência Estatística) |
 | **Cliente** | Secretaria de Saúde do Recife |
-| **Equipe** | Rodrigo Aguiar ([@Rodrigo300511](https://github.com/Rodrigo300511)) · Anna Clara F. · Fabiana Lima · José Bruno · Felipe Saraiva · Lucas Barreto Rodrigues de Barros · Pedro Soares Pereira |
 | **Site do projeto** | https://sites.google.com/cesar.school/equidados/sobre-o-projeto |
+| **Repositório** | https://github.com/fccbl/etl-equidade-saude-recife |
+
+## Equipe
+
+| Nome | GitHub | Papel |
+|---|---|---|
+| Anna Clara F. | [@acfa2-bit](https://github.com/acfa2-bit) | Gerente de Projeto e UX |
+| Fabiana Lima | [@fccbl](https://github.com/fccbl) | Engenheira de Dados e QA |
+| José Bruno Cavalcante Vasconcelos | [@jbcvasconcelos](https://github.com/jbcvasconcelos) | Desenvolvedor |
+| Felipe Saraiva | [@felipesaraivab](https://github.com/felipesaraivab) | UX/UI |
+| Rodrigo Aguiar | [@Rodrigo300511](https://github.com/Rodrigo300511) | Desenvolvedor |
+| Lucas Barreto Rodrigues de Barros | (a informar) | Cloud e Infraestrutura |
+| Pedro Soares Pereira | (a informar) | Cloud e Infraestrutura |
 
 ## A ideia
 
@@ -41,6 +53,44 @@ A solução tem quatro áreas, e cada uma tem um texto próprio explicando o que
 | **Inferência estatística** | Podemos confiar nos números que o painel mostra? | [inferencia/](inferencia/README.md) |
 | **Banco de dados** | Como os dados são organizados, protegidos e atualizados? | [banco_de_dados/](banco_de_dados/README.md) |
 | **Cloud** | Onde cada peça roda e como o código chega ao ar? | [cloud/](cloud/README.md) |
+
+## Como rodar
+
+**A solução de Machine Learning, sem banco e sem segredos** (o caminho para avaliar o trabalho de Machine Learning I). Basta ter o Docker instalado:
+
+```bash
+git clone https://github.com/fccbl/etl-equidade-saude-recife.git
+cd etl-equidade-saude-recife
+docker compose up --build
+```
+
+Quando terminar de construir (cerca de 3 minutos, porque o MLflow treina os modelos na construção), abra:
+
+| Serviço | Endereço | O que mostra |
+|---|---|---|
+| MLflow | http://localhost:5000 | 5 experimentos, métricas e 3 modelos registrados |
+| Dashboard de ML | http://localhost:8501 | Previsões, comparação de modelos, KPI justo e métricas do Projeto 3 |
+| Notebooks | http://localhost:8888 | Análise exploratória (`01_eda`) e modelagem (`02_modelagem`) |
+
+Para parar: `Ctrl+C` e depois `docker compose down`.
+
+**O aplicativo completo** (painel com login, banco e API) precisa de um banco Postgres e de credenciais, que não ficam no repositório. Com Python 3.13 e um `.env` com `NEON_DATABASE_URL` apontando para o seu banco de desenvolvimento:
+
+```bash
+python -m venv venv
+venv\Scripts\activate                 # no Linux ou macOS: source venv/bin/activate
+pip install -r requirements-dev.txt
+python -m src.db.migrar               # cria as tabelas
+python -m src.etl.carregar_api        # carrega os dados públicos
+python -m src.mock_service.carregar_mock --cenario base --seed 2026   # gera os dados estatísticos
+python -m ml.executar --fonte mock    # treina o modelo e grava o resultado no banco
+python -m src.db.usuarios adicionar voce@instituicao.org admin   # cadastra o seu e-mail (papel analista ou admin)
+set EQUIDADOS_MODO_DEV=1              # no PowerShell: $env:EQUIDADOS_MODO_DEV="1"; troca o login Google por um seletor de e-mail
+streamlit run streamlit_app.py        # painel em http://localhost:8501
+python -m pytest -q tests             # testes automáticos
+```
+
+Os detalhes (variáveis de ambiente, API, publicação) estão na [Referência técnica](docs/REFERENCIA_TECNICA.md).
 
 ## Para quem quer ir além
 

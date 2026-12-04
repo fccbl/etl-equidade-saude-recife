@@ -65,7 +65,8 @@ def test_outras_abas_reagem_aos_controles():
     sit.set_value(["abaixo do esperado"]).run()
     assert not at.exception
     assert int(_valor(at, "Acima do esperado")) == 0 and int(_valor(at, "Abaixo do esperado")) > 0
-    prof = next(m for m in at.multiselect if m.label == "Profissional")
+    assert not any(m.label == "Profissional" for m in at.multiselect)          # sem comparacao por profissional (H10)
+    dist = next(m for m in at.multiselect if m.key == "p3_d")
     antes = _valor(at, "Atendimentos")
-    prof.set_value(["ACS"]).run()
+    dist.set_value([dist.options[0]]).run()
     assert not at.exception and _valor(at, "Atendimentos") != antes

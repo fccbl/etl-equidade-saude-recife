@@ -103,6 +103,17 @@ def tabelas() -> dict:
         ["equidados-ml-3-avaliacao-holdout", "Baselines e modelos: AUC com IC, PR-AUC, Brier, recall e precisão; modelo salvo", "9"],
         ["equidados-ml-4-kpi-justo", "Coeficientes do contexto, rankings, validade preditiva; tabela por equipe", "1"],
         ["equidados-risco-baixo-preenchimento", "Pipeline que alimenta a página Risco do aplicativo", "6"]], [5.4, 6.6, 1.4])
+    t["t_espec"] = (["Requisito", "Onde é atendido"], [
+        ["Leitura de dados, estatísticas descritivas e tratamento", "Seções 4.1 e 5.1; notebook ml/notebooks/01_eda.ipynb; ml/painel.py"],
+        ["Mínimo de 5 visualizações com interpretação", "Seção 5.1 (figuras com interpretação); notebooks 01 e 02"],
+        ["Holdout, validação cruzada e Leave-One-Out", "Seção 4.4: holdout e validação cruzada temporais; LOO descartado, com justificativa"],
+        ["Random Search e Grid Search", "Seções 4.5 e 5.2; ml/comparar_modelos.py"],
+        ["KNN, árvore de decisão, Random Forest, AdaBoost", "Seções 4.5, 5.2 e 5.3, mais regressão logística e gradient boosting"],
+        ["MLflow: parâmetros, métricas, experimentos e modelo salvo", "Seções 4.8 e 5.6; cinco experimentos e três modelos registrados"],
+        ["Dashboard interativo com métricas e previsões", "Seção 5.7: tela Risco e página Rastreio no MLflow do aplicativo; versão sem banco"],
+        ["Métricas do Projeto 3 no dashboard", "Telas Visão geral, Equidade e qualidade, Mapas e Equipes; aba Métricas do Projeto 3"],
+        ["Conteinerização com Docker", "Seção 5.8; docker-compose.yml, Dockerfile.ml e Dockerfile.mlflow"],
+        ["Relatório SBC com pelo menos 15 páginas", "Este documento"]], [6.2, 7.2])
     return t
 
 

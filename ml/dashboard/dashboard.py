@@ -174,13 +174,12 @@ with t3:
 with t4:
     st.subheader("Preenchimento dos campos de equidade (Projeto 3)")
     a = D["atend"]
-    f1, f2, f3 = st.columns(3)
+    f1, f3 = st.columns(2)       # sem filtro de profissional: o efeito do profissional no mock e premissa sem base real (H10)
     meses = sorted(a["mes"].unique())
     ini, fim = f1.select_slider("Período", options=meses, value=(meses[0], meses[-1]))
-    dprof = f2.multiselect("Profissional", sorted(a["profissional_tipo"].unique()), placeholder="Todos")
     ddist = f3.multiselect("Distrito", sorted(a["distrito_sanitario_codigo"].unique()), placeholder="Todos", key="p3_d")
     v = a[(a["mes"] >= ini) & (a["mes"] <= fim)]
-    v = so(so(v, "profissional_tipo", dprof), "distrito_sanitario_codigo", ddist)
+    v = so(v, "distrito_sanitario_codigo", ddist)
     adulto = v["idade"] >= 10
     campos = {"Raça/cor": v["raca_cor"].notna(), "Deficiência": v["tem_deficiencia"].notna(),
               "Orientação sexual (10+)": v["deseja_informar_orientacao_sexual"].notna()[adulto],
