@@ -13,3 +13,6 @@ mlruns/
 
 # Tela web: config.js leva a chave da API e e gerado no build
 web/config.js
+
+# pacote das telas para enviar por fora (as imagens ja estao em docs/site/prints)
+docs/site/prints/*.zip
