@@ -5,7 +5,7 @@ Responde a três perguntas: **como está o preenchimento**, **quão confiável �
 ## 1. Geração dos dados (dados estatísticos)
 O app mostra o dado sintético como **"Dados estatísticos"** (fonte `mock` no código).
 
-- **Parâmetros únicos:** `params/modelo_aula09.py` (versão `aula09-2026.2`) guarda as hipóteses **H1 a H9**, cada uma com fonte e valor. Fontes: PNS 2019, Censo 2022 (SIDRA 10125 e 10127, 17 faixas etárias) e Spizzirri 2021.
+- **Parâmetros únicos:** `params/modelo_aula09.py` (versão `aula09-2026.2`) guarda as hipóteses **H1 a H10**, cada uma com fonte e valor (a H10, efeito do tipo de profissional, é premissa sem fonte empírica). Fontes: PNS 2019, Censo 2022 (SIDRA 10125 e 10127, 17 faixas etárias) e Spizzirri 2021.
 - **Território real:** as 415 equipes do CNES em 8 distritos; o sorteio de atendimentos parte delas.
 - **Gerador:** `src/mock_service/` (`gerador.py`, `cenarios.py`, `territorial.py`, `amostra.py`, `carregar_mock.py`). Resultado base: 54.406 atendimentos, de 1º de janeiro a 28 de agosto de 2026.
 - **Cenários:** `base`, `base_territorial`, `anomalia_d03`, `equipe_com_salto`, `baixa_adesao_acs`, `sem_efeito_equipe` (controle negativo do ML) e `completo`.
@@ -27,7 +27,7 @@ Onde está: `src/mock_service/validacao.py`, página **Validação** do app (Mod
 ## Onde está o código
 | Caminho | O que faz |
 |---|---|
-| `params/modelo_aula09.py` | Parâmetros e hipóteses H1–H9 |
+| `params/modelo_aula09.py` | Parâmetros e hipóteses H1–H10 |
 | `src/mock_service/` | Gerador sintético, cenários, carga no schema `mock`, API HTTP do mock |
 | `src/mock_service/validacao.py` | Testes z e qui-quadrado contra a referência |
 | `inferencia/validacao/` | Scripts 01 a 04 do professor (cópia fiel) |

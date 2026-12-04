@@ -24,13 +24,13 @@ Público: professora. Mostra onde cada peça roda, como a API se integra e como 
 "Os dados entram por ETL e importação; o banco tem os três esquemas com o mesmo contrato de views; o ML grava execução e previsões no esquema `app`; as telas leem. App e API usam o login de leitura, e o de importador só para importar. O MLflow é consultado, não é dependência: se estiver dormindo, a tela avisa e oferece tentar de novo."
 
 ## Slide 8: MLflow no Render (7:45)
-"A imagem treina na construção, com `ml/data` e as equipes do CNES guardadas no repositório, sem banco e sem segredos. Registra experimentos e Model Registry, serve interface web e API REST somente leitura, e a página Risco confere 7 métricas por REST e abre o run. Cada deploy refaz tudo, o que é reprodutível. Limite conhecido: carregar o modelo de fora ainda exige proxy de artefatos."
+"A imagem treina na construção, com `ml/data` e as equipes do CNES guardadas no repositório, sem banco e sem segredos. Registra experimentos e Model Registry, serve interface web e API REST somente leitura, e a página Rastreio no MLflow confere 7 métricas por REST e abre o run. Cada deploy refaz tudo, o que é reprodutível. Limite conhecido: carregar o modelo de fora ainda exige proxy de artefatos."
 
 ## Slide 9: Do commit ao ar (9:00)
-"Push numa branch; GitHub Actions migra o banco de teste e roda 344 testes (2 pulados); merge no main só com CI verde e com a nossa autorização; o Render reconstrói os serviços em 3 a 5 minutos. Rotinas agendadas: atualizar fontes públicas no dia 5 de cada mês e conferir o frescor dos dados toda semana. Cuidado: os testes de banco rodam um por vez, na branch de testes do Neon, então um pode esperar o outro."
+"Push numa branch; GitHub Actions migra o banco de teste e roda mais de 390 testes; merge no main só com CI verde e com a nossa autorização; o Render reconstrói os serviços em 3 a 5 minutos. Rotinas agendadas: atualizar fontes públicas no dia 5 de cada mês e conferir o frescor dos dados toda semana. Cuidado: os testes de banco rodam um por vez, na branch de testes do Neon, então um pode esperar o outro."
 
 ## Slide 10: Plano gratuito (10:00)
-"No plano gratuito o serviço dorme após alguns minutos e leva cerca de 1 minuto para acordar, e o MLflow também. Para ele, a tela mostra spinner, espera até 75 s, tem o botão 'Tentar de novo' e não guarda falhas em cache. Localmente, `docker compose` sobe o MLflow, o dashboard de ML e os notebooks."
+"No plano gratuito o serviço dorme após alguns minutos e leva cerca de 1 minuto para acordar, e o MLflow também. Para ele, a página Rastreio no MLflow mostra spinner, espera até 75 s, tem o botão 'Tentar de novo' e não guarda falhas em cache. Localmente, `docker compose` sobe o MLflow, o dashboard de ML e os notebooks."
 
 ## Perguntas prováveis
 - **Por que o site não acessa o banco?** Reduz superfície de ataque: só a API, com chave e escopo, fala com o banco.

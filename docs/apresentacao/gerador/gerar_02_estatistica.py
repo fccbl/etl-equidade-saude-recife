@@ -29,14 +29,14 @@ d.text(s, 0.7, 5.1, 11.9, 1.3, lines(["Problema: onde o cadastro de equidade em 
 
 # 3 ---------------------------------------------------------------- geracao 1: parametros
 s = d.novo("Geração dos dados (1/3): dos resultados empíricos aos parâmetros",
-           "Nenhuma probabilidade é escrita à mão no gerador: todas vivem em params/modelo_aula09.py, que importa os resultados empíricos (PNS 2019, Censo 2022 e Spizzirri et al. 2021). Onde a fonte não cobre, a suposição é uma hipótese nomeada, de H1 a H9, e fica visível. Os dados imitam proporções, não pessoas. A versão atual é aula09-2026.2: a deficiência passou a ser sorteada pela taxa da faixa etária do Censo.")
+           "Nenhuma probabilidade é escrita à mão no gerador: todas vivem em params/modelo_aula09.py, que importa os resultados empíricos (PNS 2019, Censo 2022 e Spizzirri et al. 2021). Onde a fonte não cobre, a suposição é uma hipótese nomeada, de H1 a H10, e fica visível. Os dados imitam proporções, não pessoas. A versão atual é aula09-2026.2: a deficiência passou a ser sorteada pela taxa da faixa etária do Censo.")
 d.lista(s, 0.7, 1.7, 6.3, 4.75, "Fontes empíricas", ["Raça/cor: Censo 2022 do Recife (Preta, Parda, Branca, Amarela, Indígena).",
                                                     "Deficiência: Censo 2022 (SIDRA 10125), taxa por 17 faixas etárias; tipos pelo SIDRA 10127.",
                                                     "Orientação sexual: PNS 2019, com fator Recife/Brasil (2,5% de LGB no Recife).",
                                                     "Gênero: razão de sexo do Censo e Spizzirri et al. 2021 (trans 0,69%; não-binário 1,19%)."], TEAL, tam=16)
-d.lista(s, 7.3, 1.7, 5.3, 4.75, "Um único lugar, com hipóteses nomeadas", ["Módulo único: params/modelo_aula09.py (versão aula09-2026.2).", "9 hipóteses nomeadas, H1 a H9.",
+d.lista(s, 7.3, 1.7, 5.3, 4.75, "Um único lugar, com hipóteses nomeadas", ["Módulo único: params/modelo_aula09.py (versão aula09-2026.2).", "10 hipóteses nomeadas, H1 a H10.",
                                                                           "Ex.: H1 recusa de gênero = recusa de orientação (3,4%).", "Ex.: H9 proporções de adultos aplicadas a 10 anos ou mais.",
-                                                                          "Teste automático: toda distribuição soma 1."], CORAL, tam=16)
+                                                                          "H10 (tipo de profissional) é premissa, sem fonte empírica.", "Teste automático: toda distribuição soma 1."], CORAL, tam=16)
 
 # 4 ---------------------------------------------------------------- geracao 2: sorteio
 s = d.novo("Geração dos dados (2/3): como o mock é sorteado",
@@ -61,7 +61,7 @@ s = d.novo("Pipeline: do dado de origem ao consumo",
 d.fluxo(s, 1.8, [("Origem", "CNES, IBGE, Dados Recife, dados estatísticos e, no futuro, o PEC."), ("ETL", "Carga das fontes públicas e do mock; PEC em lotes validados."),
                  ("Banco (Neon)", "Esquemas api, mock e pec, com o mesmo contrato de views."), ("Consumo", "Painel, API, site e ML leem as views."),
                  ("Decisão", "Apoio e capacitação das equipes certas.")], h=2.9, escuro_ultimo=True, tam=13)
-d.lista(s, 0.7, 5.0, 5.8, 1.5, "Qualidade", ["344 testes automáticos a cada mudança (GitHub Actions)."], TEAL, tam=13)
+d.lista(s, 0.7, 5.0, 5.8, 1.5, "Qualidade", ["Mais de 390 testes automáticos a cada mudança (GitHub Actions)."], TEAL, tam=13)
 d.lista(s, 6.8, 5.0, 5.8, 1.5, "Publicação", ["Render reconstrói painel, API, site e MLflow em 3 a 5 min."], CORAL, tam=13)
 
 # 7 ---------------------------------------------------------------- bancos

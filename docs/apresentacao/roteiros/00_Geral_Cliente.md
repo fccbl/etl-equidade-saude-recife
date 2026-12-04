@@ -24,7 +24,7 @@ Então a nossa pergunta é: onde o cadastro está falhando e quais equipes preci
 "A tela de Risco usa o histórico de cada equipe para indicar quais têm mais chance de preencher pouco no mês seguinte. É a diferença entre descobrir depois e saber antes. Sendo honestos: hoje usamos dados estatísticos e o modelo praticamente empata com a média histórica da própria equipe. Dizemos isso na própria tela. É uma demonstração do caminho, que fica de verdade quando entrar o dado real."
 
 ## Slide 7: Velocidade, sempre atualizado (6:00)
-"Cada alteração no sistema passa por mais de 340 testes automáticos antes de ir ao ar. Aprovada, ele se atualiza sozinho em poucos minutos. E o acesso é por link e login institucional. Resultado: correções e melhorias chegam rápido e com menos risco de uma coisa quebrar outra."
+"Cada alteração no sistema passa por mais de 390 testes automáticos antes de ir ao ar. Aprovada, ele se atualiza sozinho em poucos minutos. E o acesso é por link e login institucional. Resultado: correções e melhorias chegam rápido e com menos risco de uma coisa quebrar outra."
 
 ## Slide 8: Segurança, cada um vê o que precisa (7:00)
 "Três perfis. O **analista** consulta as cinco telas. O **administrador** faz isso e também importa dados. O **super administrador**, da equipe responsável, gerencia usuários e a área técnica. O login é pela conta Google institucional, então não há senha própria para guardar, e toda mudança de acesso fica registrada: quem mudou, de quê para quê, quando."
