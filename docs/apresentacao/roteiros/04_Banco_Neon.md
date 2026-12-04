@@ -25,7 +25,7 @@ Neon porque é Postgres serverless e gratuito: dorme quando ocioso, tem branches
 "Cadeia de conferência: o app ou a API conecta com login dedicado; o papel de banco `v2_leitura` só lê e `v2_importador` escreve só o que a importação precisa; funções SECURITY DEFINER reconferem no banco se quem pede é super admin ativo antes de gravar, então até um cliente adulterado não passa; e `log_usuario` e `log_auditoria` guardam autor, antes e depois. Senhas e URLs ficam em segredos do Render e do GitHub. E o último super admin ativo não pode ser removido."
 
 ## Slide 8: Migrações (7:30)
-"O banco evolui por 18 arquivos SQL numerados em `src/db/migracoes`. `python -m src.db.migrar` é idempotente: só aplica o que falta. Arquivos `.por_fonte` rodam em cada esquema. O CI migra o banco de teste antes dos testes. A numeração garante ordem e reprodutibilidade. Cuidado real: 016 e 017 convivem, e nunca se deve regerar o mock de produção sem refazer os ajustes de idade."
+"O banco evolui por 19 arquivos SQL numerados em `src/db/migracoes`. `python -m src.db.migrar` é idempotente: só aplica o que falta. Arquivos `.por_fonte` rodam em cada esquema. O CI migra o banco de teste antes dos testes. A numeração garante ordem e reprodutibilidade. Cuidado real: 016 e 017 convivem, e nunca se deve regerar o mock de produção sem refazer os ajustes de idade."
 
 ## Slide 9: Neon na prática (8:30)
 "Branches: `production`, padrão, com cerca de 228 MB e o banco real do app; um backup de 22/11; `ci-testes`, cópia da produção para o CI; e as de experimento. As conexões ficam no Render (leitura e importador), no GitHub (a do CI) e no `.env` local, fora do git. Com o limite de 10 branches, para criar outra apaga-se uma."

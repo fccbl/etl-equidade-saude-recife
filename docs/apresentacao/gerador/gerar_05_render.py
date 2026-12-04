@@ -84,21 +84,21 @@ d.lista(s, 6.8, 4.6, 5.8, 1.9, "O MLflow é consultado, não é dependência", [
 s = d.novo("O MLflow no Render",
            "A imagem do MLflow treina na construção, com os dados de ml/data e as equipes do CNES guardadas no repositório (sem banco e sem segredos). Cada deploy refaz os experimentos do zero. Serve só leitura de demonstração. Limite: carregar o modelo de fora exige proxy de artefatos, ainda não feito.")
 d.fluxo(s, 1.7, [("Construir a imagem", "Treina com ml/data e as equipes do CNES do repositório."), ("Registrar", "Grava os experimentos e o Model Registry."),
-                 ("Servir", "Interface web e API REST, somente leitura."), ("Consultar", "A página Risco confere 7 métricas por REST e abre o run.")], h=2.6, tam=14)
+                 ("Servir", "Interface web e API REST, somente leitura."), ("Consultar", "A página Rastreio no MLflow confere 7 métricas por REST e abre o run.")], h=2.6, tam=14)
 d.lista(s, 0.7, 4.6, 5.8, 1.9, "Por que assim", ["Sem banco e sem segredo dentro da imagem.", "Reprodutível: construir de novo refaz tudo."], TEAL, tam=13)
 d.lista(s, 6.8, 4.6, 5.8, 1.9, "Limite conhecido", ["Carregar o modelo de fora do servidor ainda não funciona (proxy de artefatos)."], CORAL, tam=13)
 
 # 9 ---------------------------------------------------------------- cicd
 s = d.novo("Do commit ao ar: testes e deploy",
-           "A cada push roda o workflow Testes: migra o banco de teste e roda a suíte (344 testes, 2 pulados). Só com CI verde fazemos o merge no main; o Render reconstrói os serviços sozinho em 3 a 5 minutos. Há outros dois workflows: atualizar fontes públicas (todo dia 5) e conferir a frescura dos dados (semanal).")
-d.fluxo(s, 1.7, [("Push", "Alteração em uma branch."), ("Testes", "GitHub Actions: migra o banco de teste e roda 344 testes."),
+           "A cada push roda o workflow Testes: migra o banco de teste e roda a suíte (mais de 390 testes). Só com CI verde fazemos o merge no main; o Render reconstrói os serviços sozinho em 3 a 5 minutos. Há outros dois workflows: atualizar fontes públicas (todo dia 5) e conferir a frescura dos dados (semanal).")
+d.fluxo(s, 1.7, [("Push", "Alteração em uma branch."), ("Testes", "GitHub Actions: migra o banco de teste e roda mais de 390 testes."),
                  ("Merge no main", "Só com CI verde e com a nossa autorização."), ("Deploy", "O Render reconstrói os serviços em 3 a 5 minutos.")], h=2.6, escuro_ultimo=True, tam=14)
 d.lista(s, 0.7, 4.6, 5.8, 1.9, "Rotinas agendadas", ["Atualizar fontes públicas: dia 5 de cada mês.", "Frescor dos dados: toda semana."], TEAL, tam=13)
 d.lista(s, 6.8, 4.6, 5.8, 1.9, "Cuidado", ["Os testes de banco rodam um por vez, na branch de testes do Neon."], CORAL, tam=13)
 
 # 10 --------------------------------------------------------------- plano gratuito e local
 s = d.novo("Plano gratuito: o que muda e como lidamos",
-           "No plano gratuito do Render o serviço dorme após alguns minutos e leva cerca de 1 minuto para acordar; o MLflow também. Para o MLflow, a tela espera até 75 segundos, mostra um spinner e tem o botão Tentar de novo; falhas não são guardadas em cache. Localmente, o docker compose sobe MLflow, dashboard de ML e notebooks.")
+           "No plano gratuito do Render o serviço dorme após alguns minutos e leva cerca de 1 minuto para acordar; o MLflow também. Para o MLflow, a página Rastreio no MLflow espera até 75 segundos, mostra um spinner e tem o botão Tentar de novo; falhas não são guardadas em cache. Localmente, o docker compose sobe MLflow, dashboard de ML e notebooks.")
 d.lista(s, 0.7, 1.7, 5.8, 4.7, "O que muda", ["O serviço dorme após alguns minutos sem acesso.", "O primeiro acesso leva cerca de 1 minuto.", "O MLflow também dorme: o cruzamento da tela Risco pode demorar."], CORAL, tam=14)
 d.lista(s, 6.8, 1.7, 5.8, 4.7, "Como lidamos", ["Spinner e espera de até 75 s para o MLflow.", "Botão Tentar de novo; falha não fica em cache.", "Localmente: docker compose sobe MLflow, dashboard de ML e notebooks."], TEAL, tam=14)
 

@@ -21,7 +21,7 @@ O seletor fica na barra lateral e há um aviso 'Dados SINTÉTICOS' em todas as t
 "Três papéis. Analista: as cinco telas. Admin: mais a importação do PEC. Super admin: usuários, gestão de dados estatísticos e Modo técnico. O login é Google. A permissão é conferida na tela, de novo no servidor e de novo no banco. Toda alteração de papel fica registrada."
 
 ## Slide 6: Painel 1/3 (6:00)
-"Visão geral: preenchimento por distrito. Equidade e qualidade: taxas por profissional, distrito e mês. Duas regras de leitura: barra mais cheia é melhor, e compare distritos pela taxa, não pela contagem. Taxas com poucos atendimentos aparecem marcadas como instáveis."
+"Visão geral: preenchimento por distrito. Equidade e qualidade: taxas por distrito e mês, com a raça/cor comparada ao Censo. Duas regras de leitura: barra mais cheia é melhor, e compare distritos pela taxa, não pela contagem. Taxas com poucos atendimentos aparecem marcadas como instáveis."
 
 ## Slide 7: Painel 2/3 (6:45)
 "Mapas por distrito e por unidade, e Equipes, o ranking de quem tem menor preenchimento, para priorizar apoio. As faixas são as mesmas em tudo: Baixa abaixo de 50%, Moderada abaixo de 80% e Alta a partir de 80%."

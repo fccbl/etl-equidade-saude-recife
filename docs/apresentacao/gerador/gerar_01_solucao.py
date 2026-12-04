@@ -92,9 +92,9 @@ d.text(s, 0.7, 6.3, 11.9, 0.5, "Alterações de papel ficam registradas (quem mu
 
 # 6 ---------------------------------------------------------------- telas 1 e 2
 s = d.novo("O painel (1/3): visão geral e equidade",
-           "Visão geral: KPIs e preenchimento por distrito com barras. Equidade e qualidade: taxa de pergunta de raça/cor, deficiência, orientação e gênero por profissional, distrito e mês, com intervalos de confiança. Cada tela diz o que mostra e como ler.")
+           "Visão geral: KPIs e preenchimento por distrito com barras. Equidade e qualidade: taxa de pergunta de raça/cor, deficiência, orientação e gênero por distrito e mês, com intervalos de confiança e a raça/cor comparada ao Censo 2022. Cada tela diz o que mostra e como ler.")
 d.tela(s, "visao_geral.png", 0.7, 1.7, 5.9, "Visão geral: preenchimento por distrito")
-d.tela(s, "equidade.png", 6.9, 1.7, 5.9, "Equidade e qualidade: por profissional, distrito e mês")
+d.tela(s, "equidade.png", 6.9, 1.7, 5.9, "Equidade e qualidade: por distrito e mês")
 d.text(s, 0.7, 5.95, 12.1, 0.8, "Barra mais cheia = melhor preenchimento. Comparar distritos pela taxa, não pela contagem. Taxas com poucos atendimentos são marcadas como instáveis.", size=14, color=GREY, align=PP_ALIGN.CENTER)
 
 # 7 ---------------------------------------------------------------- telas 3 e 4

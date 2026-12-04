@@ -49,7 +49,7 @@ d.text(s, 0.7, 5.7, 11.9, 0.8, "Tudo em uma tela, no navegador, sem instalar nad
 
 # 4 ---------------------------------------------------------------- 5 telas
 s = d.novo("O painel em 5 telas", "Menu enxuto de propósito: cinco telas para o gestor. O que é técnico fica escondido atrás de um botão (Modo técnico) para não poluir.")
-telas = [("visao_geral.png", "Visão geral", "Resumo por distrito"), ("equidade.png", "Equidade e qualidade", "Por profissional e mês"),
+telas = [("visao_geral.png", "Visão geral", "Resumo por distrito"), ("equidade.png", "Equidade e qualidade", "Por distrito e mês"),
          ("mapas.png", "Mapas", "Distritos e unidades"), ("equipes.png", "Equipes", "Quem precisa de apoio"),
          ("risco.png", "Risco", "Previsão do próximo mês")]
 for i, (img, nome, leg) in enumerate(telas):
@@ -87,7 +87,7 @@ d.text(s, 8.2, 2.9, 4.5, 3.4, lines(["Aponta, para o mês seguinte, as equipes c
 # 7 ---------------------------------------------------------------- velocidade 3
 s = d.novo("Velocidade: sempre atualizado, sem parar o sistema",
            "A cada mudança no código, testes automáticos rodam antes de ir para o ar. O app publica sozinho. Isso reduz o risco de uma correção quebrar outra coisa.")
-for i, (a, b, cor) in enumerate([("Testes automáticos", "Cada alteração passa por mais de 340 testes antes de ir ao ar.", TEAL),
+for i, (a, b, cor) in enumerate([("Testes automáticos", "Cada alteração passa por mais de 390 testes antes de ir ao ar.", TEAL),
                                  ("Publicação automática", "Aprovada a alteração, o sistema se atualiza sozinho em poucos minutos.", SAGE),
                                  ("Acesso pelo navegador", "Nada para instalar: basta o link e o login institucional.", CORAL)]):
     x = 0.7 + i * 4.05
