@@ -235,6 +235,15 @@ def test_estatistica_eixos_da_correlacao_nunca_sao_iguais():
     assert y.value not in x.options and x.value not in y.options              # cada eixo nao oferece o que o outro usa
 
 
+def test_estatistica_correlacao_abre_em_deficiencia_por_raca_cor_e_nao_no_pct_de_acs():
+    at = abrir("estatistica.py")
+    assert not at.exception, [e.value for e in at.exception]
+    assert (at.selectbox(key="est_x").value, at.selectbox(key="est_y").value) == ("deficiencia_pct", "raca_pct")
+    at = abrir("estatistica.py", est_indicador="deficiencia")                 # Y = deficiencia: o X padrao vira raca/cor
+    assert (at.selectbox(key="est_x").value, at.selectbox(key="est_y").value) == ("raca_pct", "deficiencia_pct")
+    assert "% atend. de ACS" in at.selectbox(key="est_x").options             # segue escolhivel (rotulo), so nao e o padrao
+
+
 def test_estatistica_rosca_mostra_tabela_da_faixa_e_volta():
     at = abrir("estatistica.py", est_faixa="Baixa (< 50%)")
     assert not at.exception, [e.value for e in at.exception]

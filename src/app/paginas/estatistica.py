@@ -160,9 +160,12 @@ with c5, st.container(border=True):
     atual_y = st.session_state.get("est_y", col)
     if atual_y not in opcoes:
         atual_y = col
-    atual_x = st.session_state.get("est_x", "acs_pct")
+    # Padrao: Deficiencia no X (com o indicador escolhido, Raca/cor por padrao, no Y). Nao abre no % de ACS: a diferenca
+    # por tipo de profissional e premissa do gerador (H10), sem fonte empirica; o % de ACS segue escolhivel, como contexto.
+    padrao_x = "deficiencia_pct" if atual_y != "deficiencia_pct" else "raca_pct"
+    atual_x = st.session_state.get("est_x", padrao_x)
     if atual_x not in opcoes or atual_x == atual_y:
-        atual_x = opcoes_sem(opcoes, atual_y)[0] if atual_y == "acs_pct" else "acs_pct"
+        atual_x = padrao_x
         st.session_state["est_x"] = atual_x
     st.session_state["est_x"], st.session_state["est_y"] = atual_x, atual_y
     with st.container(horizontal=True):
