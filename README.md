@@ -47,6 +47,30 @@ Um cuidado que vale para tudo: **o foco é sempre a equipe**. O sistema nunca av
 
 **Para entrar no painel:** abra o endereço, clique em **Entrar** e escolha a conta Google do e-mail que um administrador cadastrou. Cada pessoa vê o que o seu perfil permite (analista, administrador ou super administrador; veja o [Manual do usuário](docs/manual/MANUAL_DO_USUARIO.pdf)). Sem cadastro, aparece "Acesso não autorizado": peça acesso à equipe do projeto pela página Equipe do [site do projeto](https://sites.google.com/cesar.school/equidados/sobre-o-projeto). Para só olhar os números, o **site do cliente** não pede login.
 
+### Acesso de demonstração (sem Google)
+
+Para quem não consegue usar o login Google (por exemplo, numa rede que bloqueia o Google), a equipe pode criar uma **conta de demonstração** com usuário e senha. O usuário e a senha são enviados por um canal privado, **nunca** por este README, pelo site ou por grupo.
+
+**Para entrar:**
+1. Abra https://equidados-app.onrender.com e espere a tela de entrada (o primeiro acesso pode levar cerca de 1 minuto).
+2. Abaixo do botão Entrar, clique em **Acesso de demonstração (usuário e senha)**.
+3. Digite o usuário e a senha recebidos e clique em **Entrar na demonstração**.
+4. Ao terminar, clique em **Sair**, no fim da barra lateral.
+
+**Como a conta funciona:**
+- Vale por **tempo limitado** (de 1 a 30 dias; a equipe informa a data) e pode ser desativada a qualquer momento. Vencida ou desativada, a sessão aberta termina na hora.
+- Fica aberta em **um lugar por vez**: entrar em outro navegador encerra a sessão anterior, com o aviso "A sessão de demonstração foi encerrada". Recarregar a página inteira (F5) também pede o login de novo.
+- Depois de **5 senhas erradas** seguidas, espere 1 minuto antes de tentar de novo.
+- Pode usar tudo o que o perfil dela permite, inclusive **importar dados**, mas **não cria nem altera contas de usuário**: a tela Usuários mostra só um aviso.
+
+**Para a equipe (criar, listar e desativar), com a conexão dona do banco:**
+```powershell
+python -m src.db.acesso_demo criar <usuario> --papel super_admin --dias 7 --por <e-mail do super admin> --senha-em <arquivo>
+python -m src.db.acesso_demo listar
+python -m src.db.acesso_demo desativar <usuario> --por <e-mail do super admin>
+```
+A senha gerada vai só para o arquivo de `--senha-em` (apague-o depois de enviar a senha). Criar de novo o mesmo usuário gera outra senha, renova a validade e encerra a sessão aberta. Criar e desativar ficam registrados no histórico de usuários.
+
 **Bom saber:**
 - Os números são **dados estatísticos** de demonstração (veja abaixo, em "Como chegamos lá"): mostram que a solução funciona, mas não representam o Recife.
 - Os serviços estão no plano gratuito do Render e dormem quando ninguém usa: o primeiro acesso pode levar **cerca de 1 minuto**. Não é erro.
