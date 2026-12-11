@@ -89,7 +89,8 @@ def test_producao_sem_login_mostra_so_a_tela_de_entrada(ambiente_limpo, monkeypa
     at = AppTest.from_file(str(ENTRADA), default_timeout=60).run()
     assert not at.exception, [e.value for e in at.exception]
     assert any("Acesso restrito" in (i.proto.title or "") for i in at.info)
-    assert [b.label for b in at.button] == ["Entrar"]
+    # "Entrar na demonstracao" so aparece quando ha conta de demonstracao ativa no banco (migracao 020)
+    assert [b.label for b in at.button] in (["Entrar"], ["Entrar", "Entrar na demonstração"])
     assert not at.metric and not at.get("segmented_control")     # nenhuma pagina e nem o seletor de fonte antes do login
 
 

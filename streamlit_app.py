@@ -88,8 +88,7 @@ if usuario and usuario.pode(papeis.IMPORTAR_DADOS):
     administracao.append(pg("importar", "Importar dados", "upload_file", "Envio, validação e publicação de arquivos do PEC. Somente administradores."))
 if usuario and usuario.pode(papeis.GERENCIAR_DADOS) and "mock" in fontes_habilitadas() and modulo_academico():
     administracao.append(pg("gestao_dados", "Gestão de dados", "edit_note", "CRUD de 4 tabelas, procedimentos, funções e triggers sobre os dados estatísticos. Somente administradores."))
-# A conta de demonstracao super admin tambem ve o item, para ler o aviso de que nao cria contas (a pagina para nele).
-if usuario and (usuario.pode(papeis.GERENCIAR_USUARIOS) or (usuario.demo and usuario.papel == papeis.SUPER_ADMIN)):
+if usuario and usuario.pode(papeis.GERENCIAR_USUARIOS):
     administracao.append(pg("usuarios", "Usuários", "manage_accounts", "Cadastro de e-mails e papéis. Somente administradores."))
 
 # Papeis: analista ve so o painel; admin (gerente) tambem importa dados; super_admin ve tudo, com o Modo tecnico (?tecnico=true).

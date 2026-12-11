@@ -37,7 +37,7 @@ class Usuario:
         return self.papel in (papeis.ADMIN, papeis.SUPER_ADMIN)
 
     def pode(self, permissao: str) -> bool:
-        return papeis.pode(self.papel, permissao, demo=self.demo or demo.e_demo(self.email))
+        return papeis.pode(self.papel, permissao)
 
 
 def _papel_do_email(email: str) -> str | None:

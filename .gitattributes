@@ -1,0 +1,3 @@
+# PDFs sao binarios: o git nunca converte quebras de linha dentro deles (no Windows, com autocrlf, um PDF
+# tratado como texto chega corrompido a quem clona).
+*.pdf binary

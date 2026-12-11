@@ -5,7 +5,7 @@
 - A senha: o app envia o PBKDF2-SHA256 (sal proprio) e o banco guarda so o SHA-256 dele (migracao 021), entao o valor
   guardado nao serve para entrar. A comparacao e a sessao unica ficam no banco (app.fn_demo_entrar / fn_demo_sessao),
   e nenhum login da aplicacao le a tabela.
-- A conta nao cria nem altera contas de usuario, mesmo como super_admin (src/core/papeis.py e, de novo, o banco).
+- A conta tem o acesso completo do papel dela (migracao 022); o que ela fizer em Usuarios fica em app.log_usuario.
 """
 import hashlib
 import re

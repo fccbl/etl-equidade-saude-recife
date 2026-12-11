@@ -36,24 +36,12 @@ def test_senha_gerada_e_forte_e_o_hash_depende_do_sal():
     assert D.hash_senha("x", "a") == D.hash_senha("x", "a") != D.hash_senha("x", "b")
 
 
-def test_conta_demo_faz_tudo_menos_cadastrar_usuarios():
-    # Super admin de demonstracao: ve tudo, importa e mexe nos dados, mas nao cria nem altera contas (um usuario
-    # cadastrado por ela continuaria valendo depois que a conta vencesse).
-    for u in (acesso.Usuario("demo-x@equidados.invalid", papeis.SUPER_ADMIN, demo=True),
-              acesso.Usuario("demo-x@equidados.invalid", papeis.SUPER_ADMIN)):        # o dominio basta, mesmo sem a marca
-        for p in (papeis.VER_TECNICO, papeis.IMPORTAR_DADOS, papeis.GERENCIAR_DADOS):
-            assert u.pode(p), p
-        assert not u.pode(papeis.GERENCIAR_USUARIOS)
-    assert acesso.Usuario("real@exemplo.org", papeis.SUPER_ADMIN).pode(papeis.GERENCIAR_USUARIOS)
-
-
-def test_tela_usuarios_avisa_a_conta_demo_sem_mostrar_a_lista():
-    at = AppTest.from_file(str(Path(__file__).parents[1] / "src/app/paginas/usuarios.py"), default_timeout=30)
-    at.session_state["usuario"] = acesso.Usuario("demo-x@equidados.invalid", papeis.SUPER_ADMIN, demo=True)
-    at.run()
-    assert not at.exception
-    assert any("demonstração" in i.value and "contas" in i.value for i in at.info)
-    assert not at.text_input and not at.dataframe and not at.error
+def test_conta_demo_super_admin_tem_acesso_completo():
+    # Decisao do coordenador (11/12/2026): a conta de demonstracao tem o acesso completo do papel dela, inclusive
+    # cadastrar usuarios. O que ela fizer em Usuarios fica no log_usuario com o identificador dela.
+    u = acesso.Usuario("demo-x@equidados.invalid", papeis.SUPER_ADMIN, demo=True)
+    for p in (papeis.VER_TECNICO, papeis.IMPORTAR_DADOS, papeis.GERENCIAR_DADOS, papeis.GERENCIAR_USUARIOS):
+        assert u.pode(p), p
 
 
 ENTRAR_DEMO = acesso.entrar_demo
@@ -210,10 +198,14 @@ def test_hash_guardado_nao_serve_como_senha(conta):
 
 
 @COM_BANCO
-def test_conta_demo_nao_cadastra_usuarios(conta):
+def test_conta_demo_cadastra_usuario_e_fica_no_log(conta):
     dono, _ = conta
-    with pytest.raises(DBAPIError, match="demonstra"), dono.begin() as con:
-        con.execute(text("SELECT app.fn_gerenciar_usuario(:a, :e, 'super_admin', true)"), {"a": EMAIL, "e": ANA})
+    with dono.begin() as con:
+        con.execute(text("SELECT app.fn_gerenciar_usuario(:a, :e, 'admin', true)"), {"a": EMAIL, "e": ANA})
+    with dono.connect() as con:
+        assert con.execute(text("SELECT papel FROM app.usuario_papel WHERE email = :e"), {"e": ANA}).scalar() == "admin"
+        assert con.execute(text("SELECT count(*) FROM app.log_usuario WHERE admin_email = :a AND alvo_email = :e"),
+                           {"a": EMAIL, "e": ANA}).scalar() == 1
 
 
 @COM_BANCO
