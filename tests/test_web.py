@@ -25,6 +25,21 @@ def test_app_js_nao_usa_innerhtml():
     assert "innerHTML" not in (WEB / "app.js").read_text(encoding="utf-8")
 
 
+def test_celulas_de_texto_podem_quebrar_linha():
+    """Nome longo de unidade (ate 60 caracteres) em uma linha so empurrava a tabela de Equipes para fora da tela.
+    O teste de navegador (test_web_navegador.py) mede de verdade; este guarda a regra no CI, que nao tem navegador."""
+    css = (WEB / "estilo.css").read_text(encoding="utf-8")
+    for seletores, corpo in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        if "td" in [s.strip() for s in seletores.split(",")]:
+            assert "nowrap" not in corpo, seletores.strip()
+
+
+def test_faixas_das_barras_sao_as_do_painel():
+    from src.app.mapas import LIMITE_BAIXA, LIMITE_MODERADA
+    cortes = [float(c) for c in re.findall(r"valor < (\d+(?:\.\d+)?)", (WEB / "app.js").read_text(encoding="utf-8"))]
+    assert cortes == [LIMITE_BAIXA, LIMITE_MODERADA]
+
+
 @pytest.mark.skipif(subprocess.run(["sh", "-c", "true"], capture_output=True).returncode != 0, reason="sem sh")
 def test_gerar_config_exige_variaveis_e_escreve_o_arquivo(tmp_path):
     (tmp_path / "web").mkdir()

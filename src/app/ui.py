@@ -16,6 +16,11 @@ DEFINICOES = (
 )
 
 
+# KPI justo: o treino (ml/kpi_justo.py) grava abaixo/dentro/acima do esperado (intervalo de 95% abaixo de zero, com zero, acima).
+# A tela mostra so duas situacoes, em linguagem neutra (sem "melhor"/"pior"); o valor do KPI ajustado continua na tabela.
+SITUACAO_DO_KPI = {"abaixo do esperado": "precisa de atenção", "dentro do esperado": "dentro do esperado",
+                   "acima do esperado": "dentro do esperado"}
+
 CSS = """
 <style>
 /* Mesma cara da tela da API: lateral lilas, cartoes brancos com borda fina, numeros grandes em roxo. */

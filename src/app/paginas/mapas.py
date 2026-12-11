@@ -112,7 +112,7 @@ with aba_unidades:
         st.markdown("  ".join(f":{cor}[●] {nome}" for nome, cor in LEGENDA.items()))
         ui.legenda("cada ponto é uma unidade de saúde. A cor é a faixa de preenchimento de raça/cor (Baixa < 50%, Moderada < 80%, Alta ≥ 80%) "
                    "e o tamanho é o volume de atendimentos.",
-                   "procure pontos vermelhos grandes: são unidades com muito atendimento e pouco preenchimento, as melhores candidatas a apoio.",
+                   "procure pontos vermelhos grandes: são unidades com muito atendimento e pouco preenchimento, as que precisam de atenção primeiro.",
                    "a faixa é a média das equipes da unidade, ponderada por atendimentos; é um critério ilustrativo, não meta oficial.")
     tabela_u = vista[["cnes", "unidade", "bairro", "distrito", "equipes_esf", "atendimentos", "completude", "faixa"]].rename(columns={
         "cnes": "CNES", "unidade": "Unidade", "bairro": "Bairro", "distrito": "Distrito", "equipes_esf": "Equipes ESF",

@@ -2,6 +2,8 @@
 
 Este arquivo lista **somente o que ainda falta** no Google Site do EquiDados. Cada tarefa segue o mesmo formato: **Página, Ação, Texto, Imagens e Conferir**. Os textos entre aspas de citação (`>`) são para colar no site. Tudo que não está aqui **já está certo e não deve ser alterado**.
 
+> **Atualização de 10/12/2026:** a pedido do professor, o endereço da aplicação e o modo de acesso passam a ser publicados no site. As mudanças estão em [ENTREGA_GOOGLE_SITE.md](ENTREGA_GOOGLE_SITE.md), que vale em caso de conflito com este arquivo (em especial a regra 4).
+
 ## A nova organização, em uma frase
 
 A página **Wireframes** passa a mostrar **as telas da aplicação hoje, por perfil de usuário** (Analista, Admin e Super Admin). A página **Dashboards** passa a se chamar **Protótipo** e explica **como a aplicação funciona, por área**: Machine Learning, Inferência Estatística, Banco de Dados, Cloud e a API de importação. Nenhuma página nova é criada.
@@ -28,7 +30,7 @@ A página **Wireframes** passa a mostrar **as telas da aplicação hoje, por per
 1. **Única exceção autorizada pelo grupo (03/12/2026):** renomear a página **Dashboards** para **Protótipo** (T3). Não criar, apagar, renomear nem mover nenhuma outra página.
 2. Pedir confirmação antes de **Publicar** e fazer **uma tarefa por vez**.
 3. **Não alterar o link do GitHub** da página Links (`https://github.com/fccbl/etl-equidade-saude-recife`).
-4. Não escrever endereços do painel, da API ou do MLflow: o acesso é restrito a pessoas autorizadas. O link da PNS (IBGE) pode ser escrito.
+4. Endereços do painel, da API e do MLflow: até 09/12/2026 não eram escritos. Desde 10/12/2026, a pedido do professor, entram **só** onde o [ENTREGA_GOOGLE_SITE.md](ENTREGA_GOOGLE_SITE.md) indica (A aplicação completa e Links). O link da PNS (IBGE) pode ser escrito.
 5. Manter o **mesmo padrão visual** das páginas existentes (cores, fonte, estilo de título e de imagem).
 6. Colar texto **sem formatação** (Ctrl+Shift+V) e conferir a cor e a fonte vizinhas.
 7. **Só entram imagens de telas da aplicação**, da pasta `docs/site/prints/` (ou do arquivo `.zip` com a mesma pasta). Cada imagem tem um **número** (01 a 40) e o texto alternativo está em `docs/site/prints/INDICE.md`. **Toda imagem leva o texto alternativo.** Os 4 desenhos dos wireframes, que já estão no site, são a única exceção.
@@ -262,7 +264,7 @@ A página **Wireframes** passa a mostrar **as telas da aplicação hoje, por per
 - A página tem as 7 seções: Como a aplicação está organizada, Machine Learning, Inferência Estatística, Banco de Dados, Cloud, API de importação e De onde partimos.
 - A palavra "Dashboards" não aparece mais na página.
 - Os nomes e o papel de Lucas e Pedro são iguais aos da página Equipe.
-- O link da PNS abre a página do IBGE, e não há endereço do painel, da API ou do MLflow.
+- O link da PNS abre a página do IBGE, e não há endereço do painel, da API ou do MLflow (eles ficam só em A aplicação completa e Links).
 
 ---
 
@@ -378,7 +380,7 @@ A página **Wireframes** passa a mostrar **as telas da aplicação hoje, por per
 - Machine Learning tem o quadro "Em resumo" no topo e a seção "Como o ML funciona na prática" antes de "Sobre os dados".
 - Todas as imagens novas são telas da pasta `docs/site/prints/` e têm texto alternativo.
 - O número **1,8%** não aparece em nenhuma página.
-- Nenhuma imagem mostra e-mail, nome de pessoa ou endereço de acesso, e nenhuma página tem `onrender.com`.
+- Nenhuma imagem mostra e-mail, nome de pessoa ou endereço de acesso, e só as páginas A aplicação completa e Links têm `onrender.com`.
 - Nenhuma página compara ACS, enfermeiro e médico, e o MLflow aparece como a página Rastreio no MLflow, da área técnica.
 - O Mapa de Empatia liga Camila à administração geral, Rafael à administração e diz que a Josiane não tem acesso ao painel.
 - O link do GitHub na página Links continua o mesmo.

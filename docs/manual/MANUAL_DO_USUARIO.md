@@ -44,7 +44,7 @@ Para sair, use o botão **Sair** na barra lateral, abaixo do seu e-mail.
 
 ### 4.2 A barra lateral
 - **Menu:** as telas do painel, listadas abaixo.
-- **Fonte de dados:** escolhe de onde vêm os números: **Pública** (CNES, IBGE: território e população, sem atendimentos), **Dados estatísticos** (dados sintéticos de atendimentos) ou **PEC** (dado real, quando houver). Ao trocar a fonte, o menu e os filtros mostram só o que a fonte consegue gerar: na fonte Pública (ou no PEC antes do primeiro lote), ficam apenas **Visão geral** e **Mapas**; **Equidade e qualidade** e **Equipes** aparecem quando há atendimentos; **Risco** só aparece quando existe um modelo treinado para a fonte (hoje, só nos Dados estatísticos). Os filtros (distrito, unidade, profissional) listam apenas o que tem dado. Quando o dado é sintético, um aviso **"Dados SINTÉTICOS"** aparece no topo de todas as telas.
+- **Fonte de dados:** escolhe de onde vêm os números: **Pública** (CNES, IBGE: território e população, sem atendimentos), **Dados estatísticos** (dados sintéticos de atendimentos) ou **PEC** (dado real, quando houver). Ao trocar a fonte, o menu e os filtros mostram só o que a fonte consegue gerar: na fonte Pública (ou no PEC antes do primeiro lote), ficam apenas **Visão geral** e **Mapas**; **Equidade e qualidade** e **Equipes** aparecem quando há atendimentos; **Risco** só aparece quando existe um modelo treinado para a fonte (hoje, só nos Dados estatísticos). Os filtros (distrito, unidade, equipe) listam apenas o que tem dado. Quando o dado é sintético, um aviso **"Dados SINTÉTICOS"** aparece no topo de todas as telas.
 - **Modo técnico:** aparece só para o super administrador. Ao ligar, o menu ganha o grupo **Técnico** (ver 4.9).
 - Seu e-mail e perfil, e o botão **Sair**.
 
@@ -61,7 +61,7 @@ Cada tela traz um texto curto de **"O que mostra"** e **"Como ler"**. Duas regra
 As **faixas de preenchimento** são as mesmas em todo o painel: **Baixa** (abaixo de 50%), **Moderada** (de 50% a menos de 80%) e **Alta** (80% ou mais).
 
 ### 4.4 Visão geral
-Mostra o resumo do preenchimento por **distrito sanitário**, com barras (barra mais cheia = melhor preenchimento) e a base do território: unidades de saúde, equipes, população por raça/cor (Censo 2022) e pessoas com deficiência. Comece por aqui. Os números de atendimentos e o preenchimento por distrito respeitam o **período** escolhido no topo da tela; a parte do território (unidades, equipes e Censo) não depende dele.
+Mostra o resumo do preenchimento por **distrito sanitário**, com barras (barra mais cheia = maior preenchimento) e a base do território: unidades de saúde, equipes, população por raça/cor (Censo 2022) e pessoas com deficiência. Comece por aqui. Os números de atendimentos e o preenchimento por distrito respeitam o **período** escolhido no topo da tela; a parte do território (unidades, equipes e Censo) não depende dele.
 
 ![Visão geral](img/painel_visao_geral.png)
 
@@ -103,7 +103,7 @@ O filtro **Período dos atendimentos** fica no topo: o ranking e a evolução pa
 ### 4.8 Risco de baixo preenchimento
 Aponta, para o **mês seguinte**, as equipes com maior chance de preencher pouco. Serve para **priorizar apoio**, não para avaliar profissionais.
 - **Quais equipes priorizar:** use **Capacidade de apoio por mês** (de 5% a 50% das equipes) para dizer quantas equipes a gestão consegue apoiar, **Probabilidade mínima** e os filtros de distrito, unidade e equipe para refinar. Os indicadores, o gráfico das 15 equipes de maior risco e a distribuição das probabilidades acompanham o filtro. Na lista, a barra é a probabilidade estimada (quanto mais cheia, maior o risco). O botão **Somente risco alto** filtra a lista, e **Baixar lista (CSV)** salva o resultado.
-- **KPI justo:** compara o preenchimento de cada equipe com o que seria esperado para o contexto dela (proporção de ACS, de idosos e de crianças, volume e mês). Cada ponto do gráfico é uma equipe: abaixo de zero preenche menos do que o esperado, acima de zero preenche mais. Só aparece como *abaixo* ou *acima do esperado* quando o intervalo de 95% exclui zero. Dá para filtrar por distrito e por situação. É uma comparação entre equipes, não avalia pessoas.
+- **KPI justo:** compara o preenchimento de cada equipe com o que seria esperado para o contexto dela (proporção de ACS, de idosos e de crianças, volume e mês). Cada ponto do gráfico é uma equipe: abaixo de zero preenche menos do que o esperado, acima de zero preenche mais. A equipe aparece como *precisa de atenção* quando o intervalo de 95% fica inteiro abaixo de zero; as demais ficam *dentro do esperado*. Dá para filtrar por distrito e por situação. É uma comparação entre equipes, não avalia pessoas.
 - **Quão bem o modelo funciona:** mostra as métricas e os limites. Hoje o modelo praticamente empata com a média histórica da equipe, e a própria tela avisa isso. É uma demonstração.
 
 A tela só **lê** o último resultado gravado. Nada é treinado ao abrir a página. Esta é a única tela de atendimentos **sem filtro de período**: o modelo usa o histórico completo e prevê o mês seguinte ao último dado.
@@ -159,7 +159,9 @@ Endereço: https://equidados-web.onrender.com
 - **Visão geral:** total de atendimentos, percentual de raça/cor e de deficiência preenchidos, equipes e unidades.
 - **Distritos:** preenchimento de cada distrito, com barras.
 - **Equipes:** equipes de Saúde da Família, com filtro por distrito.
-- **Risco de baixo preenchimento:** previsão do mês seguinte.
+- **Risco de baixo preenchimento:** previsão do mês seguinte. A seção e o item do menu só aparecem quando há modelo treinado para os dados.
+
+O item da seção que está na tela fica marcado no menu, com uma barra roxa à direita (no celular, embaixo). As barras de preenchimento seguem as faixas do painel: vermelha abaixo de 50%, amarela de 50% a menos de 80% e verde a partir de 80%. No Risco, a barra roxa mostra a probabilidade estimada, sem cor de faixa. Nomes longos de equipe e unidade ocupam duas linhas, para a tabela caber na tela sem rolagem lateral.
 
 O selo no topo avisa quando os dados são sintéticos. Contagens pequenas ficam ocultas, para proteger as pessoas atendidas (LGPD). Na primeira visita, espere o aviso "Carregando…" sumir.
 

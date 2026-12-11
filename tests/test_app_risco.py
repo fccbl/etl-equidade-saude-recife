@@ -107,11 +107,11 @@ def test_kpi_justo_aparece_na_tela_e_os_filtros_funcionam():
     at = abrir("mock")
     assert not at.exception, [e.value for e in at.exception]
     assert "KPI justo: preenchimento comparado com o esperado" in [s.value for s in at.subheader]
-    abaixo = int(_metrica(at, "Abaixo do esperado"))
-    acima = int(_metrica(at, "Acima do esperado"))
+    atencao = int(_metrica(at, "Precisam de atenção"))
+    esperado = int(_metrica(at, "Dentro do esperado"))
     total = int(_metrica(at, "Equipes no filtro", ultima=True).split(" de ")[1])
-    assert abaixo > 0 and acima > 0 and abaixo + acima <= total
-    at.multiselect(key="kpi_situacao").select("abaixo do esperado").run()
+    assert atencao > 0 and esperado > 0 and atencao + esperado == total       # linguagem neutra: toda equipe cai numa das duas
+    at.multiselect(key="kpi_situacao").select("precisa de atenção").run()
     assert not at.exception, [e.value for e in at.exception]
-    assert int(_metrica(at, "Equipes no filtro", ultima=True).split(" de ")[0]) == abaixo
-    assert int(_metrica(at, "Acima do esperado")) == 0
+    assert int(_metrica(at, "Equipes no filtro", ultima=True).split(" de ")[0]) == atencao
+    assert int(_metrica(at, "Dentro do esperado")) == 0

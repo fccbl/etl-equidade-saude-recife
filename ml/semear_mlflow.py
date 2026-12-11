@@ -19,10 +19,15 @@ from src.mock_service.gerador import gerar
 from params import modelo_aula09 as P
 
 BRONZE_CNES = Path(__file__).resolve().parents[1] / "data" / "bronze" / "cnes"
+# Extracao do CNES em que o mock foi gerado (as 415 equipes). O robo mensal acrescenta arquivos mais novos em data/bronze; ler o
+# mais novo faria o dataset (ml/data) e o MLflow divergirem do mock carregado no banco. Para mudar a ancora: regere o mock, rode
+# python -m ml.exportar_dataset e o treino, e so entao atualize esta data.
+CNES_DO_MOCK = "2026-11-20"
 
 
 def _mais_recente(prefixo: str) -> list[dict]:
-    arquivos = sorted(BRONZE_CNES.glob(f"{prefixo}_*.json"))
+    """Arquivo mais novo do prefixo com data ate CNES_DO_MOCK (nome no formato <prefixo>_AAAA-MM-DD.json)."""
+    arquivos = [a for a in sorted(BRONZE_CNES.glob(f"{prefixo}_*.json")) if a.stem.rsplit("_", 1)[1] <= CNES_DO_MOCK]
     return json.loads(arquivos[-1].read_text(encoding="utf-8"))
 
 

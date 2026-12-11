@@ -56,3 +56,16 @@ def test_notebook_de_modelagem_executado_com_graficos_interpretacoes_e_justifica
     assert texto.count("**Interpretação.**") >= 5
     for termo in ("Leave-One-Out", "Grid Search", "Random Search", "holdout", "validação cruzada", "MLflow", "KPI justo"):
         assert termo.lower() in texto.lower(), termo
+
+
+def test_ml_le_o_cnes_em_que_o_mock_foi_gerado_e_ignora_extracoes_mais_novas(tmp_path, monkeypatch):
+    """O robo mensal acrescenta CNES novos em data/bronze; o dataset e o MLflow continuam no recorte do mock (senao divergem do app)."""
+    from ml import semear_mlflow as S
+    for data, equipe in (("2026-11-20", "A"), ("2026-12-05", "B")):
+        (tmp_path / f"equipes_recife_{data}.json").write_text(
+            json.dumps([{"coEquipe": equipe, "_cnes_unidade": "1", "dsEquipe": "ESF - ESTRATEGIA"}]), encoding="utf-8")
+        (tmp_path / f"estabelecimentos_detalhe_recife_{data}.json").write_text(
+            json.dumps([{"cnes": "1", "coDistritoSanitario": "01"}]), encoding="utf-8")
+    monkeypatch.setattr(S, "BRONZE_CNES", tmp_path)
+    monkeypatch.setattr(S, "CNES_DO_MOCK", "2026-11-20")
+    assert S.equipes_esf_ativas()["codigo_equipe"].tolist() == ["A"]
