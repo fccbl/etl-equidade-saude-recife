@@ -49,6 +49,8 @@ Um cuidado que vale para tudo: **o foco é sempre a equipe**. O sistema nunca av
 
 ### Acesso de demonstração (sem Google)
 
+O guia [Primeiro acesso, passo a passo](docs/manual/EquiDados_Primeiro_acesso.pdf) (PDF) mostra, com imagens de cada tela, os dois caminhos: **acesso via e-mail** (conta Google) e **acesso com conta de demonstração**.
+
 Para quem não consegue usar o login Google (por exemplo, numa rede que bloqueia o Google), a equipe pode criar uma **conta de demonstração** com usuário e senha. O usuário e a senha são enviados por um canal privado, **nunca** por este README, pelo site ou por grupo.
 
 **Para entrar:**
