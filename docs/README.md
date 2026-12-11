@@ -16,7 +16,7 @@ Para rodar o projeto, ver a API e a publicação, veja a [referência técnica](
 | Pasta | O que tem |
 |---|---|
 | [projeto/](projeto/) | Documentos gerais: plano original ([PLANO_V2](projeto/PLANO_V2.md)), checagem da Etapa 06 ([ENTREGA_ETAPA_06](projeto/ENTREGA_ETAPA_06.md)) roteiro de conferência local ([VALIDACAO_LOCAL](projeto/VALIDACAO_LOCAL.md)) e o quadro de tarefas do Monday, encerrado, em PDF ([Monday_EquiDados_quadro](projeto/Monday_EquiDados_quadro.pdf)) |
-| [manual/](manual/) | Manual do usuário final dos sites (md e PDF) |
+| [manual/](manual/) | Manual do usuário final dos sites (md e PDF) e o guia de primeiro acesso, passo a passo, via e-mail ou com conta de demonstração ([PDF](manual/EquiDados_Primeiro_acesso.pdf)) |
 | [relatorio/](relatorio/LEIAME.md) | Relatório no formato SBC (PDF e DOCX) e como regenerar |
 | [apresentacao/](apresentacao/LEIAME.md) | 6 apresentações (PPTX), roteiros de fala e o gerador |
 | [site/](site/) | Google Site do projeto: roteiro de atualização das páginas ([ATUALIZACAO_FINAL_GOOGLE_SITE](site/ATUALIZACAO_FINAL_GOOGLE_SITE.md)), entrega para a Secretaria com endereço e acesso ([ENTREGA_GOOGLE_SITE](site/ENTREGA_GOOGLE_SITE.md)), documentação no Google Drive, privada com só o PDF do Monday público ([DOCUMENTACAO_GOOGLE_DRIVE](site/DOCUMENTACAO_GOOGLE_DRIVE.md)) e prints das telas (`prints/`) |
