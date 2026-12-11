@@ -6,6 +6,10 @@ from src.core.datasource import obter_engine
 from src.core.papeis import ADMIN, ANALISTA, GERENCIAR_USUARIOS, SUPER_ADMIN
 
 usuario = st.session_state.get("usuario")
+if usuario and usuario.demo:            # super admin de demonstracao: ve o aviso, nao a lista de contas (o banco tambem recusa)
+    st.info("A conta de demonstração não pode criar nem alterar contas de usuário. Para cadastrar alguém, fale com a "
+            "equipe EquiDados.", icon=":material/info:")
+    st.stop()
 if not usuario or not usuario.pode(GERENCIAR_USUARIOS):        # o banco reconfere a cada gravacao
     st.error("Somente super administradores podem gerenciar usuários.", icon=":material/lock:")
     st.stop()

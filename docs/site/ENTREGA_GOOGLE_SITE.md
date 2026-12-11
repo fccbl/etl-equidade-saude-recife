@@ -27,8 +27,8 @@ Ele substitui a regra 4 do [ATUALIZACAO_FINAL_GOOGLE_SITE.md](ATUALIZACAO_FINAL_
 ## Antes de começar
 
 1. Backup: **Duplicar site** (nome `equidados-BACKUP-10-12-2026`) e anotar a versão atual no **Histórico de versões**.
-2. **PDF do Monday.** O Monday do projeto foi encerrado (fim da assinatura). O conteúdo do quadro, exportado em planilhas, virou o PDF [`docs/projeto/Monday_EquiDados_quadro.pdf`](../projeto/Monday_EquiDados_quadro.pdf): 17 tarefas em 4 grupos e 4 atualizações, sem e-mail de ninguém. Quem tem acesso ao Drive envia esse arquivo, com o mesmo nome, para a pasta **Documentação** (a já ligada na página Links) e confere, numa janela anônima, que ele abre sem login (**Qualquer pessoa com o link: Leitor**). O link usado em E2 é:
-   - o do arquivo no Drive, se ele já estiver na pasta Documentação;
+2. **PDF do Monday.** O Monday do projeto foi encerrado (fim da assinatura). O conteúdo do quadro, exportado em planilhas, virou o PDF [`docs/projeto/Monday_EquiDados_quadro.pdf`](../projeto/Monday_EquiDados_quadro.pdf): 17 tarefas em 4 grupos e 4 atualizações, sem e-mail de ninguém. Ele vai para o Drive do projeto seguindo o [DOCUMENTACAO_GOOGLE_DRIVE.md](DOCUMENTACAO_GOOGLE_DRIVE.md): a documentação fica numa pasta **privada** e só esse PDF fica público (**Qualquer pessoa com o link: Leitor**). O link usado em E2 é:
+   - o do arquivo no Drive, copiado no passo 2 daquele arquivo;
    - senão, o do repositório: https://github.com/fccbl/etl-equidade-saude-recife/blob/main/docs/projeto/Monday_EquiDados_quadro.pdf (abre sem login, porque o repositório é público).
 
 ---

@@ -40,6 +40,8 @@ O super administrador é a equipe responsável pelo sistema. Quem define quem en
 
 Para sair, use o botão **Sair** na barra lateral, abaixo do seu e-mail.
 
+**Acesso de demonstração.** Quem recebeu um usuário e uma senha de demonstração (por exemplo, quando a conta institucional não consegue usar o login Google) abre **Acesso de demonstração (usuário e senha)**, abaixo do botão Entrar, e clica em **Entrar na demonstração**. A conta vale por tempo limitado e só fica aberta em um lugar por vez: entrar em outro navegador encerra a sessão anterior. Recarregar a página inteira (F5) pede o login de novo. Depois de 5 senhas erradas seguidas, espere 1 minuto. A conta de demonstração pode usar tudo, inclusive a importação, mas não cria nem altera contas de usuário: a tela **Usuários** mostra só um aviso.
+
 ![Tela de entrada](img/app_login.png)
 
 ### 4.2 A barra lateral

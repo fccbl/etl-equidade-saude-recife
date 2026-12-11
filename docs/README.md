@@ -19,7 +19,7 @@ Para rodar o projeto, ver a API e a publicação, veja a [referência técnica](
 | [manual/](manual/) | Manual do usuário final dos sites (md e PDF) |
 | [relatorio/](relatorio/LEIAME.md) | Relatório no formato SBC (PDF e DOCX) e como regenerar |
 | [apresentacao/](apresentacao/LEIAME.md) | 6 apresentações (PPTX), roteiros de fala e o gerador |
-| [site/](site/) | Google Site do projeto: roteiro de atualização das páginas ([ATUALIZACAO_FINAL_GOOGLE_SITE](site/ATUALIZACAO_FINAL_GOOGLE_SITE.md)), entrega para a Secretaria com endereço e acesso ([ENTREGA_GOOGLE_SITE](site/ENTREGA_GOOGLE_SITE.md)) e prints das telas (`prints/`) |
+| [site/](site/) | Google Site do projeto: roteiro de atualização das páginas ([ATUALIZACAO_FINAL_GOOGLE_SITE](site/ATUALIZACAO_FINAL_GOOGLE_SITE.md)), entrega para a Secretaria com endereço e acesso ([ENTREGA_GOOGLE_SITE](site/ENTREGA_GOOGLE_SITE.md)), documentação no Google Drive, privada com só o PDF do Monday público ([DOCUMENTACAO_GOOGLE_DRIVE](site/DOCUMENTACAO_GOOGLE_DRIVE.md)) e prints das telas (`prints/`) |
 
 ## Como o sistema se encaixa
 
