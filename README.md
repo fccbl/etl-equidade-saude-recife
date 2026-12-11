@@ -63,7 +63,7 @@ Para quem não consegue usar o login Google (por exemplo, numa rede que bloqueia
 - Vale por **tempo limitado** (de 1 a 30 dias; a equipe informa a data) e pode ser desativada a qualquer momento. Vencida ou desativada, a sessão aberta termina na hora.
 - Fica aberta em **um lugar por vez**: entrar em outro navegador encerra a sessão anterior, com o aviso "A sessão de demonstração foi encerrada". Recarregar a página inteira (F5) também pede o login de novo.
 - Depois de **5 senhas erradas** seguidas, espere 1 minuto antes de tentar de novo.
-- Pode usar tudo o que o perfil dela permite, inclusive **importar dados**, mas **não cria nem altera contas de usuário**: a tela Usuários mostra só um aviso.
+- Tem o **acesso completo** do perfil dela: todas as telas, importar dados, gestão de dados e cadastro de usuários. Tudo o que ela fizer na tela Usuários fica registrado no histórico com o identificador da conta.
 
 **Para a equipe (criar, listar e desativar), com a conexão dona do banco:**
 ```powershell
@@ -71,7 +71,7 @@ python -m src.db.acesso_demo criar <usuario> --papel super_admin --dias 7 --por 
 python -m src.db.acesso_demo listar
 python -m src.db.acesso_demo desativar <usuario> --por <e-mail do super admin>
 ```
-A senha gerada vai só para o arquivo de `--senha-em` (apague-o depois de enviar a senha). Criar de novo o mesmo usuário gera outra senha, renova a validade e encerra a sessão aberta. Criar e desativar ficam registrados no histórico de usuários.
+A senha gerada vai só para o arquivo de `--senha-em` (apague-o depois de enviar a senha). Ao encerrar a demonstração, revise as contas que ela cadastrou ou alterou (`app.log_usuario`, `admin_email = demo-<usuario>@equidados.invalid`): elas continuam valendo depois que a conta de demonstração é desativada. Criar de novo o mesmo usuário gera outra senha, renova a validade e encerra a sessão aberta. Criar e desativar ficam registrados no histórico de usuários.
 
 **Bom saber:**
 - Os números são **dados estatísticos** de demonstração (veja abaixo, em "Como chegamos lá"): mostram que a solução funciona, mas não representam o Recife.
