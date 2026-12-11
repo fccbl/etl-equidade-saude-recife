@@ -52,7 +52,7 @@ if ganho < 0.02:
             "Isso é esperado: no mock a desigualdade entre equipes é persistente por construção.",
             icon=":material/insights:", title="O que o modelo acrescenta")
 else:
-    st.info(f"O modelo supera a melhor referência simples em {formatar_dec(ganho, 3)} de AUC.",
+    st.info(f"O modelo supera a referência simples de maior AUC em {formatar_dec(ganho, 3)} de AUC.",
             icon=":material/insights:", title="O que o modelo acrescenta")
 
 st.subheader("Quais equipes priorizar")
@@ -135,34 +135,38 @@ if kpi.empty:
     st.info(f"Esta execução do modelo é anterior ao KPI justo. Rode `python -m ml.executar --fonte {fonte}` para gerá-lo.",
             icon=":material/model_training:", title="KPI justo ainda não calculado")
 else:
+    kpi = kpi.assign(situacao=kpi["situacao"].map(ui.SITUACAO_DO_KPI))      # linguagem neutra: so duas situacoes na tela
+    situacoes = list(dict.fromkeys(ui.SITUACAO_DO_KPI.values()))
     st.caption(":material/info: **O que mostra:** o índice de preenchimento de cada equipe comparado com o que seria **esperado para o contexto dela** "
                "(proporção de ACS, de idosos e de crianças, volume de atendimentos e mês). **Como ler:** cada ponto é uma equipe; abaixo de zero, "
-               "a equipe preenche menos do que o esperado; acima, mais. A equipe só aparece como *abaixo* ou *acima do esperado* quando o intervalo de 95% "
-               "exclui zero, e equipes com poucos atendimentos são puxadas para perto de zero. **Cuidado:** é uma comparação entre **equipes**, "
-               "não avalia pessoas, e com dados sintéticos demonstra a técnica.")
+               "a equipe preenche menos do que o esperado; acima, mais. A equipe aparece como *precisa de atenção* quando o intervalo de 95% "
+               "fica inteiro abaixo de zero; as demais ficam *dentro do esperado*. Equipes com poucos atendimentos são puxadas para perto de zero. "
+               "**Cuidado:** é uma comparação entre **equipes**, não avalia pessoas, e com dados sintéticos demonstra a técnica.")
+    if not set(st.session_state.get("kpi_situacao") or []) <= set(situacoes):     # escolha de uma versao anterior da tela
+        del st.session_state["kpi_situacao"]
     f1, f2 = st.columns(2)
     dist_kpi = f1.multiselect("Distrito", sorted(kpi["distrito"].dropna().unique()), placeholder="Todos", key="kpi_distrito")
-    sit_kpi = f2.multiselect("Situação", ["abaixo do esperado", "dentro do esperado", "acima do esperado"], placeholder="Todas", key="kpi_situacao")
+    sit_kpi = f2.multiselect("Situação", situacoes, placeholder="Todas", key="kpi_situacao")
     kv = kpi[kpi["distrito"].isin(dist_kpi)] if dist_kpi else kpi
     kv = kv[kv["situacao"].isin(sit_kpi)] if sit_kpi else kv
     comp_rank = resumo_kpi.get("comparacao_rankings") or {}
     with st.container(horizontal=True):
         st.metric("Equipes no filtro", f"{len(kv)} de {len(kpi)}", border=True)
-        st.metric("Abaixo do esperado", int((kv["situacao"] == "abaixo do esperado").sum()), border=True,
-                  help="O intervalo de 95% do KPI fica inteiro abaixo de zero.")
-        st.metric("Acima do esperado", int((kv["situacao"] == "acima do esperado").sum()), border=True,
-                  help="O intervalo de 95% do KPI fica inteiro acima de zero.")
+        st.metric("Precisam de atenção", int((kv["situacao"] == "precisa de atenção").sum()), border=True,
+                  help="O intervalo de 95% do KPI fica inteiro abaixo de zero: a equipe preenche menos do que o esperado para o contexto dela.")
+        st.metric("Dentro do esperado", int((kv["situacao"] == "dentro do esperado").sum()), border=True,
+                  help="O intervalo de 95% do KPI inclui zero ou fica acima dele.")
         if comp_rank.get("spearman_postos") is not None:
             st.metric("Correlação de postos bruto × ajustado", formatar_dec(comp_rank["spearman_postos"], 3), border=True,
                       help="Perto de 1: nesta base o ajuste muda pouco o ranking, porque o mix de ACS é parecido entre as equipes.")
-    cores = alt.Scale(domain=["abaixo do esperado", "dentro do esperado", "acima do esperado"], range=["#E53935", "#9E9E9E", "#26A69A"])
+    escala_situacao = alt.Scale(domain=situacoes, range=["#E53935", "#9E9E9E"])      # vermelho = precisa de atencao; cinza = dentro
     kg = kv.assign(kpi_pp=100 * kv["kpi_ajustado"].astype(float), ic_baixo_pp=100 * kv["ic_baixo"].astype(float),
                    ic_alto_pp=100 * kv["ic_alto"].astype(float), observado=kv["observado"].astype(float), esperado=kv["esperado"].astype(float))
     with st.container(border=True):
         st.markdown("**KPI ajustado de cada equipe** (pontos percentuais em relação ao esperado)")
         st.altair_chart(alt.Chart(kg).mark_circle(size=40, opacity=.75).encode(
             x=alt.X("atendimentos:Q", title="atendimentos da equipe no período", scale=alt.Scale(zero=False)),
-            y=alt.Y("kpi_pp:Q", title="KPI ajustado (p.p. em relação ao esperado)"), color=alt.Color("situacao:N", scale=cores, title=None),
+            y=alt.Y("kpi_pp:Q", title="KPI ajustado (p.p. em relação ao esperado)"), color=alt.Color("situacao:N", scale=escala_situacao, title=None),
             tooltip=["codigo_equipe", "nome_equipe", "distrito", "situacao", alt.Tooltip("kpi_pp:Q", format=".1f"),
                      alt.Tooltip("ic_baixo_pp:Q", format=".1f"), alt.Tooltip("ic_alto_pp:Q", format=".1f"),
                      alt.Tooltip("observado:Q", format=".1%"), alt.Tooltip("esperado:Q", format=".1%")]),
@@ -173,7 +177,7 @@ else:
           .rename(columns={"posicao_ajustada": "Posição", "codigo_equipe": "INE", "nome_equipe": "Equipe", "distrito": "Distrito",
                            "atendimentos": "Atendimentos", "observado": "Índice observado", "esperado": "Índice esperado",
                            "kpi_pp": "KPI ajustado (p.p.)", "situacao": "Situação"}),
-        hide_index=True, alt="KPI justo por equipe, da mais abaixo do esperado para a mais acima",
+        hide_index=True, alt="KPI justo por equipe, do menor para o maior KPI ajustado",
         column_config={"Índice observado": st.column_config.NumberColumn(format="%.0f%%"),
                        "Índice esperado": st.column_config.NumberColumn(format="%.0f%%"),
                        "KPI ajustado (p.p.)": st.column_config.NumberColumn(format="%.1f")})

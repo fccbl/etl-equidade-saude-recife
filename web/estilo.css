@@ -6,13 +6,17 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--fundo); color: var(--texto); }
-.layout { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+/* minmax(0, 1fr): sem isso a coluna cresce ate a largura minima da tabela e a pagina inteira rola para o lado no celular. */
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
 .lateral { background: var(--roxo-claro); padding: 24px 20px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 24px; }
 .marca { font-weight: 700; font-size: 20px; color: var(--roxo); }
 .marca span { font-weight: 400; margin-left: 6px; color: var(--suave); }
 .lateral nav { display: flex; flex-direction: column; gap: 4px; }
-.lateral nav a { padding: 10px 12px; border-radius: 8px; color: var(--texto); text-decoration: none; font-weight: 500; }
-.lateral nav a:hover, .lateral nav a.ativo { background: var(--cartao); color: var(--roxo); }
+.lateral nav a { padding: 10px 12px; border-radius: 8px; color: var(--texto); text-decoration: none; font-weight: 500; transition: background-color .15s; }
+.lateral nav a[hidden] { display: none; }
+/* O item da secao na tela (marcado pelo app.js) tem barra roxa a direita; o mouse so clareia, para nao parecer outra selecao. */
+.lateral nav a:hover { background: rgba(255, 255, 255, .55); }
+.lateral nav a.ativo { background: var(--cartao); color: var(--roxo); font-weight: 600; border-radius: 8px 0 0 8px; box-shadow: inset -4px 0 0 var(--roxo); }
 .rodape-lateral { margin-top: auto; font-size: 12px; color: var(--suave); line-height: 1.5; }
 main { padding: 28px 32px 48px; max-width: 1100px; width: 100%; }
 .topo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -29,15 +33,17 @@ h2 { font-size: 18px; margin: 32px 0 12px; }
 .cartao strong { font-size: 28px; color: var(--roxo); }
 .painel { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--borda); white-space: nowrap; }
-th { color: var(--suave); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+/* Texto (equipe, unidade) quebra linha para a tabela caber na tela; cabecalho, numeros e barras ficam numa linha. */
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--borda); }
+th { color: var(--suave); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
 tr:last-child td { border-bottom: 0; }
-.num { text-align: right; font-variant-numeric: tabular-nums; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .barra { display: flex; align-items: center; gap: 8px; min-width: 150px; }
 .barra .trilho { flex: 1; height: 8px; background: var(--roxo-claro); border-radius: 999px; overflow: hidden; }
 .barra .preenchido { height: 100%; background: var(--ok); border-radius: 999px; }
 .barra .preenchido.medio { background: var(--atencao); }
 .barra .preenchido.baixo { background: var(--critico); }
+.barra .preenchido.neutro { background: var(--roxo); }
 .barra .valor { width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
 .oculto { color: var(--suave); font-style: italic; }
 .cabecalho-secao { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -45,9 +51,10 @@ tr:last-child td { border-bottom: 0; }
 select { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--borda); background: var(--cartao); }
 .nota { color: var(--suave); font-size: 14px; margin: -4px 0 12px; max-width: 70ch; }
 @media (max-width: 800px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
   .lateral { position: static; height: auto; padding: 16px; }
   .lateral nav { flex-direction: row; flex-wrap: wrap; }
+  .lateral nav a.ativo { border-radius: 8px 8px 0 0; box-shadow: inset 0 -3px 0 var(--roxo); }
   .rodape-lateral { display: none; }
   main { padding: 20px 16px 40px; }
 }

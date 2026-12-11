@@ -31,7 +31,9 @@
     return c;
   }
 
-  function celulaBarra(valor) {
+  // Cores com as faixas do painel (src/app/mapas.py): Baixa < 50%, Moderada de 50% a < 80%, Alta >= 80%.
+  // "neutra" e para a probabilidade do Risco: ali valor alto nao e bom, entao a barra nao usa verde/amarelo/vermelho.
+  function celulaBarra(valor, neutra) {
     var c = document.createElement("td");
     if (valor == null) {
       c.textContent = "oculto (n pequeno)";
@@ -41,7 +43,7 @@
     var wrap = document.createElement("div"); wrap.className = "barra";
     var trilho = document.createElement("div"); trilho.className = "trilho";
     var barra = document.createElement("div");
-    barra.className = "preenchido" + (valor < 50 ? " baixo" : valor < 70 ? " medio" : "");
+    barra.className = "preenchido" + (neutra ? " neutro" : valor < 50 ? " baixo" : valor < 80 ? " medio" : "");
     barra.style.width = Math.max(0, Math.min(100, valor)) + "%";
     trilho.appendChild(barra);
     var rotulo = document.createElement("span"); rotulo.className = "valor"; rotulo.textContent = pct(valor);
@@ -57,6 +59,41 @@
       return;
     }
     linhas.forEach(function (l) { var tr = document.createElement("tr"); montar(tr, l); corpo.appendChild(tr); });
+  }
+
+  // Menu lateral: marca o item da secao que esta na tela, ao rolar e ao clicar. A secao atual e a ultima cujo titulo ja
+  // chegou ao alto da tela (ALTO_DA_TELA px). Um terco da janela nao serve: a Visao geral e curta e, com ela no topo,
+  // o titulo de Distritos ja aparece nesse terco. No fim da pagina vale a ultima, que pode nao chegar ao topo.
+  var ALTO_DA_TELA = 120;
+  function marcarMenu(escolhido) {
+    var links = [].slice.call(document.querySelectorAll(".lateral nav a")).filter(function (a) { return !a.hidden; });
+    var atual = escolhido || links[0];
+    if (!escolhido) {
+      var raiz = document.documentElement;
+      var fim = window.scrollY > 0 && window.innerHeight + window.scrollY >= raiz.scrollHeight - 2;
+      links.forEach(function (a) {
+        var secao = document.querySelector(a.getAttribute("href"));
+        if (secao && !secao.hidden && (fim || secao.getBoundingClientRect().top <= ALTO_DA_TELA)) atual = a;
+      });
+    }
+    links.forEach(function (a) {
+      a.classList.toggle("ativo", a === atual);
+      if (a === atual) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+  }
+
+  function acompanharMenu() {
+    var pendente = false;
+    function aoRolar() {
+      if (pendente) return;
+      pendente = true;
+      requestAnimationFrame(function () { pendente = false; marcarMenu(); });
+    }
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    window.addEventListener("resize", aoRolar);
+    document.querySelectorAll(".lateral nav a").forEach(function (a) {
+      a.addEventListener("click", function () { marcarMenu(a); });
+    });
   }
 
   function selo(info) {
@@ -108,19 +145,22 @@
       var risco = await api("/v1/risco");
       if (risco && risco.equipes.length) {
         $("risco").hidden = false;
+        $("menu-risco").hidden = false;  // sem modelo para a fonte, a secao e o item do menu ficam escondidos
         preencher($("corpo-risco"), risco.equipes.slice(0, 20), function (tr, e) {
           tr.appendChild(td(String(e.posicao), "num"));
           tr.appendChild(td(e.nome_equipe || e.codigo_equipe));
           tr.appendChild(td(e.unidade || "—"));
           tr.appendChild(td(e.distrito || "—"));
-          tr.appendChild(celulaBarra(e.probabilidade == null ? null : e.probabilidade * 100));
+          tr.appendChild(celulaBarra(e.probabilidade == null ? null : e.probabilidade * 100, true));
         }, "");
       }
       aviso("");
+      marcarMenu();
     } catch (e) {
       aviso("Não foi possível carregar os dados agora (" + e.message + "). Tente novamente em instantes.", true);
     }
   }
 
+  acompanharMenu();
   iniciar();
 })();

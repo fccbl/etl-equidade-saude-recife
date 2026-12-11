@@ -79,5 +79,5 @@ if linhas:
     ori = longo[longo["campo"] == "Orientação (10+)"].set_index("mes")["taxa_pct"].dropna()
     if len(ori) >= 6 and ori.iloc[-3:].mean() - ori.iloc[:-3].mean() > 40:
         st.warning("A taxa de pergunta de orientação subiu mais de 40 pontos nos últimos 3 meses. Alta repentina merece "
-                   "**checagem** (mudança de rotina? erro de registro?) antes de ser tratada como melhora.",
+                   "**checagem** (mudança de rotina? erro de registro?) antes de ser tratada como mudança real.",
                    icon=":material/warning:", title="Salto atípico")

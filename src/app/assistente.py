@@ -12,6 +12,7 @@ from typing import Callable
 import pandas as pd
 
 from src.app.estatistica import N_MINIMO, formatar_int, formatar_pct
+from src.app.mapas import LIMITE_MODERADA
 
 PARADAS = {"que", "qual", "quais", "como", "para", "com", "por", "uma", "uns", "dos", "das", "nos", "nas", "mais", "tem", "sao",
            "esta", "estao", "ser", "foi", "ha", "existe", "existem", "pode", "meu", "nosso", "sobre", "onde", "quem", "quanto",
@@ -64,20 +65,42 @@ def _equipes_menor(d, fonte) -> Resposta:
     t = eq[["nome_equipe", "unidade", "distrito", "total_atendimentos", "completude_raca_cor_pct"]].rename(columns={
         "nome_equipe": "Equipe", "unidade": "Unidade", "distrito": "Distrito", "total_atendimentos": "Atendimentos",
         "completude_raca_cor_pct": "Raça/cor (%)"})
-    pior = t.iloc[0]
+    primeira = t.iloc[0]
     return Resposta(f"As {len(t)} equipes com menor preenchimento de raça/cor (mínimo de {N_MINIMO} atendimentos). "
-                    f"A menor é **{pior['Equipe']}** ({pior['Unidade']}, distrito {pior['Distrito']}), com {formatar_pct(pior['Raça/cor (%)'])}.",
+                    f"A menor é **{primeira['Equipe']}** ({primeira['Unidade']}, distrito {primeira['Distrito']}), "
+                    f"com {formatar_pct(primeira['Raça/cor (%)'])}.",
                     t, ("barra", "Equipe", "Raça/cor (%)", "Raça/cor registrada (%)"))
 
 
+def _lista_de_distritos(t: pd.DataFrame, com_taxa: bool = True) -> str:
+    itens = [f"distrito {r['Distrito']}" + (f" ({formatar_pct(r['Raça/cor (%)'])})" if com_taxa else "") for _, r in t.iterrows()]
+    return itens[0] if len(itens) == 1 else ", ".join(itens[:-1]) + " e " + itens[-1]
+
+
 def _distritos_ranking(d, fonte) -> Resposta:
+    """Quais distritos precisam de atencao e quais estao dentro do esperado no preenchimento de raca/cor.
+
+    Linguagem neutra, sem "melhor"/"pior": o painel informa, nao julga (pedido do Rodrigo, 07/12/2026). O corte e o das
+    faixas do painel (LIMITE_MODERADA, o mesmo de fn_classificar_completude), nao uma meta oficial; distrito com menos de
+    N_MINIMO atendimentos fica sem conclusao.
+    """
     de = d.equidade_distrital(fonte).sort_values("completude_raca_cor_pct")
     t = de[["distrito_sanitario_codigo", "total_atendimentos", "completude_raca_cor_pct"]].rename(columns={
         "distrito_sanitario_codigo": "Distrito", "total_atendimentos": "Atendimentos", "completude_raca_cor_pct": "Raça/cor (%)"})
-    pior, melhor = t.iloc[0], t.iloc[-1]
-    return Resposta(f"Menor preenchimento de raça/cor: **distrito {pior['Distrito']}** ({formatar_pct(pior['Raça/cor (%)'])}). "
-                    f"Maior: **distrito {melhor['Distrito']}** ({formatar_pct(melhor['Raça/cor (%)'])}).",
-                    t, ("barra", "Distrito", "Raça/cor (%)", "Raça/cor registrada (%)"))
+    poucos = t["Atendimentos"] < N_MINIMO
+    atencao = ~poucos & (t["Raça/cor (%)"] < LIMITE_MODERADA)
+    esperado = ~poucos & (t["Raça/cor (%)"] >= LIMITE_MODERADA)
+    t = t.assign(Situação=["n insuficiente" if p else "precisa de atenção" if a else "dentro do esperado"
+                           for p, a in zip(poucos, atencao)])
+    corte = f"{LIMITE_MODERADA:.0f}%"
+    partes = [f"**Precisam de atenção** (abaixo de {corte}): {_lista_de_distritos(t[atencao])}." if atencao.any()
+              else f"Nenhum distrito abaixo de {corte}.",
+              f"**Dentro do esperado** ({corte} ou mais, faixa Alta): {_lista_de_distritos(t[esperado])}." if esperado.any()
+              else f"Nenhum distrito está na faixa Alta ({corte} ou mais)."]
+    if poucos.any():
+        partes.append(f"Com menos de {N_MINIMO} atendimentos, sem conclusão: {_lista_de_distritos(t[poucos], com_taxa=False)}.")
+    partes.append(f"O corte de {corte} é o das faixas do painel, não uma meta oficial.")
+    return Resposta(" ".join(partes), t, ("barra", "Distrito", "Raça/cor (%)", "Raça/cor registrada (%)"))
 
 
 def _pretos_pardos(d, fonte) -> Resposta:
@@ -165,8 +188,8 @@ PERGUNTAS: list[Pergunta] = [
     Pergunta("equipes_menor", "Quais equipes têm menor preenchimento de raça/cor?",
              "equipe menor pior baixo preenchimento raça cor prioridade capacitar capacitação apoio ranking",
              "vw_completude_por_equipe", _equipes_menor),
-    Pergunta("distritos_ranking", "Qual distrito preenche melhor e qual preenche pior?",
-             "distrito melhor pior preenche preenchimento completude raça cor território", "vw_equidade_distrital", _distritos_ranking),
+    Pergunta("distritos_ranking", "Quais distritos precisam de atenção no preenchimento de raça/cor?",
+             "distrito melhor pior atenção esperado preenche preenchimento completude raça cor território", "vw_equidade_distrital", _distritos_ranking),
     Pergunta("pretos_pardos", "Os pretos e pardos estão representados em relação ao Censo?",
              "preto pardo negro negra população referência censo representação observado diferença", "vw_equidade_distrital",
              _pretos_pardos),

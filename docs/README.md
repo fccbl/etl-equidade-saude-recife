@@ -15,11 +15,11 @@ Para rodar o projeto, ver a API e a publicação, veja a [referência técnica](
 
 | Pasta | O que tem |
 |---|---|
-| [projeto/](projeto/) | Documentos gerais: plano original ([PLANO_V2](projeto/PLANO_V2.md)), checagem da Etapa 06 ([ENTREGA_ETAPA_06](projeto/ENTREGA_ETAPA_06.md)) e roteiro de conferência local ([VALIDACAO_LOCAL](projeto/VALIDACAO_LOCAL.md)) |
+| [projeto/](projeto/) | Documentos gerais: plano original ([PLANO_V2](projeto/PLANO_V2.md)), checagem da Etapa 06 ([ENTREGA_ETAPA_06](projeto/ENTREGA_ETAPA_06.md)) roteiro de conferência local ([VALIDACAO_LOCAL](projeto/VALIDACAO_LOCAL.md)) e o quadro de tarefas do Monday, encerrado, em PDF ([Monday_EquiDados_quadro](projeto/Monday_EquiDados_quadro.pdf)) |
 | [manual/](manual/) | Manual do usuário final dos sites (md e PDF) |
 | [relatorio/](relatorio/LEIAME.md) | Relatório no formato SBC (PDF e DOCX) e como regenerar |
 | [apresentacao/](apresentacao/LEIAME.md) | 6 apresentações (PPTX), roteiros de fala e o gerador |
-| [site/](site/) | Google Site do projeto: roteiro de atualização das páginas ([ATUALIZACAO_FINAL_GOOGLE_SITE](site/ATUALIZACAO_FINAL_GOOGLE_SITE.md)) e prints das telas (`prints/`) |
+| [site/](site/) | Google Site do projeto: roteiro de atualização das páginas ([ATUALIZACAO_FINAL_GOOGLE_SITE](site/ATUALIZACAO_FINAL_GOOGLE_SITE.md)), entrega para a Secretaria com endereço e acesso ([ENTREGA_GOOGLE_SITE](site/ENTREGA_GOOGLE_SITE.md)) e prints das telas (`prints/`) |
 
 ## Como o sistema se encaixa
 

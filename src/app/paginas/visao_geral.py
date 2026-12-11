@@ -35,7 +35,7 @@ if dados.total_atendimentos(fonte) > 0:
                            "Deficiência": st.column_config.ProgressColumn(format="%.1f%%", min_value=0, max_value=100),
                            "Atendimentos": st.column_config.NumberColumn(format="%d")})
         ui.legenda("de cada 100 atendimentos, quantos tiveram raça/cor e deficiência perguntadas, em cada distrito.",
-                   "barra mais cheia = melhor preenchimento. Compare os distritos pela barra, não pela contagem de atendimentos.",
+                   "barra mais cheia = maior preenchimento. Compare os distritos pela barra, não pela contagem de atendimentos.",
                    "taxas com poucos atendimentos são instáveis; a página Equidade e qualidade mostra os intervalos de confiança.")
 else:
     with st.container(horizontal=True):

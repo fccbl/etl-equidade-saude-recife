@@ -222,7 +222,7 @@ with st.container(border=True):
             direcao = "alta" if t["inclinacao"] > 0 else "queda"
             sig = "estatisticamente significativa" if t["p"] < 0.05 else "não significativa (pode ser oscilação)"
             ui.legenda("a média e a mediana mensais da taxa entre as equipes; a faixa sombreada vai de −1 a +1 desvio padrão.",
-                       "linhas subindo = o preenchimento está melhorando ao longo dos meses; caindo = piorando; faixa larga = equipes muito diferentes entre si.")
+                       "linhas subindo = o preenchimento aumenta ao longo dos meses; caindo = diminui; faixa larga = equipes muito diferentes entre si.")
             st.caption(f"Reta de tendência: {direcao} de {formatar_dec(abs(t['inclinacao']), 2)} p.p. por mês, {sig} a 5% "
                        f"(p {_p(t['p'])}, R² = {formatar_dec(t['r2'], 2)}). Por equipe e mês o n é pequeno: a faixa é larga.")
 

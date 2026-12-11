@@ -4,6 +4,7 @@
 |---|---|
 | **Instituição** | CESAR School (Projeto 3, com Machine Learning, Banco de Dados e Inferência Estatística) |
 | **Cliente** | Secretaria de Saúde do Recife |
+| **Aplicação (painel)** | https://equidados-app.onrender.com ([como acessar](#a-aplicação-no-ar-e-como-acessar)) |
 | **Site do projeto** | https://sites.google.com/cesar.school/equidados/sobre-o-projeto |
 | **Repositório** | https://github.com/fccbl/etl-equidade-saude-recife |
 
@@ -34,6 +35,22 @@ Um cuidado que vale para tudo: **o foco é sempre a equipe**. O sistema nunca av
 - **Uma conferência dos números.** Testes estatísticos mostram se os dados do sistema se parecem com o Recife de verdade e quanto cada número pode ser levado a sério.
 - **Um lugar seguro para os dados reais.** Quando a Secretaria liberar os dados do prontuário, o administrador os importa por um caminho com validações, e qualquer importação pode ser desfeita.
 - **Um site e uma API para o cliente.** O site mostra um resumo para quem não usa o painel completo, e a API entrega os mesmos números para outros sistemas, sempre agregados, sem informação pessoal.
+
+## A aplicação no ar e como acessar
+
+| O quê | Endereço | Quem acessa |
+|---|---|---|
+| **Painel** (a aplicação completa) | https://equidados-app.onrender.com | Pessoas autorizadas, com a conta Google do e-mail cadastrado |
+| **Site do cliente** | https://equidados-web.onrender.com | Qualquer pessoa, sem login (só leitura, números agregados) |
+| **API** (documentação) | https://equidados-api.onrender.com/docs | Sistemas, com uma chave de acesso no cabeçalho `X-API-Key` |
+| **MLflow** (treino do modelo) | https://equidados-mlflow.onrender.com | Qualquer pessoa, para consultar experimentos e métricas |
+
+**Para entrar no painel:** abra o endereço, clique em **Entrar** e escolha a conta Google do e-mail que um administrador cadastrou. Cada pessoa vê o que o seu perfil permite (analista, administrador ou super administrador; veja o [Manual do usuário](docs/manual/MANUAL_DO_USUARIO.pdf)). Sem cadastro, aparece "Acesso não autorizado": peça acesso à equipe do projeto pela página Equipe do [site do projeto](https://sites.google.com/cesar.school/equidados/sobre-o-projeto). Para só olhar os números, o **site do cliente** não pede login.
+
+**Bom saber:**
+- Os números são **dados estatísticos** de demonstração (veja abaixo, em "Como chegamos lá"): mostram que a solução funciona, mas não representam o Recife.
+- Os serviços estão no plano gratuito do Render e dormem quando ninguém usa: o primeiro acesso pode levar **cerca de 1 minuto**. Não é erro.
+- Esta publicação roda nas contas do grupo (Render e Neon, planos gratuitos) e serve de **demonstração**. Para trabalhar com o dado real do PEC, o sistema deve rodar na infraestrutura da Secretaria; o caminho para publicar está na [Referência técnica](docs/REFERENCIA_TECNICA.md) e em [cloud/](cloud/README.md).
 
 ## Como chegamos lá
 
@@ -101,6 +118,10 @@ Os detalhes (variáveis de ambiente, API, publicação) estão na [Referência t
 | Rodar o projeto no meu computador, ver a API e a publicação | [Referência técnica](docs/REFERENCIA_TECNICA.md) |
 | Contribuir com o código | [Guia de contribuição](docs/CONTRIBUINDO.md) |
 | Entender o plano original e as decisões | [docs/projeto/PLANO_V2.md](docs/projeto/PLANO_V2.md) |
+
+## Licença
+
+O código está sob a [licença MIT](LICENSE): pode ser usado, alterado e redistribuído, mantendo o aviso de autoria. Ela não cobre o que não é da equipe: os scripts de `inferencia/validacao/` são cópia fiel do material da disciplina e seguem os termos de quem os escreveu, e os dados públicos de `data/bronze/` (CNES, IBGE, Dados Recife) seguem os termos das fontes. Os dados de atendimento do repositório são sintéticos.
 
 ## Em que ponto estamos
 

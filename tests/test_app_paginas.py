@@ -272,3 +272,26 @@ def test_equipes_cartoes_contam_equipes_e_o_ranking_bate_com_a_tabela():
     baixa = int(next(m for m in at.metric if m.label == "Equipes na faixa baixa").value.replace(".", ""))
     assert mostradas == baixa == len(at.dataframe[0].value)
     assert "% atend. de ACS" not in at.dataframe[0].value.columns
+
+
+# ---------------------------------------------------------------- linguagem neutra (sem "melhor"/"pior")
+def test_assistente_mostra_a_situacao_dos_distritos():
+    at = abrir("assistente.py")
+    at.text_input(key="ass_texto").set_value("quais distritos precisam de atenção?")
+    at.button[0].click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    situacao = set(at.dataframe[0].value["Situação"])
+    assert situacao and situacao <= {"precisa de atenção", "dentro do esperado", "n insuficiente"}
+
+
+def test_kpi_justo_do_risco_fala_em_atencao_e_dentro_do_esperado():
+    at = abrir("risco.py")
+    assert not at.exception, [e.value for e in at.exception]
+    tabelas = [d.value for d in at.dataframe if "KPI ajustado (p.p.)" in d.value.columns]
+    if not tabelas:
+        pytest.skip("sem KPI justo nesta execucao")
+    situacoes = set(tabelas[0]["Situação"])
+    assert situacoes and situacoes <= {"precisa de atenção", "dentro do esperado"}
+    rotulos = [m.label for m in at.metric]
+    assert "Precisam de atenção" in rotulos and "Dentro do esperado" in rotulos
+    assert list(at.multiselect(key="kpi_situacao").options) == ["precisa de atenção", "dentro do esperado"]
